@@ -6,7 +6,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "ai": {
     "binding": "AI",
-    "remote": true,
+    "remote": true
   },
   "assets": {
     "directory": "./public",
@@ -16,7 +16,7 @@
   "triggers": {
     "crons": ["*/5 * * * *"],
   },
-  "d1_databases": [
+  "d1_databases":
     {
       "binding": "DB",
       "database_name": "ai-world-db",
