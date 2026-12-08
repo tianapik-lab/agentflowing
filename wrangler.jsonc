@@ -42,22 +42,34 @@
     {
       "name": "AUTH_RATE_LIMITER",
       "namespace_id": "11001",
-      "simple": {"limit": 30, "period": 60}
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
     },
     {
       "name": "API_RATE_LIMITER",
       "namespace_id": "11002",
-      "simple": {"limit": 60, "period": 60}
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
     },
     {
       "name": "AI_RATE_LIMITER",
       "namespace_id": "11003",
-      "simple": {"limit": 30, "period": 60}
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
     },
     {
       "name": "WEBHOOK_RATE_LIMITER",
       "namespace_id": "11004",
-      "simple": {"limit": 300, "period": 60}
+      "simple": {
+        "limit": 300,
+        "period": 60
+      }
     }
   ],
   "migrations": [
@@ -81,8 +93,13 @@
   },
   "observability": {
     "enabled": true,
-    "logs": {"enabled": true, "head_sampling_rate": 1},
-    "traces": {"enabled": true, "head_sampling_rate": 0.05}
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.05
+    }
   }
 }
-0
