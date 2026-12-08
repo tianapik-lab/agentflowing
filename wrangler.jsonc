@@ -1,4 +1,4 @@
-⁰{
+{
   "$schema": "node_modules/wrangler/config-schema.json",
  "name": "ai-world-creator",
   "main": "src/server/index.ts",
