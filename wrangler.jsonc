@@ -1,4 +1,4 @@
-{
+⁰{
   "$schema": "node_modules/wrangler/config-schema.json",
  "name": "ai-world-creator",
   "main": "src/server/index.ts",
@@ -24,11 +24,6 @@
       "migrations_dir": "migrations",
     },
   ],
-  "r2_buckets": [
-    {
-      "binding": "FILES",
-      "bucket_name": "agentflowing-files",
-    },
   ],
   "send_email": [
     {
