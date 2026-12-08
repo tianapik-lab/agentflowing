@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "agentflowing",
+ "name": "ai-world-creator",
   "main": "src/server/index.ts",
   "compatibility_date": "2026-08-06",
   "compatibility_flags": ["nodejs_compat"],
@@ -19,8 +19,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "agentflowing-db",
-      "database_id": "replace-with-your-d1-database-id",
+      "database_name": "ai-world-db",
+      "database_id": "d15c61d4-f794-4f3d-9fd1-079a45bf0b13",
       "migrations_dir": "migrations",
     },
   ],
