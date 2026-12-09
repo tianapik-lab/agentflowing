@@ -151,7 +151,8 @@ app.post("/api/media/generate", async (context) => {
           {
             role: "system",
             content:
-              "Translate the user's image generation description into a vivid, detailed English prompt for an AI image generator. Return ONLY the English prompt without quotes or explanations.",
+              "Convert the user's Russian image request into a precise, vivid English prompt for Flux image generation. Describe the main subject, appearance, style, and mood clearly (for example, 'баба яга' = 'scary old Slavic folklore witch with crooked nose and wild gray hair in a dark mystical forest'). Focus strictly on what the user asked for. Return ONLY the English prompt.",
+
           },
           { role: "user", content: userPrompt },
         ],
