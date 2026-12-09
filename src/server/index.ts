@@ -98,7 +98,8 @@ app.post("/api/media/generate", async (context) => {
     .json<{ mode?: string; prompt?: string; sourceImage?: string | null }>()
     .catch(() => ({}));
 
-  const mode = body.mode === "video" ? "video" : "photo";
+    const mode = body.mode === "video" ? "video" : body.mode === "voice" ? "voice" : "photo";
+
   const userPrompt = (body.prompt ?? "").trim();
   if (!userPrompt && !body.sourceImage) {
     return context.json({ error: { message: "Введите описание или прикрепите исходное фото." } }, 400);
@@ -120,7 +121,8 @@ app.post("/api/media/generate", async (context) => {
     activeOrganizationId: sessionResult.session.activeOrganizationId,
   });
 
-  const cost = 5;
+    const cost = mode === "voice" ? 3 : 5;
+
   const balanceRow = await context.env.DB.prepare(
     `SELECT COALESCE(SUM(delta), 0) AS balance FROM credit_ledger WHERE organization_id = ?`,
   )
@@ -139,7 +141,67 @@ app.post("/api/media/generate", async (context) => {
     );
   }
 
-  const aiBinding = context.env.AI as unknown as {
+    if (mode === "voice") {
+    try {
+      const ttsBinding = context.env.AI as unknown as {
+        run: (model: string, input: Record<string, unknown>) => Promise<unknown>;
+      };
+      const audioRes = (await ttsBinding.run("@cf/myshell-ai/melotts", {
+        prompt: userPrompt,
+        lang: "en",
+      })) as { audio?: string } | ReadableStream | ArrayBuffer | Uint8Array;
+
+      let audioUrl = "";
+      if (audioRes && typeof audioRes === "object" && "audio" in audioRes && typeof audioRes.audio === "string") {
+        audioUrl = `data:audio/mp3;base64,${audioRes.audio}`;
+      } else if (audioRes instanceof ReadableStream || audioRes instanceof Uint8Array || audioRes instanceof ArrayBuffer) {
+        const buffer =
+          audioRes instanceof ReadableStream
+            ? await new Response(audioRes).arrayBuffer()
+            : audioRes instanceof Uint8Array
+              ? audioRes.buffer
+              : audioRes;
+        const bytes = new Uint8Array(buffer);
+        let binary = "";
+        for (let i = 0; i < bytes.byteLength; i += 1) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        audioUrl = `data:audio/mp3;base64,${btoa(binary)}`;
+      }
+
+      if (!audioUrl) {
+        return context.json({ error: { message: "Не удалось озвучить текст. Попробуйте сократить фразу." } }, 502);
+      }
+
+      const ledgerId = `ledger_voice_${crypto.randomUUID()}`;
+      await context.env.DB.prepare(
+        `INSERT INTO credit_ledger
+         (id, organization_id, delta, type, idempotency_key, description,
+          reference_type, reference_id, created_at)
+         VALUES (?, ?, ?, 'spend', ?, 'ИИ Озвучка', 'media', ?, unixepoch())`,
+      )
+        .bind(ledgerId, workspace.organization.id, -cost, ledgerId, ledgerId)
+        .run();
+
+      return context.json({
+        data: {
+          url: audioUrl,
+          message: `Озвучка готова! Списано ${cost} кредита.`,
+        },
+      });
+    } catch (err) {
+      return context.json(
+        {
+          error: {
+            message: err instanceof Error ? `Ошибка озвучки: ${err.message}` : "Не удалось озвучить текст.",
+          },
+        },
+        500,
+      );
+    }
+  }
+
+const aiBinding = context.env.AI as unknown as {
     run: (model: string, input: Record<string, unknown>) => Promise<unknown>;
   };
 
