@@ -21,7 +21,7 @@ import {
 import { useAgent } from "agents/react";
 import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 
 import { apiRequest } from "../lib/api";
 import { useWorkspace } from "../workspace";
@@ -46,9 +46,9 @@ type Attachment = {
 };
 
 const suggestions = [
-  "Estimate MRR for 250 users at $29 with 4% churn",
-  "Design a pricing ladder for a research agent",
-  "What should I measure before launching?",
+  "Помоги написать сильный текст или пост",
+  "Переведи текст естественно и точно",
+  "Объясни сложную тему простыми словами",
 ];
 
 function MessagePart({ part, isUser }: { part: UIMessage["parts"][number]; isUser: boolean }) {
@@ -129,7 +129,8 @@ export function AgentPage() {
 function AgentConversation({ chat }: { chat: ChatDetail }) {
   const { t } = useTranslation();
   const { refreshWorkspace } = useWorkspace();
-  const [input, setInput] = useState("");
+    const location = useLocation();
+  const [input, setInput] = useState(() => new URLSearchParams(location.search).get("q") ?? ""); 
   const [connected, setConnected] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -238,14 +239,15 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
         <section className="chat-stage">
           <div className="chat-scroll">
             <div className="chat-inner">
-              {messages.length === 0 ? (
-                <div className="chat-empty">
-                  <span className="chat-empty-icon">
-                    <Bot size={28} />
-                  </span>
-                  <span className="eyebrow">{chat.agentName}</span>
-                  <h2>{t("Turn a question into a decision.")}</h2>
-                  <p>{chat.agentDescription}</p>
+              {messages.length === 0 ? (          <div className="chat-empty">
+            <span className="chat-empty-icon">
+              <Bot size={28} />
+            </span>
+
+                              <span className="eyebrow">AI МИР • УМНЫЙ ПОМОЩНИК</span>
+              <h2>{t("Turn a question into a decision.")}</h2>
+              <p>Задайте любой вопрос, прикрепите фото или файл в поле ниже.</p>
+
                   <div className="suggestion-list">
                     {suggestions.map((suggestion) => (
                       <button key={suggestion} onClick={() => setInput(suggestion)} type="button">
