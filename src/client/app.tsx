@@ -48,6 +48,8 @@ export function App() {
           <Route path="/app/new" element={<AgentLauncherPage />} />
           <Route path="/app/photo" element={<MediaStudioPage mode="photo" />} />
           <Route path="/app/video" element={<MediaStudioPage mode="video" />} />
+         <Route path="/app/voice" element={<MediaStudioPage mode="voice" />} />
+
           <Route path="/app/agents" element={<AgentsPage />} />
           <Route path="/app/agents/new" element={<AgentEditorPage create />} />
           <Route path="/app/agents/:agentId" element={<AgentEditorPage />} />
