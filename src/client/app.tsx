@@ -1,64 +1,239 @@
-import { lazy, Suspense } from "react";
-import { useTranslation } from "react-i18next";
-import { Navigate, Route, Routes } from "react-router-dom";
+import {
+  ArrowUp,
+  AudioLines,
+  Camera,
+  Crown,
+  Mic,
+  Paperclip,
+  Search,
+  Sparkles,
+  User,
+  UserPlus,
+  Video,
+} from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { authClient } from "../auth-client";
+import { LanguageSwitcher } from "../components/language-switcher";
 
-import { AppShell } from "./components/app-shell";
-import { usePageViewTracking } from "./lib/analytics";
-import { AgentLauncherPage } from "./pages/agent-launcher-page";
-import { AgentEditorPage } from "./pages/agent-editor-page";
-import { AuthPage, ForgotPasswordPage, ResetPasswordPage } from "./pages/auth-page";
-import { AgentsPage } from "./pages/agents-page";
-import { DashboardPage } from "./pages/dashboard-page";
-import { LandingPage } from "./pages/landing-page";
-import { PricingPage } from "./pages/pricing-page";
-import { NoticesPage } from "./pages/notices-page";
-import { AdminAnalyticsPage } from "./pages/admin-analytics-page";
-import { AdminNoticesPage } from "./pages/admin-notices-page";
-import { AdminCodesPage } from "./pages/admin-codes-page";
-import { SettingsPage } from "./pages/settings-page";
+const studios = [
+  { id: "photo", path: "/app/photo", icon: Camera, title: "ИИ Фото и Картинки" },
+  { id: "video", path: "/app/video", icon: Video, title: "ИИ Видео" },
+  { id: "voice", path: "/app/new?q=" + encodeURIComponent("Озвучь этот текст живым голосом: "), icon: Mic, title: "ИИ Озвучка" },
+];
 
-const AgentPage = lazy(async () => ({
-  default: (await import("./pages/agent-page")).AgentPage,
-}));
+export function LandingPage() {
+  const navigate = useNavigate();
+  const { data: session } = authClient.useSession();
+  const [query, setQuery] = useState("");
+  const isLoggedIn = Boolean(session?.user);
 
-export function App() {
-  const { t } = useTranslation();
-  // `App` is rendered inside `<BrowserRouter>` (see main.tsx), so the router
-  // context the tracker needs is available here.
-  usePageViewTracking();
+  const openRoute = (target: string) => {
+    if (isLoggedIn) {
+      navigate(target);
+    } else {
+      navigate(`/sign-up?redirect=${encodeURIComponent(target)}`);
+    }
+  };
+
+  const openDirectChat = (text: string) => {
+    const clean = text.trim();
+    const target = clean ? `/app/new?q=${encodeURIComponent(clean)}` : "/app/new";
+    openRoute(target);
+  };
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    openDirectChat(query);
+  };
 
   return (
-    <Suspense
-      fallback={
-        <div className="route-state fullscreen">
-          <span className="route-loader" />
-          <strong>{t("Loading AgentFlowing")}</strong>
+    <div className="ai-mir-page">
+      <div className="mir-ambient-glow glow-top-right" />
+      <div className="mir-ambient-glow glow-bottom-left" />
+
+      <header
+        className="mir-header shell-width"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: "10px",
+        }}
+      >
+        <Link to="/" className="mir-brand" style={{ whiteSpace: "nowrap", flexShrink: 0 }}>
+          <span className="mir-logo-icon">
+            <Sparkles size={20} fill="currentColor" />
+          </span>
+          <span className="mir-brand-name" style={{ whiteSpace: "nowrap" }}>AI Мир</span>
+        </Link>
+
+        <div
+          className="mir-header-right"
+          style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px", marginLeft: "auto" }}
+        >
+          <Link to="/pricing" className="mir-nav-link" style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "13.5px" }}>
+            <Crown size={14} /> Тарифы
+          </Link>
+          <LanguageSwitcher />
+          <Link to="/sign-in" className="mir-login-pill" style={{ padding: "7px 12px", fontSize: "13.5px" }}>
+            <User size={14} /> Вход
+          </Link>
+          <Link to="/sign-up" className="mir-primary-btn" style={{ padding: "8px 14px", fontSize: "13.5px" }}>
+            <UserPlus size={14} /> Регистрация
+          </Link>
         </div>
-      }
-    >
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/notices" element={<NoticesPage publicView />} />
-        <Route path="/pricing" element={<PricingPage />} />
-        <Route path="/sign-in" element={<AuthPage mode="sign-in" />} />
-        <Route path="/sign-up" element={<AuthPage mode="sign-up" />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route element={<AppShell />}>
-          <Route path="/app" element={<DashboardPage />} />
-          <Route path="/app/agents" element={<AgentsPage />} />
-          <Route path="/app/agents/new" element={<AgentEditorPage create />} />
-          <Route path="/app/agents/:agentId" element={<AgentEditorPage />} />
-          <Route path="/app/agents/:agentId/run" element={<AgentLauncherPage />} />
-          <Route path="/app/chats/:chatId" element={<AgentPage />} />
-          <Route path="/app/notices" element={<NoticesPage />} />
-          <Route path="/app/admin/notices" element={<AdminNoticesPage />} />
-          <Route path="/app/admin/analytics" element={<AdminAnalyticsPage />} />
-          <Route path="/app/admin/codes" element={<AdminCodesPage />} />
-          <Route path="/app/settings" element={<SettingsPage />} />
-        </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Suspense>
+      </header>
+
+      <main
+        className="shell-width"
+        id="top"
+        style={{
+          maxWidth: "780px",
+          margin: "0 auto",
+          padding: "76px 16px 90px",
+          textAlign: "center",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+        }}
+      >
+        <span className="eyebrow" style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginBottom: "14px" }}>
+          <Sparkles size={14} /> AI МИР • УМНЫЙ ПОМОЩНИК
+        </span>
+        <h1 style={{ fontSize: "clamp(2.1rem, 5vw, 3.2rem)", lineHeight: 1.12, margin: "0 0 28px" }}>
+          Чем помочь вам сегодня?
+        </h1>
+
+        <form
+          onSubmit={handleSubmit}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            background: "rgba(255, 255, 255, 0.95)",
+            border: "1px solid rgba(24, 24, 27, 0.14)",
+            borderRadius: "28px",
+            padding: "12px 14px 12px 20px",
+            boxShadow: "0 20px 50px rgba(24, 24, 27, 0.08)",
+            width: "100%",
+            maxWidth: "700px",
+            marginBottom: "22px",
+          }}
+        >
+          <Search size={20} style={{ opacity: 0.45, flexShrink: 0 }} />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Спросите о чём угодно, переведите, напишите текст или разберите файл..."
+            style={{
+              flex: 1,
+              border: "none",
+              background: "transparent",
+              outline: "none",
+              fontSize: "16px",
+              color: "#18181b",
+              minWidth: 0,
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => openDirectChat(query)}
+            title="Прикрепить фото или файл"
+            style={{
+              border: "none",
+              background: "rgba(24, 24, 27, 0.06)",
+              borderRadius: "50%",
+              width: "38px",
+              height: "38px",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              color: "#18181b",
+              flexShrink: 0,
+            }}
+          >
+            <Paperclip size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={() => openDirectChat("Голосовой помощник: ")}
+            title="Голосовой помощник (Pro)"
+            style={{
+              border: "none",
+              background: "rgba(124, 58, 237, 0.12)",
+              borderRadius: "50%",
+              width: "38px",
+              height: "38px",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              color: "#6d28d9",
+              flexShrink: 0,
+            }}
+          >
+            <AudioLines size={18} />
+          </button>
+          <button
+            type="submit"
+            title="Отправить"
+            style={{
+              border: "none",
+              background: "#18181b",
+              color: "#ffffff",
+              borderRadius: "50%",
+              width: "40px",
+              height: "40px",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              flexShrink: 0,
+            }}
+          >
+            <ArrowUp size={19} />
+          </button>
+        </form>
+
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            gap: "10px",
+          }}
+        >
+          {studios.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => openRoute(item.path)}
+                className="mir-glass-card"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  padding: "11px 18px",
+                  borderRadius: "999px",
+                  cursor: "pointer",
+                  border: "1px solid rgba(24, 24, 27, 0.1)",
+                  fontSize: "14.5px",
+                  fontWeight: 500,
+                }}
+              >
+                <Icon size={17} />
+                <span>{item.title}</span>
+              </button>
+            );
+          })}
+        </div>
+      </main>
+    </div>
   );
 }
