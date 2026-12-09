@@ -1,7 +1,7 @@
 import {
   ArrowUp,
   AudioLines,
-  Camera,
+  Camera,  LogOut,
   Crown,
   Mic,
   Paperclip,
@@ -47,44 +47,83 @@ export function LandingPage() {
     openDirectChat(query);
   };
 
+  const handleSignOut = async () => {
+    await authClient.signOut();
+    navigate("/");
+  };
+
   return (
     <div className="ai-mir-page">
       <div className="mir-ambient-glow glow-top-right" />
       <div className="mir-ambient-glow glow-bottom-left" />
-
       <header
         className="mir-header shell-width"
         style={{
           display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
+          flexDirection: "column",
           gap: "10px",
+          paddingTop: "14px",
         }}
       >
-        <Link to="/" className="mir-brand" style={{ whiteSpace: "nowrap", flexShrink: 0 }}>
-          <span className="mir-logo-icon">
-            <Sparkles size={20} fill="currentColor" />
-          </span>
-          <span className="mir-brand-name" style={{ whiteSpace: "nowrap" }}>AI Мир</span>
-        </Link>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            width: "100%",
+            gap: "8px",
+          }}
+        >
+          <Link to="/" className="mir-brand" style={{ whiteSpace: "nowrap", flexShrink: 0 }}>
+            <span className="mir-logo-icon">
+              <Sparkles size={20} fill="currentColor" />
+            </span>
+            <span className="mir-brand-name" style={{ whiteSpace: "nowrap" }}>AI Мир</span>
+          </Link>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <Link
+              to="/pricing"
+              className="mir-nav-link"
+              style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "13px", whiteSpace: "nowrap" }}
+            >
+              <Crown size={14} /> Тарифы
+            </Link>
+            <LanguageSwitcher />
+          </div>
+        </div>
 
         <div
-          className="mir-header-right"
-          style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px", marginLeft: "auto" }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+            width: "100%",
+            gap: "8px",
+          }}
         >
-          <Link to="/pricing" className="mir-nav-link" style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "13.5px" }}>
-            <Crown size={14} /> Тарифы
-          </Link>
-          <LanguageSwitcher />
-          <Link to="/sign-in" className="mir-login-pill" style={{ padding: "7px 12px", fontSize: "13.5px" }}>
-            <User size={14} /> Вход
-          </Link>
-          <Link to="/sign-up" className="mir-primary-btn" style={{ padding: "8px 14px", fontSize: "13.5px" }}>
-            <UserPlus size={14} /> Регистрация
-          </Link>
+          {isLoggedIn ? (
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              className="mir-login-pill"
+              style={{ padding: "7px 14px", fontSize: "13.5px", whiteSpace: "nowrap", cursor: "pointer" }}
+            >
+              <LogOut size={14} /> Выйти
+            </button>
+          ) : (
+            <>
+              <Link to="/sign-in" className="mir-login-pill" style={{ padding: "7px 14px", fontSize: "13.5px", whiteSpace: "nowrap" }}>
+                <User size={14} /> Вход
+              </Link>
+              <Link to="/sign-up" className="mir-primary-btn" style={{ padding: "8px 14px", fontSize: "13.5px", whiteSpace: "nowrap" }}>
+                <UserPlus size={14} /> Регистрация
+              </Link>
+            </>
+          )}
         </div>
       </header>
+
 
       <main
         className="shell-width"
