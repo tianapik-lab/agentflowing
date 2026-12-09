@@ -12,11 +12,14 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 
 interface MediaStudioPageProps {
-  mode: "photo" | "video";
+    mode: "photo" | "video" | "voice";
+
 }
 
 export function MediaStudioPage({ mode }: MediaStudioPageProps) {
-  const isPhoto = mode === "photo";
+    const isPhoto = mode === "photo";
+  const isVoice = mode === "voice";
+
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [prompt, setPrompt] = useState("");
   const [sourcePreview, setSourcePreview] = useState<string | null>(null);
@@ -89,7 +92,8 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
         </Link>
         <span className="eyebrow" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
           {isPhoto ? <Camera size={15} /> : <Video size={15} />}
-          {isPhoto ? "СТУДИЯ ИИ ФОТО • 5 КРЕДИТОВ" : "СТУДИЯ ИИ ВИДЕО • 15 КРЕДИТОВ"}
+           {isPhoto ? "СТУДИЯ ИИ ФОТО • 5 КРЕДИТОВ" : isVoice ? "СТУДИЯ ИИ ОЗВУЧКА • 3 КРЕДИТА" : "СТУДИЯ ИИ ВИДЕО • 15 КРЕДИТОВ"}
+          
         </span>
       </div>
 
@@ -117,13 +121,16 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
             <strong>{isPhoto ? "Создаём изображение..." : "Создаём видеоролик..."}</strong>
             <span style={{ opacity: 0.7, fontSize: "14px" }}>Это займёт несколько секунд</span>
           </div>
-        ) : resultUrl ? (
-          <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: "14px" }}>
-            {isPhoto ? (
-              <img src={resultUrl} alt="Результат ИИ" style={{ maxWidth: "100%", maxHeight: "420px", borderRadius: "16px" }} />
-            ) : (
-              <video src={resultUrl} controls style={{ maxWidth: "100%", maxHeight: "420px", borderRadius: "16px" }} />
-            )}
+      )    : resultUrl ? (
+        <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: "14px" }}>
+          {isPhoto ? (
+            <img src={resultUrl} alt="Результат ИИ" style={{ maxWidth: "100%", maxHeight: "420px", borderRadius: "16px" }} />
+          ) : isVoice ? (
+            <audio src={resultUrl} controls autoPlay style={{ width: "100%", maxWidth: "460px" }} />
+          ) : (
+            <video src={resultUrl} controls style={{ maxWidth: "100%", maxHeight: "420px", borderRadius: "16px" }} />
+          )}
+
             <a href={resultUrl} download className="button button-dark" style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
               <Download size={16} /> Скачать результат
             </a>
@@ -134,7 +141,9 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
               {isPhoto ? <Camera size={26} /> : <Video size={26} />}
             </div>
             <h2 style={{ margin: "4px 0 0", fontSize: "20px" }}>
-              {isPhoto ? "Окно готового изображения" : "Окно готового видео"}
+             {isPhoto ? "Окно готового изображения" : isVoice ? "Окно готовой озвучки" : "Окно готового видео"}
+
+
             </h2>
             <p style={{ margin: 0, opacity: 0.72, fontSize: "14.5px" }}>
               {isPhoto
@@ -215,7 +224,8 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
             style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}
           >
             <Sparkles size={16} />
-            {generating ? "Генерация..." : isPhoto ? "Создать фото" : "Создать видео"}
+                        {generating ? "Генерация..." : isPhoto ? "Создать фото" : isVoice ? "Озвучить текст" : "Создать видео"}
+
           </button>
         </div>
       </form>
