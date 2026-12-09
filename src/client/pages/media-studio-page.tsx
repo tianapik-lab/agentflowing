@@ -82,7 +82,7 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
   };
 
   return (
-    <div style={{ maxWidth: "820px", margin: "0 auto", padding: "20px 16px 96px" }}>
+    <div style={{ maxWidth: "820px", margin: "0 auto", padding: "20px 16px 150px" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "18px", gap: "12px" }}>
         <Link to="/" className="button button-light" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
           <ArrowLeft size={16} /> На главную
