@@ -19,7 +19,8 @@ import { LanguageSwitcher } from "../components/language-switcher";
 const studios = [
   { id: "photo", path: "/app/photo", icon: Camera, title: "ИИ Фото и Картинки" },
   { id: "video", path: "/app/video", icon: Video, title: "ИИ Видео" },
-  { id: "voice", path: "/app/new?q=" + encodeURIComponent("Озвучь этот текст живым голосом: "), icon: Mic, title: "ИИ Озвучка" },
+ { id: "voice", path: "/app/voice", icon: Mic, title: "ИИ Озвучка" },
+
 ];
 
 export function LandingPage() {
