@@ -17,9 +17,9 @@ import { authClient } from "../auth-client";
 import { LanguageSwitcher } from "../components/language-switcher";
 
 const studios = [
-  { id: "photo", icon: Camera, title: "ИИ Фото и Картинки", prompt: "Создай изображение или обработай фото: " },
-  { id: "video", icon: Video, title: "ИИ Видео", prompt: "Создай видеоролик на тему: " },
-  { id: "voice", icon: Mic, title: "ИИ Озвучка", prompt: "Озвучь этот текст живым голосом: " },
+  { id: "photo", path: "/app/photo", icon: Camera, title: "ИИ Фото и Картинки" },
+  { id: "video", path: "/app/video", icon: Video, title: "ИИ Видео" },
+  { id: "voice", path: "/app/new?q=" + encodeURIComponent("Озвучь этот текст живым голосом: "), icon: Mic, title: "ИИ Озвучка" },
 ];
 
 export function LandingPage() {
@@ -28,9 +28,7 @@ export function LandingPage() {
   const [query, setQuery] = useState("");
   const isLoggedIn = Boolean(session?.user);
 
-  const openChatWithQuery = (text: string) => {
-    const clean = text.trim();
-    const target = clean ? `/app?q=${encodeURIComponent(clean)}` : "/app";
+  const openRoute = (target: string) => {
     if (isLoggedIn) {
       navigate(target);
     } else {
@@ -38,9 +36,15 @@ export function LandingPage() {
     }
   };
 
+  const openDirectChat = (text: string) => {
+    const clean = text.trim();
+    const target = clean ? `/app/new?q=${encodeURIComponent(clean)}` : "/app/new";
+    openRoute(target);
+  };
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    openChatWithQuery(query);
+    openDirectChat(query);
   };
 
   return (
@@ -48,33 +52,37 @@ export function LandingPage() {
       <div className="mir-ambient-glow glow-top-right" />
       <div className="mir-ambient-glow glow-bottom-left" />
 
-      <header className="mir-header shell-width">
-        <Link to="/" className="mir-brand">
+      <header
+        className="mir-header shell-width"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: "10px",
+        }}
+      >
+        <Link to="/" className="mir-brand" style={{ whiteSpace: "nowrap", flexShrink: 0 }}>
           <span className="mir-logo-icon">
             <Sparkles size={20} fill="currentColor" />
           </span>
-          <span className="mir-brand-name">AI Мир</span>
+          <span className="mir-brand-name" style={{ whiteSpace: "nowrap" }}>AI Мир</span>
         </Link>
 
-        <div className="mir-header-right" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <Link to="/pricing" className="mir-nav-link" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-            <Crown size={15} /> Тарифы
+        <div
+          className="mir-header-right"
+          style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px", marginLeft: "auto" }}
+        >
+          <Link to="/pricing" className="mir-nav-link" style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "13.5px" }}>
+            <Crown size={14} /> Тарифы
           </Link>
           <LanguageSwitcher />
-          {isLoggedIn ? (
-            <Link to="/app" className="mir-primary-btn" style={{ padding: "9px 16px", fontSize: "14px" }}>
-              Открыть чат
-            </Link>
-          ) : (
-            <>
-              <Link to="/sign-in" className="mir-login-pill">
-                <User size={15} /> Вход
-              </Link>
-              <Link to="/sign-up" className="mir-primary-btn" style={{ padding: "9px 16px", fontSize: "14px" }}>
-                <UserPlus size={15} /> Регистрация
-              </Link>
-            </>
-          )}
+          <Link to="/sign-in" className="mir-login-pill" style={{ padding: "7px 12px", fontSize: "13.5px" }}>
+            <User size={14} /> Вход
+          </Link>
+          <Link to="/sign-up" className="mir-primary-btn" style={{ padding: "8px 14px", fontSize: "13.5px" }}>
+            <UserPlus size={14} /> Регистрация
+          </Link>
         </div>
       </header>
 
@@ -84,7 +92,7 @@ export function LandingPage() {
         style={{
           maxWidth: "780px",
           margin: "0 auto",
-          padding: "84px 16px 90px",
+          padding: "76px 16px 90px",
           textAlign: "center",
           display: "flex",
           flexDirection: "column",
@@ -132,7 +140,7 @@ export function LandingPage() {
           />
           <button
             type="button"
-            onClick={() => openChatWithQuery(query)}
+            onClick={() => openDirectChat(query)}
             title="Прикрепить фото или файл"
             style={{
               border: "none",
@@ -152,7 +160,7 @@ export function LandingPage() {
           </button>
           <button
             type="button"
-            onClick={() => openChatWithQuery("Голосовой помощник: ")}
+            onClick={() => openDirectChat("Голосовой помощник: ")}
             title="Голосовой помощник (Pro)"
             style={{
               border: "none",
@@ -205,7 +213,7 @@ export function LandingPage() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => openChatWithQuery(item.prompt)}
+                onClick={() => openRoute(item.path)}
                 className="mir-glass-card"
                 style={{
                   display: "inline-flex",
