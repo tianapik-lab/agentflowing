@@ -22,38 +22,38 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
   const isPhoto = mode === "photo";
   const isVoice = mode === "voice";
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [prompt, setPrompt] = useState("");
   const [sourcePreview, setSourcePreview] = useState<string | null>(null);
-  const [sourceName, setSourceName] = useState<string>("");
+  const [sourceName, setSourceName] = useState("");
   const [resultUrl, setResultUrl] = useState<string | null>(null);
-  const [statusMessage, setStatusMessage] = useState<string>("");
+  const [voiceReady, setVoiceReady] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
   const [generating, setGenerating] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
     return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
       }
     };
-  }, [resultUrl]);
+  }, []);
 
-  const togglePlayAudio = () => {
-    if (!resultUrl) return;
-    if (!audioRef.current) {
-      const audio = new Audio(resultUrl);
-      audio.onended = () => setIsPlaying(false);
-      audioRef.current = audio;
-    }
+  const toggleRussianSpeech = () => {
+    if (!("speechSynthesis" in window) || !prompt.trim()) return;
     if (isPlaying) {
-      audioRef.current.pause();
+      window.speechSynthesis.cancel();
       setIsPlaying(false);
-    } else {
-      void audioRef.current.play();
-      setIsPlaying(true);
+      return;
     }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(prompt.trim());
+    utterance.lang = "ru-RU";
+    utterance.rate = 1;
+    utterance.onend = () => setIsPlaying(false);
+    utterance.onerror = () => setIsPlaying(false);
+    setIsPlaying(true);
+    window.speechSynthesis.speak(utterance);
   };
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -78,11 +78,14 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
   const handleGenerate = async (event: FormEvent) => {
     event.preventDefault();
     if (!prompt.trim() && !sourcePreview) return;
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current = null;
+
+    if (isVoice) {
+      setVoiceReady(true);
+      setStatusMessage("Озвучка готова на чистом русском языке!");
+      toggleRussianSpeech();
+      return;
     }
-    setIsPlaying(false);
+
     setGenerating(true);
     setStatusMessage("");
     setResultUrl(null);
@@ -94,7 +97,7 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
         body: JSON.stringify({
           mode,
           prompt: prompt.trim(),
-          sourceImage: isVoice ? null : sourcePreview,
+          sourceImage: sourcePreview,
         }),
       });
       const payload = (await response.json()) as {
@@ -103,18 +106,50 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
       };
       if (!response.ok || payload.error) {
         setStatusMessage(
-          payload.error?.message || "Не удалось выполнить запрос. Попробуйте ещё раз.",
+          payload.error?.message || "Не удалось выполнить запрос.",
         );
         return;
       }
       if (payload.data?.url) setResultUrl(payload.data.url);
       if (payload.data?.message) setStatusMessage(payload.data.message);
     } catch {
-      setStatusMessage("Не удалось связаться с сервером генерации.");
+      setStatusMessage("Не удалось связаться с сервером.");
     } finally {
       setGenerating(false);
     }
   };
+
+  const studioTitle = isPhoto
+    ? "СТУДИЯ ИИ ФОТО • 5 КРЕДИТОВ"
+    : isVoice
+      ? "СТУДИЯ ИИ ОЗВУЧКА • РУССКИЙ ГОЛОС"
+      : "СТУДИЯ ИИ ВИДЕО • 15 КРЕДИТОВ";
+
+  const emptyTitle = isPhoto
+    ? "Окно готового изображения"
+    : isVoice
+      ? "Окно готовой озвучки"
+      : "Окно готового видео";
+
+  const emptyHint = isPhoto
+    ? "Прикрепите своё фото или опишите внизу, какую картинку создать."
+    : isVoice
+      ? "Впишите любой русский текст в поле ниже — нейросеть сразу озвучит его живым голосом."
+      : "Загрузите кадр или опишите сюжет видео в панели ниже.";
+
+  const inputPlaceholder = isPhoto
+    ? "Опишите желаемое изображение..."
+    : isVoice
+      ? "Введите русский текст для озвучки..."
+      : "Опишите сюжет будущего видео...";
+
+  const buttonText = generating
+    ? "Генерация..."
+    : isPhoto
+      ? "Создать фото"
+      : isVoice
+        ? "Озвучить текст"
+        : "Создать видео";
 
   return (
     <div style={{ maxWidth: "820px", margin: "0 auto", padding: "20px 16px 220px" }}>
@@ -124,14 +159,14 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
         </Link>
         <span className="eyebrow" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
           {isPhoto ? <Camera size={15} /> : isVoice ? <Volume2 size={15} /> : <Video size={15} />}
-          {isPhoto ? "СТУДИЯ ИИ ФОТО • 5 КРЕДИТОВ" : isVoice ? "СТУДИЯ ИИ ОЗВУЧКА • 3 КРЕДИТА" : "СТУДИЯ ИИ ВИДЕО • 15 КРЕДИТОВ"}
+          {studioTitle}
         </span>
       </div>
 
       <div
         className="mir-glass-card"
         style={{
-          minHeight: "300px",
+          minHeight: "280px",
           borderRadius: "24px",
           border: "1px solid rgba(24, 24, 27, 0.1)",
           display: "flex",
@@ -146,39 +181,31 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
         {generating ? (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
             <LoaderCircle className="spin" size={34} />
-            <strong>
-              {isPhoto ? "Создаём изображение..." : isVoice ? "Озвучиваем текст..." : "Создаём видеоролик..."}
-            </strong>
-            <span style={{ opacity: 0.7, fontSize: "14px" }}>Это займёт несколько секунд</span>
+            <strong>Создаём результат...</strong>
+          </div>
+        ) : isVoice && voiceReady ? (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "14px" }}>
+            <button
+              type="button"
+              onClick={toggleRussianSpeech}
+              className="button button-dark"
+              style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "14px 26px", fontSize: "16px" }}
+            >
+              {isPlaying ? <Pause size={20} /> : <Play size={20} />}
+              {isPlaying ? "Остановить" : "Прослушать озвучку"}
+            </button>
+            <span style={{ fontSize: "13.5px", opacity: 0.75 }}>{statusMessage}</span>
           </div>
         ) : resultUrl ? (
           <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: "14px" }}>
             {isPhoto ? (
               <img src={resultUrl} alt="Результат ИИ" style={{ maxWidth: "100%", maxHeight: "420px", borderRadius: "16px" }} />
-            ) : isVoice ? (
-              <button
-                type="button"
-                onClick={togglePlayAudio}
-                className="button button-light"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  padding: "14px 26px",
-                  fontSize: "16px",
-                  borderRadius: "999px",
-                  border: "1px solid rgba(24, 24, 27, 0.16)",
-                }}
-              >
-                {isPlaying ? <Pause size={20} /> : <Play size={20} />}
-                {isPlaying ? "Пауза" : "Прослушать озвучку"}
-              </button>
             ) : (
               <video src={resultUrl} controls style={{ maxWidth: "100%", maxHeight: "420px", borderRadius: "16px" }} />
             )}
             <a
               href={resultUrl}
-              download={isPhoto ? "ai-mir-photo.jpg" : isVoice ? "ai-mir-voice.mp3" : "ai-mir-video.mp4"}
+              download={isPhoto ? "ai-mir-photo.jpg" : "ai-mir-video.mp4"}
               className="button button-dark"
               style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}
             >
@@ -190,16 +217,8 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
             <div className="mir-card-icon-box" style={{ width: "54px", height: "54px" }}>
               {isPhoto ? <Camera size={26} /> : isVoice ? <Volume2 size={26} /> : <Video size={26} />}
             </div>
-            <h2 style={{ margin: "4px 0 0", fontSize: "20px" }}>
-              {isPhoto ? "Окно готового изображения" : isVoice ? "Окно готовой озвучки" : "Окно готового видео"}
-            </h2>
-            <p style={{ margin: 0, opacity: 0.72, fontSize: "14.5px" }}>
-              {isPhoto
-                ? "Прикрепите своё фото для обработки или опишите внизу, какую картинку нужно создать."
-                : isVoice
-                  ? "Впишите любой текст в поле ниже — нейросеть озвучит его, и вы сможете прослушать и скачать запись."
-                  : "Загрузите исходный кадр или опишите сюжет видеоролика в панели ниже."}
-            </p>
+            <h2 style={{ margin: "4px 0 0", fontSize: "20px" }}>{emptyTitle}</h2>
+            <p style={{ margin: 0, opacity: 0.72, fontSize: "14.5px" }}>{emptyHint}</p>
             {statusMessage && (
               <div style={{ marginTop: "8px", padding: "10px 14px", borderRadius: "12px", background: "rgba(124, 58, 237, 0.1)", fontSize: "13.5px" }}>
                 {statusMessage}
@@ -237,13 +256,7 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
           rows={3}
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          placeholder={
-            isPhoto
-              ? "Опишите желаемое изображение или что изменить на прикреплённом фото..."
-              : isVoice
-                ? "Введите текст, который нужно озвучить..."
-                : "Опишите сюжет, движение камеры и стиль будущего видео..."
-          }
+          placeholder={inputPlaceholder}
           style={{
             width: "100%",
             border: "none",
@@ -279,7 +292,7 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
             style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}
           >
             <Sparkles size={16} />
-            {generating ? "Генерация..." : isPhoto ? "Создать фото" : isVoice ? "Озвучить текст" : "Создать видео"}
+            {buttonText}
           </button>
         </div>
       </form>
