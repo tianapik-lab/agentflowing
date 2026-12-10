@@ -149,8 +149,9 @@ app.post("/api/media/generate", async (context) => {
        const audioRes = (await ttsBinding.run("@cf/deepgram/aura-1", {
         text: userPrompt,
       })) as { audio?: string } | ReadableStream | ArrayBuffer | Uint8Array;
+   let audioUrl = "";
 
-      if (audioRes && typeof audioRes === "object" && "audio" in audioRes && typeof audioRes.audio === "string") {
+  if (audioRes && typeof audioRes === "object" && "audio" in audioRes && typeof audioRes.audio === "string") {
         audioUrl = `data:audio/mp3;base64,${audioRes.audio}`;
       } else if (audioRes instanceof ReadableStream || audioRes instanceof Uint8Array || audioRes instanceof ArrayBuffer) {
         const buffer =
