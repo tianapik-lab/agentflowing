@@ -152,7 +152,8 @@ app.post("/api/media/generate", async (context) => {
    let audioUrl = "";
 
   if (audioRes && typeof audioRes === "object" && "audio" in audioRes && typeof audioRes.audio === "string") {
-        audioUrl = `data:audio/mp3;base64,${audioRes.audio}`;
+     audioUrl = `data:audio/wav;base64,${audioRes.audio}`;
+  
       } else if (audioRes instanceof ReadableStream || audioRes instanceof Uint8Array || audioRes instanceof ArrayBuffer) {
         const buffer =
           audioRes instanceof ReadableStream
@@ -165,7 +166,7 @@ app.post("/api/media/generate", async (context) => {
         for (let i = 0; i < bytes.byteLength; i += 1) {
           binary += String.fromCharCode(bytes[i]);
         }
-        audioUrl = `data:audio/mp3;base64,${btoa(binary)}`;
+      audioUrl = `data:audio/wav;base64,
       }
 
       if (!audioUrl) {
