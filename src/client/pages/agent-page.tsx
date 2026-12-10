@@ -345,8 +345,8 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                     submit();
                   }
                 }}
-                placeholder={t("Ask the agent to research, compare, or model…")}
-                rows={2}
+                placeholder="Напишите сообщение или прикрепите файл..."
+
               />
               <div className="composer-footer">
                 <div>
