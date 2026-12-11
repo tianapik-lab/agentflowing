@@ -28,7 +28,7 @@ import { Link, useLocation, useParams } from "react-router-dom";
 
 import { apiRequest } from "../lib/api";
 import { useWorkspace } from "../workspace";
-
+ 
 type ChatDetail = {
   id: string;
   title: string;
