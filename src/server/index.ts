@@ -166,7 +166,8 @@ app.post("/api/media/generate", async (context) => {
         for (let i = 0; i < bytes.byteLength; i += 1) {
           binary += String.fromCharCode(bytes[i]);
         }
-      audioUrl = `data:audio/wav;base64,
+         audioUrl = `data:audio/wav;base64,${btoa(binary)}`;
+
       }
 
       if (!audioUrl) {
