@@ -1,26 +1,53 @@
 import {
   ArrowUp,
   AudioLines,
-  Camera,  LogOut,
+  Baby,
+  BookOpen,
   Crown,
+  Heart,
+  Lock,
+  LogOut,
   Mic,
   Paperclip,
   Search,
   Sparkles,
   User,
   UserPlus,
-  Video,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { authClient } from "../auth-client";
 import { LanguageSwitcher } from "../components/language-switcher";
 
-const studios = [
-  { id: "photo", path: "/app/photo", icon: Camera, title: "ИИ Фото и Картинки" },
-  { id: "video", path: "/app/video", icon: Video, title: "ИИ Видео" },
- { id: "voice", path: "/app/voice", icon: Mic, title: "ИИ Озвучка" },
-
+const bookTemplates = [
+  {
+    id: "parents",
+    type: "chat",
+    prompt: "Хочу создать книгу воспоминаний о родителях и бабушке. Задай мне первый вопрос.",
+    icon: BookOpen,
+    title: "Книга о родителях и бабушке",
+  },
+  {
+    id: "love",
+    type: "chat",
+    prompt: "Хочу написать книгу «История нашей любви» в подарок. Задай первый вопрос.",
+    icon: Heart,
+    title: "История нашей любви",
+  },
+  {
+    id: "baby",
+    type: "chat",
+    prompt: "Хочу вести тёплый дневник малыша. Задай первый вопрос.",
+    icon: Baby,
+    title: "Дневник малыша",
+  },
+  {
+    id: "voice",
+    type: "route",
+    path: "/app/voice",
+    icon: Mic,
+    title: "Озвучить главу (Аудиокнига)",
+  },
 ];
 
 export function LandingPage() {
@@ -45,7 +72,7 @@ export function LandingPage() {
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    openDirectChat(query);
+    openDirectChat(query || "Привет! Помоги мне начать нашу семейную книгу воспоминаний.");
   };
 
   const handleSignOut = async () => {
@@ -79,7 +106,7 @@ export function LandingPage() {
             <span className="mir-logo-icon">
               <Sparkles size={20} fill="currentColor" />
             </span>
-            <span className="mir-brand-name" style={{ whiteSpace: "nowrap" }}>AI Мир</span>
+            <span className="mir-brand-name" style={{ whiteSpace: "nowrap" }}>AI Мир • Книга Семьи</span>
           </Link>
 
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -118,13 +145,12 @@ export function LandingPage() {
                 <User size={14} /> Вход
               </Link>
               <Link to="/sign-up" className="mir-primary-btn" style={{ padding: "8px 14px", fontSize: "13.5px", whiteSpace: "nowrap" }}>
-                <UserPlus size={14} /> Регистрация
+                <UserPlus size={14} /> Начать бесплатно
               </Link>
             </>
           )}
         </div>
       </header>
-
 
       <main
         className="shell-width"
@@ -132,7 +158,7 @@ export function LandingPage() {
         style={{
           maxWidth: "780px",
           margin: "0 auto",
-          padding: "76px 16px 90px",
+          padding: "56px 16px 80px",
           textAlign: "center",
           display: "flex",
           flexDirection: "column",
@@ -140,11 +166,14 @@ export function LandingPage() {
         }}
       >
         <span className="eyebrow" style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginBottom: "14px" }}>
-          <Sparkles size={14} /> AI МИР • УМНЫЙ ПОМОЩНИК
+          <BookOpen size={14} /> ЛИЧНЫЙ ИИ-БИОГРАФ И АУДИОКНИГИ
         </span>
-        <h1 style={{ fontSize: "clamp(2.1rem, 5vw, 3.2rem)", lineHeight: 1.12, margin: "0 0 28px" }}>
-          Чем помочь вам сегодня?
+        <h1 style={{ fontSize: "clamp(1.95rem, 4.8vw, 3rem)", lineHeight: 1.15, margin: "0 0 16px" }}>
+          Сохраните историю вашей семьи в настоящую книгу
         </h1>
+        <p style={{ fontSize: "16px", lineHeight: 1.55, opacity: 0.78, maxWidth: "600px", margin: "0 0 28px" }}>
+          Просто отвечайте на тёплые вопросы в привычном чате. Умный биограф сам соберёт из ваших воспоминаний душевные главы для печати и озвучит их приятным голосом. Первая глава — бесплатно.
+        </p>
 
         <form
           onSubmit={handleSubmit}
@@ -167,7 +196,7 @@ export function LandingPage() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Спросите о чём угодно, переведите, напишите текст или разберите файл..."
+            placeholder="О ком напишем книгу? Например: о детстве бабушки или нашей свадьбе..."
             style={{
               flex: 1,
               border: "none",
@@ -181,7 +210,7 @@ export function LandingPage() {
           <button
             type="button"
             onClick={() => openDirectChat(query)}
-            title="Прикрепить фото или файл"
+            title="Прикрепить старое фото или заметки"
             style={{
               border: "none",
               background: "rgba(24, 24, 27, 0.06)",
@@ -200,8 +229,8 @@ export function LandingPage() {
           </button>
           <button
             type="button"
-            onClick={() => openDirectChat("Голосовой помощник: ")}
-            title="Голосовой помощник (Pro)"
+            onClick={() => openRoute("/app/voice")}
+            title="Озвучить готовую главу"
             style={{
               border: "none",
               background: "rgba(124, 58, 237, 0.12)",
@@ -220,7 +249,7 @@ export function LandingPage() {
           </button>
           <button
             type="submit"
-            title="Отправить"
+            title="Начать интервью"
             style={{
               border: "none",
               background: "#18181b",
@@ -245,15 +274,20 @@ export function LandingPage() {
             flexWrap: "wrap",
             justifyContent: "center",
             gap: "10px",
+            marginBottom: "36px",
           }}
         >
-          {studios.map((item) => {
+          {bookTemplates.map((item) => {
             const Icon = item.icon;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => openRoute(item.path)}
+                onClick={() =>
+                  item.type === "route" && item.path
+                    ? openRoute(item.path)
+                    : openDirectChat(item.prompt ?? "")
+                }
                 className="mir-glass-card"
                 style={{
                   display: "inline-flex",
@@ -272,6 +306,28 @@ export function LandingPage() {
               </button>
             );
           })}
+        </div>
+
+        <div
+          className="mir-glass-card"
+          style={{
+            maxWidth: "620px",
+            padding: "16px 20px",
+            borderRadius: "20px",
+            border: "1px solid rgba(24, 24, 27, 0.08)",
+            display: "flex",
+            alignItems: "flex-start",
+            gap: "12px",
+            textAlign: "left",
+            fontSize: "13.5px",
+            lineHeight: 1.5,
+            opacity: 0.85,
+          }}
+        >
+          <Lock size={18} style={{ flexShrink: 0, marginTop: "2px", color: "#6d28d9" }} />
+          <div>
+            <strong>Полная приватность и безопасность:</strong> ваши семейные истории хранятся в закрытом личном пространстве, не публикуются и не используются для обучения нейросетей. Вы можете скачать свою книгу и удалить данные в любой момент.
+          </div>
         </div>
       </main>
     </div>
