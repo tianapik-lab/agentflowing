@@ -2,18 +2,21 @@ import { useAgentChat } from "@cloudflare/ai-chat/react";
 import { getToolName, isToolUIPart, type UIMessage } from "ai";
 import {
   ArrowUp,
-  Bot,
+  BookOpen,
   Check,
   ChevronDown,
   CircleStop,
   Coins,
   Copy,
   FileText,
+  Mic,
+  MicOff,
   MoreHorizontal,
   Paperclip,
   PanelRight,
   RotateCcw,
   Sparkles,
+  Volume2,
   Wrench,
   X,
   Zap,
@@ -46,9 +49,9 @@ type Attachment = {
 };
 
 const suggestions = [
-  "Помоги написать сильный текст или пост",
-  "Переведи текст естественно и точно",
-  "Объясни сложную тему простыми словами",
+  "Начать книгу воспоминаний о родителях и бабушке",
+  "Собрать мои ответы в красивую главу книги",
+  "Нарисовать тёплую иллюстрацию к нашей истории",
 ];
 
 function MessagePart({ part, isUser }: { part: UIMessage["parts"][number]; isUser: boolean }) {
@@ -105,8 +108,8 @@ export function AgentPage() {
     return (
       <div className="route-state">
         <span className="route-loader" />
-        <strong>{t("Opening durable conversation")}</strong>
-        <p>{t("Restoring messages and connection state…")}</p>
+        <strong>Открываем ваш дневник воспоминаний…</strong>
+        <p>Подключаем личного биографа</p>
       </div>
     );
   }
@@ -116,8 +119,8 @@ export function AgentPage() {
       fallback={
         <div className="route-state">
           <span className="route-loader" />
-          <strong>{t("Opening durable conversation")}</strong>
-          <p>{t("Restoring messages and connection state…")}</p>
+          <strong>Открываем ваш дневник воспоминаний…</strong>
+          <p>Подключаем личного биографа</p>
         </div>
       }
     >
@@ -125,17 +128,42 @@ export function AgentPage() {
     </Suspense>
   );
 }
-
 function AgentConversation({ chat }: { chat: ChatDetail }) {
   const { t } = useTranslation();
   const { refreshWorkspace } = useWorkspace();
-    const location = useLocation();
-  const [input, setInput] = useState(() => new URLSearchParams(location.search).get("q") ?? ""); 
+  const location = useLocation();
+  const initialQueryRef = useRef(new URLSearchParams(location.search).get("q") ?? "");
+  const autoSentRef = useRef(false);
+  const [input, setInput] = useState("");
   const [connected, setConnected] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [selectedAttachmentIds, setSelectedAttachmentIds] = useState<string[]>([]);
   const [showAttachments, setShowAttachments] = useState(false);
+
+  const [handsFree, setHandsFree] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const handsFreeRef = useRef(false);
+  const recognitionRef = useRef<any>(null);
+  const wakeLockRef = useRef<any>(null);
+  const lastSpokenIdRef = useRef("");
+
+  useEffect(() => {
+    handsFreeRef.current = handsFree;
+    if (handsFree) {
+      if ("wakeLock" in navigator) {
+        (navigator as any).wakeLock?.request("screen").then((lock: any) => {
+          wakeLockRef.current = lock;
+        }).catch(() => {});
+      }
+    } else {
+      window.speechSynthesis?.cancel();
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      wakeLockRef.current?.release().catch(() => {});
+    }
+  }, [handsFree]);
+
   const endRef = useRef<HTMLDivElement>(null);
   const previousStatus = useRef<string>("ready");
   const agent = useAgent({
@@ -150,6 +178,72 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
   });
   const isStreaming = status === "streaming" || status === "submitted";
 
+  const startListening = useCallback(() => {
+    const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRec) return;
+    try {
+      recognitionRef.current?.stop();
+      const rec = new SpeechRec();
+      rec.lang = "ru-RU";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onstart = () => setIsListening(true);
+      rec.onend = () => {
+        setIsListening(false);
+      };
+      rec.onerror = () => {
+        setIsListening(false);
+      };
+      rec.onresult = (event: any) => {
+        const spoken = event.results?.[0]?.[0]?.transcript?.trim();
+        if (spoken) {
+          void sendMessage({ role: "user", parts: [{ type: "text", text: spoken }] });
+        }
+      };
+      recognitionRef.current = rec;
+      rec.start();
+    } catch {
+      setIsListening(false);
+    }
+  }, [sendMessage]);
+
+  const speakText = useCallback((text: string, autoListenAfter = false) => {
+    if (!("speechSynthesis" in window) || !text) return;
+    window.speechSynthesis.cancel();
+    const cleanText = text.replace(/[*#_`]/g, "");
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.lang = "ru-RU";
+    utterance.rate = 0.98;
+    utterance.onend = () => {
+      if (autoListenAfter && handsFreeRef.current) {
+        startListening();
+      }
+    };
+    window.speechSynthesis.speak(utterance);
+  }, [startListening]);
+
+  useEffect(() => {
+    if (connected && !autoSentRef.current && initialQueryRef.current.trim() && messages.length === 0) {
+      autoSentRef.current = true;
+      const q = initialQueryRef.current.trim();
+      initialQueryRef.current = "";
+      void sendMessage({ role: "user", parts: [{ type: "text", text: q }] });
+    }
+  }, [connected, messages.length, sendMessage]);
+
+  useEffect(() => {
+    if (!handsFree || isStreaming || messages.length === 0) return;
+    const lastMsg = messages[messages.length - 1];
+    if (lastMsg.role !== "assistant" || lastSpokenIdRef.current === lastMsg.id) return;
+    const text = lastMsg.parts
+      .filter((part): part is Extract<typeof part, { type: "text" }> => part.type === "text")
+      .map((part) => part.text)
+      .join("\n");
+    if (text) {
+      lastSpokenIdRef.current = lastMsg.id;
+      speakText(text, true);
+    }
+  }, [handsFree, isStreaming, messages, speakText]);
   useEffect(() => {
     void apiRequest<{ data: Attachment[] }>("/api/files")
       .then(({ data }) =>
@@ -198,26 +292,52 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
     setCopiedMessageId(message.id);
     window.setTimeout(() => setCopiedMessageId(""), 1500);
   };
+const getMessageText = (message: UIMessage) =>
+    message.parts
+      .filter((part): part is Extract<typeof part, { type: "text" }> => part.type === "text")
+      .map((part) => part.text)
+      .join("\n");
 
   return (
-    <div className="agent-workspace">
+   
+  <div className="agent-workspace">
       <header className="agent-header">
-        <div className="agent-identity">
-          <span className="agent-identity-icon">
-            <Sparkles size={18} />
-          </span>
+         
+          
+        <BookOpen size={18} />
           <div>
             <h1>{chat.agentName}</h1>
             <span>
               <i className={connected ? "online" : ""} />
-              {connected ? t("Connected") : t("Connecting")}
+              {connected ? "На связи" : "Подключение..."}
             </span>
           </div>
           <button type="button">
             <ChevronDown size={15} />
           </button>
-        </div>
+      
         <div className="agent-header-actions">
+          <button
+            type="button"
+            onClick={() => setHandsFree((prev) => !prev)}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              padding: "6px 12px",
+              borderRadius: "999px",
+              border: handsFree ? "1px solid #9c7a54" : "1px solid rgba(59,47,42,0.2)",
+              background: handsFree ? "#3b2f2a" : "#ffffff",
+              color: handsFree ? "#e5c185" : "#3b2f2a",
+              fontSize: "12px",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+            title="Разговаривать голосом без рук, как с Алисой"
+          >
+            {handsFree ? <Mic size={14} /> : <MicOff size={14} />}
+            <span>{handsFree ? (isListening ? "Слушаю вас..." : "Беседа вкл") : "Живая беседа"}</span>
+          </button>
           <button
             className="icon-button"
             onClick={clearHistory}
@@ -234,24 +354,29 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
           </button>
         </div>
       </header>
-
       <div className="agent-content">
         <section className="chat-stage">
           <div className="chat-scroll">
             <div className="chat-inner">
-              {messages.length === 0 ? (          <div className="chat-empty">
-            <span className="chat-empty-icon">
-              <Bot size={28} />
-            </span>
-
-                              <span className="eyebrow">AI МИР • УМНЫЙ ПОМОЩНИК</span>
-              <h2>{t("Turn a question into a decision.")}</h2>
-              <p>Задайте любой вопрос, прикрепите фото или файл в поле ниже.</p>
+              {messages.length === 0 ? (
+                <div className="chat-empty">
+                  <span className="chat-empty-icon">
+                    <BookOpen size={28} />
+                  </span>
+                  <span className="eyebrow">КНИГА СЕМЬИ • ЛИЧНЫЙ БИОГРАФ</span>
+                  <h2>Расскажите историю — я превращу её в книгу</h2>
+                  <p>Нажмите «Живая беседа» сверху, чтобы говорить вслух без рук, или выберите тему ниже.</p>
 
                   <div className="suggestion-list">
                     {suggestions.map((suggestion) => (
-                      <button key={suggestion} onClick={() => setInput(suggestion)} type="button">
-                        <Sparkles size={14} /> {t(suggestion)}
+                      <button
+                        key={suggestion}
+                        onClick={() => {
+                          void sendMessage({ role: "user", parts: [{ type: "text", text: suggestion }] });
+                        }}
+                        type="button"
+                      >
+                        <Sparkles size={14} /> {suggestion}
                         <ArrowUp size={14} />
                       </button>
                     ))}
@@ -261,14 +386,15 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                 <div className="message-list">
                   {messages.map((message) => {
                     const isUser = message.role === "user";
+                    const fullText = getMessageText(message);
                     return (
-                      <div className={isUser ? "message-row user" : "message-row"} key={message.id}>
+                      <div className={isUser ? "message-row user" : "message-row assistant"} key={message.id}>
                         {!isUser && (
                           <span className="message-avatar">
-                            <Sparkles size={14} />
+                            <BookOpen size={15} />
                           </span>
                         )}
-                        <div className="message-parts">
+                        <div className="message-stack">
                           {message.parts.map((part, index) => (
                             <MessagePart
                               key={`${message.id}-${index}`}
@@ -276,17 +402,24 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                               isUser={isUser}
                             />
                           ))}
-                          {!isUser && (
-                            <div className="message-actions">
+                          {!isUser && fullText && (
+                            <div className="message-actions" style={{ display: "flex", gap: "6px" }}>
+                              <button
+                                onClick={() => speakText(fullText, false)}
+                                type="button"
+                                title="Прослушать на русском"
+                              >
+                                <Volume2 size={14} />
+                              </button>
                               <button
                                 onClick={() => void copyMessage(message)}
                                 type="button"
                                 title={t("Copy response")}
                               >
                                 {copiedMessageId === message.id ? (
-                                  <Check size={13} />
+                                  <Check size={14} />
                                 ) : (
-                                  <Copy size={13} />
+                                  <Copy size={14} />
                                 )}
                               </button>
                             </div>
@@ -296,33 +429,33 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                     );
                   })}
                   {isStreaming && (
-                    <div className="streaming-label">
+                    <div className="streaming-indicator">
                       <span />
                       <span />
-                      <span /> {t("Agent is working")}
+                      <span /> Биограф записывает…
                     </div>
                   )}
-                  {error && <div className="chat-error">{error.message}</div>}
+                  {error && <div className="inline-error">{error.message}</div>}
+                  <div ref={endRef} />
                 </div>
               )}
-              <div ref={endRef} />
             </div>
           </div>
 
-          <form className="agent-composer-wrap" onSubmit={submit}>
+          <form className="agent-composer" onSubmit={submit}>
             {selectedAttachmentIds.length > 0 && (
               <div className="selected-attachments">
-                {selectedAttachmentIds.map((assetId) => {
-                  const asset = attachments.find((item) => item.id === assetId);
+                {selectedAttachmentIds.map((id) => {
+                  const asset = attachments.find((item) => item.id === id);
                   if (!asset) return null;
                   return (
                     <span key={asset.id}>
                       <FileText size={12} /> {asset.name}
                       <button
-                        aria-label={t("Remove {{name}}", { name: asset.name })}
+                        aria-label={t("Remove attachment")}
                         onClick={() =>
                           setSelectedAttachmentIds((current) =>
-                            current.filter((item) => item !== asset.id),
+                            current.filter((item) => item !== id),
                           )
                         }
                         type="button"
@@ -334,7 +467,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                 })}
               </div>
             )}
-            <div className="agent-composer">
+            <div className="agent-composer-box">
               <textarea
                 aria-label={t("Message")}
                 value={input}
@@ -345,26 +478,33 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                     submit();
                   }
                 }}
-                placeholder="Напишите сообщение или прикрепите файл..."
-
+                placeholder={isListening ? "Говорите, я внимательно слушаю..." : "Напишите ответ или нажмите микрофон..."}
               />
               <div className="composer-footer">
                 <div>
                   <button
-                    className={showAttachments ? "active" : ""}
+                    className={showAttachments ? "icon-button active" : "icon-button"}
                     onClick={() => setShowAttachments((current) => !current)}
                     type="button"
-                    title={t("Attach workspace files")}
+                    title="Прикрепить фото или заметки"
                   >
                     <Paperclip size={17} />
                   </button>
+                  <button
+                    className={isListening ? "icon-button active" : "icon-button"}
+                    onClick={() => startListening()}
+                    type="button"
+                    title="Надиктовать голосом"
+                  >
+                    <Mic size={17} />
+                  </button>
                   <span
                     title={t(
-                      "Each continuation is a separate model run. Interrupted recovery attempts are refunded.",
+                      "Each continuation reserves and settles credits on the durable agent.",
                     )}
                   >
                     <Zap size={13} /> {chat.creditCost}{" "}
-                    {t(chat.creditCost === 1 ? "credit / model run" : "credits / model run")}
+                    {t(chat.creditCost === 1 ? "credit" : "credits")}
                   </span>
                 </div>
                 {isStreaming ? (
@@ -374,7 +514,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                 ) : (
                   <button
                     className="send-button"
-                    disabled={!input.trim() || !connected}
+                    disabled={!input.trim()}
                     type="submit"
                   >
                     <ArrowUp size={18} />
@@ -383,24 +523,24 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
               </div>
             </div>
             {showAttachments && (
-              <div className="attachment-picker">
+              <div className="attachment-tray">
                 <div>
-                  <strong>{t("Workspace context")}</strong>
-                  <small>{t("Select up to 6 text, Markdown, CSV, or JSON files.")}</small>
+                  <strong>{t("Workspace documents")}</strong>
+                  <small>{t("Select up to four files for this turn.")}</small>
                 </div>
-                <div className="attachment-options">
+                <div className="attachment-grid">
                   {attachments.map((asset) => {
                     const selected = selectedAttachmentIds.includes(asset.id);
                     return (
                       <button
-                        className={selected ? "selected" : ""}
+                        className={selected ? "attachment-item selected" : "attachment-item"}
                         key={asset.id}
                         onClick={() =>
                           setSelectedAttachmentIds((current) => {
                             if (current.includes(asset.id)) {
                               return current.filter((item) => item !== asset.id);
                             }
-                            return current.length < 6 ? [...current, asset.id] : current;
+                            return [...current, asset.id].slice(0, 4);
                           })
                         }
                         type="button"
@@ -418,20 +558,20 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                     <p>
                       <Trans
                         components={{ settings: <Link to="/app/settings" /> }}
-                        i18nKey="Upload a text file in <settings>Settings</settings> first."
+                        i18nKey="Upload files in <settings>Settings</settings> first."
                       />
                     </p>
                   )}
                 </div>
               </div>
             )}
-            <small>{t("AgentFlowing can make mistakes. Review important actions.")}</small>
+            <small>Книга Семьи бережно сохраняет ваши воспоминания в закрытом архиве.</small>
           </form>
         </section>
 
         <aside className="run-inspector">
           <div className="inspector-heading">
-            <span className="eyebrow">{t("RUN INSPECTOR")}</span>
+            <span className="eyebrow">{t("Execution trace")}</span>
             <button className="icon-button" type="button">
               <MoreHorizontal size={17} />
             </button>
@@ -443,49 +583,14 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                 <Zap size={15} />
               </span>
               <div>
-                <strong>{isStreaming ? t("Processing") : t("Ready")}</strong>
+                <strong>{isStreaming ? t("Streaming response") : t("Ready")}</strong>
                 <small>
-                  {isStreaming ? t("Streaming from Workers AI") : t("Waiting for a message")}
+                  {isStreaming ? t("Streaming live tokens…") : t("Waiting for next prompt")}
                 </small>
               </div>
             </div>
           </div>
           <div className="inspector-section">
-            <h3>{t("Steps")}</h3>
-            <div className="timeline">
-              <div className="complete">
-                <span>
-                  <Check size={12} />
-                </span>
-                <p>
-                  <strong>{t("Authenticate")}</strong>
-                  <small>{t("Workspace access verified")}</small>
-                </p>
-              </div>
-              <div className={messages.length ? "complete" : "active"}>
-                <span>{messages.length ? <Check size={12} /> : "2"}</span>
-                <p>
-                  <strong>{t("Reserve credits")}</strong>
-                  <small>{t("Idempotent ledger entry")}</small>
-                </p>
-              </div>
-              <div className={isStreaming ? "active" : ""}>
-                <span>3</span>
-                <p>
-                  <strong>{t("Run agent")}</strong>
-                  <small>{t("Tools and model stream")}</small>
-                </p>
-              </div>
-              <div>
-                <span>4</span>
-                <p>
-                  <strong>{t("Settle usage")}</strong>
-                  <small>{t("Commit actual cost")}</small>
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="inspector-section run-metrics">
             <h3>{t("Usage")}</h3>
             <div>
               <span>
