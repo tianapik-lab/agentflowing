@@ -2,72 +2,90 @@ import {
   ArrowRight,
   ArrowUp,
   AudioLines,
-  Baby,
   BookOpen,
+  Camera,
   Crown,
+  Film,
   Heart,
+  Home,
   Lock,
   LogOut,
   Mic,
-  Music,
   Search,
+  Smile,
   Sparkles,
   User,
   UserPlus,
+  Utensils,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { authClient } from "../auth-client";
 import { LanguageSwitcher } from "../components/language-switcher";
 
-const catalogCards = [
+const memoryTopics = [
   {
-    id: "parents",
-    type: "chat",
-    prompt: "Хочу создать книгу воспоминаний о родителях и бабушке. Задай мне первый вопрос.",
-    icon: BookOpen,
-    title: "Книга о родителях",
-    subtitle: "Детство, молодость, рецепты и мудрые советы старших",
+    id: "childhood",
+    prompt: "Давай начнём главу «Детство и дом» для моей Книги памяти. Задай мне первый тёплый вопрос о запахах детства, родном доме или играх во дворе.",
+    icon: Home,
+    title: "Детство и дом",
+    subtitle: "Запах бабушкиных пирогов, родной двор, любимые игры и первые воспоминания",
   },
   {
     id: "love",
-    type: "chat",
-    prompt: "Хочу написать книгу «История нашей любви» в подарок. Задай первый вопрос.",
+    prompt: "Давай запишем главу «Юность и любовь» для нашей Книги памяти. Спроси меня, как познакомились родители или бабушка с дедушкой.",
     icon: Heart,
-    title: "История любви",
-    subtitle: "Подарок на годовщину или свадьбу от первой встречи",
+    title: "Юность и любовь",
+    subtitle: "История знакомства родителей, первое свидание и песни, которые играли тогда",
   },
   {
-    id: "baby",
-    type: "chat",
-    prompt: "Хочу вести тёплый дневник малыша. Задай первый вопрос.",
-    icon: Baby,
-    title: "Дневник малыша",
-    subtitle: "Первые слова, смешные привычки и письма в будущее",
+    id: "stories",
+    prompt: "Давай запишем главу «Смешные и важные случаи». Задай вопрос о самой весёлой семейной истории, которую всегда вспоминают за столом.",
+    icon: Smile,
+    title: "Смешные и важные случаи",
+    subtitle: "Истории, над которыми смеются за праздничным столом, и моменты гордости",
   },
   {
-    id: "voice-chat",
-    type: "chat",
-    prompt: "Давай проведём живое голосовое интервью для моей книги. Задай первый тёплый вопрос.",
-    icon: AudioLines,
-    title: "Живая беседа",
-    subtitle: "Рассказывайте истории вслух, как за чашкой чая",
+    id: "traditions",
+    prompt: "Давай запишем главу «Семья и традиции». Спроси о нашем фирменном семейном рецепте или главном совете детям и внукам.",
+    icon: Utensils,
+    title: "Семья и традиции",
+    subtitle: "Фирменные семейные рецепты, праздники и мудрые советы будущим поколениям",
   },
+];
+
+const extraTools = [
   {
-    id: "audiobook",
+    id: "voice-clone",
     type: "route",
     path: "/app/voice",
     icon: Mic,
-    title: "Аудиокнига",
-    subtitle: "Озвучка готовых глав приятным голосом для родных",
+    title: "Озвучка своим голосом",
+    subtitle: "Запишите образец голоса и озвучьте главы или поздравление для скачивания",
   },
   {
-    id: "song",
+    id: "photo-alive",
+    type: "route",
+    path: "/app/photo",
+    icon: Camera,
+    title: "Оживление старых фото",
+    subtitle: "Загрузите семейные снимки в редактор, оживите их и скачайте в телефон",
+  },
+  {
+    id: "live-tea",
     type: "chat",
-    prompt: "Помоги написать душевную песню в подарок о нашей семье. Задай первый вопрос.",
-    icon: Music,
-    title: "Песня о семье",
-    subtitle: "Трогательные стихи для песни к юбилею или празднику",
+    prompt: "Давай проведём живую голосовую беседу за чашкой чая для моей Книги памяти. Задай первый вопрос.",
+    icon: AudioLines,
+    title: "Живая беседа без рук",
+    subtitle: "Положите телефон на стол и просто рассказывайте истории вслух",
+  },
+  {
+    id: "editor",
+    type: "route",
+    path: "/app/voice",
+    icon: Film,
+    title: "Материалы для презентации",
+    subtitle: "Скачайте готовые живые фото и аудиодорожки для памятного слайд-шоу",
   },
 ];
 
@@ -93,7 +111,7 @@ export function LandingPage() {
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    openDirectChat(query || "Привет! Помоги мне начать нашу семейную книгу воспоминаний.");
+    openDirectChat(query || "Привет! Помоги мне начать нашу Книгу памяти. Задай первый тёплый вопрос.");
   };
 
   const handleSignOut = async () => {
@@ -107,19 +125,11 @@ export function LandingPage() {
         style={{
           background: "linear-gradient(165deg, #fbf9f5 0%, #f2ece1 55%, #e7decb 100%)",
           color: "#3b2f2a",
-          paddingBottom: "56px",
+          paddingBottom: "52px",
           borderBottom: "1px solid rgba(59, 47, 42, 0.12)",
         }}
       >
-        <header
-          className="shell-width"
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "10px",
-            paddingTop: "14px",
-          }}
-        >
+        <header className="shell-width" style={{ display: "flex", flexDirection: "column", gap: "10px", paddingTop: "14px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", gap: "8px" }}>
             <Link to="/" style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: 800, fontSize: "17px", color: "#3b2f2a", whiteSpace: "nowrap" }}>
               <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "32px", height: "32px", borderRadius: "10px", background: "#3b2f2a", color: "#e5c185" }}>
@@ -138,11 +148,7 @@ export function LandingPage() {
 
           <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", width: "100%", gap: "8px" }}>
             {isLoggedIn ? (
-              <button
-                type="button"
-                onClick={() => void handleSignOut()}
-                style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "7px 14px", borderRadius: "999px", border: "1px solid rgba(59,47,42,0.2)", background: "rgba(255,255,255,0.7)", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}
-              >
+              <button type="button" onClick={() => void handleSignOut()} style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "7px 14px", borderRadius: "999px", border: "1px solid rgba(59,47,42,0.2)", background: "rgba(255,255,255,0.7)", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
                 <LogOut size={14} /> Выйти
               </button>
             ) : (
@@ -157,21 +163,20 @@ export function LandingPage() {
             )}
           </div>
         </header>
-
-        <div className="shell-width" style={{ maxWidth: "740px", margin: "0 auto", paddingTop: "36px", textAlign: "center" }}>
+        <div className="shell-width" style={{ maxWidth: "740px", margin: "0 auto", paddingTop: "32px", textAlign: "center" }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "11px", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8c6a43", marginBottom: "12px" }}>
-            <Sparkles size={13} /> УМНЫЙ БЛОКНОТ-ИНТЕРВЬЮЕР И АУДИОКНИГИ
+            <Sparkles size={13} /> ДУШЕВНАЯ БЕСЕДА ЗА ЧАШКОЙ ЧАЯ
           </span>
-          <h1 style={{ fontSize: "clamp(2rem, 5vw, 3.1rem)", fontWeight: 800, lineHeight: 1.12, margin: "0 0 14px", color: "#2c221e" }}>
-            Семейная книга воспоминаний
+          <h1 style={{ fontSize: "clamp(1.9rem, 4.8vw, 2.95rem)", fontWeight: 800, lineHeight: 1.14, margin: "0 0 14px", color: "#2c221e" }}>
+            Книга памяти вашей семьи
           </h1>
-          <p style={{ fontSize: "15.5px", lineHeight: 1.55, color: "#635248", maxWidth: "560px", margin: "0 auto 24px" }}>
-            Рассказывайте истории о близких в простой беседе или голосом. Помощник бережно соберёт их в душевную книгу для печати и озвучит тёплым голосом.
+          <p style={{ fontSize: "15.5px", lineHeight: 1.58, color: "#635248", maxWidth: "580px", margin: "0 auto 24px" }}>
+            Голоса уходят, фотографии выцветают. Поговорите с умным биографом по одному вопросу за раз — он превратит ваши тёплые воспоминания в красивую книгу и аудиокнигу.
           </p>
 
           <button
             type="button"
-            onClick={() => openDirectChat("Привет! Помоги мне начать нашу семейную книгу воспоминаний. Задай первый вопрос.")}
+            onClick={() => openDirectChat("Привет! Помоги мне начать нашу Книгу памяти. Задай первый тёплый вопрос.")}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -188,7 +193,7 @@ export function LandingPage() {
               marginBottom: "24px",
             }}
           >
-            <span>Начать бесплатно</span>
+            <span>Создать первую главу бесплатно</span>
             <ArrowRight size={17} />
           </button>
 
@@ -212,7 +217,7 @@ export function LandingPage() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="О ком напишем главу? Например: о детстве бабушки..."
+              placeholder="О чём расскажете сегодня? Например: о бабушкиных пирогах..."
               style={{ flex: 1, border: "none", background: "transparent", outline: "none", fontSize: "15px", color: "#2c221e", minWidth: 0 }}
             />
             <button
@@ -224,22 +229,76 @@ export function LandingPage() {
           </form>
         </div>
       </section>
-      <main className="shell-width" style={{ padding: "48px 0 60px", flex: 1 }}>
-        <div style={{ textAlign: "center", marginBottom: "28px" }}>
+
+      <main className="shell-width" style={{ padding: "44px 0 60px", flex: 1 }}>
+        <div style={{ textAlign: "center", marginBottom: "24px" }}>
           <span style={{ fontSize: "11px", letterSpacing: "0.16em", textTransform: "uppercase", color: "#d4af7a", fontWeight: 700 }}>
-            ВЫБЕРИТЕ ФОРМАТ ВАШЕЙ ИСТОРИИ
+            4 ТЕМЫ ДЛЯ ВАШЕЙ КНИГИ ПАМЯТИ
           </span>
         </div>
 
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
             gap: "14px",
+            marginBottom: "48px",
+          }}
+        >
+          {memoryTopics.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => openDirectChat(item.prompt)}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  textAlign: "center",
+                  gap: "12px",
+                  padding: "26px 18px",
+                  borderRadius: "14px",
+                  background: "#28211d",
+                  border: "1px solid rgba(212, 175, 122, 0.28)",
+                  color: "#f7f4ef",
+                  cursor: "pointer",
+                  minHeight: "170px",
+                }}
+              >
+                <div style={{ color: "#d4af7a", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <Icon size={34} strokeWidth={1.4} />
+                </div>
+                <div>
+                  <div style={{ fontSize: "15px", fontWeight: 700, color: "#f7f4ef", marginBottom: "5px" }}>
+                    {item.title}
+                  </div>
+                  <div style={{ fontSize: "12.5px", lineHeight: 1.45, color: "#b5a69b" }}>
+                    {item.subtitle}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ textAlign: "center", marginBottom: "20px" }}>
+          <span style={{ fontSize: "11px", letterSpacing: "0.16em", textTransform: "uppercase", color: "#9c8d82", fontWeight: 700 }}>
+            ДОПОЛНИТЕЛЬНО ПО ЖЕЛАНИЮ
+          </span>
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+            gap: "12px",
             marginBottom: "44px",
           }}
         >
-          {catalogCards.map((item) => {
+          {extraTools.map((item) => {
             const Icon = item.icon;
             return (
               <button
@@ -252,28 +311,25 @@ export function LandingPage() {
                 }
                 style={{
                   display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  textAlign: "center",
+                  alignItems: "flex-start",
+                  textAlign: "left",
                   gap: "12px",
-                  padding: "26px 16px",
+                  padding: "18px 16px",
                   borderRadius: "14px",
-                  background: "#28211d",
-                  border: "1px solid rgba(212, 175, 122, 0.2)",
+                  background: "rgba(40, 33, 29, 0.65)",
+                  border: "1px solid rgba(212, 175, 122, 0.14)",
                   color: "#f7f4ef",
                   cursor: "pointer",
-                  minHeight: "165px",
                 }}
               >
-                <div style={{ color: "#d4af7a", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <Icon size={34} strokeWidth={1.4} />
+                <div style={{ color: "#d4af7a", flexShrink: 0, marginTop: "2px" }}>
+                  <Icon size={22} strokeWidth={1.5} />
                 </div>
                 <div>
-                  <div style={{ fontSize: "14.5px", fontWeight: 700, color: "#f7f4ef", marginBottom: "4px" }}>
+                  <div style={{ fontSize: "14px", fontWeight: 700, color: "#f7f4ef", marginBottom: "4px" }}>
                     {item.title}
                   </div>
-                  <div style={{ fontSize: "12px", lineHeight: 1.4, color: "#b5a69b" }}>
+                  <div style={{ fontSize: "12px", lineHeight: 1.4, color: "#a8988d" }}>
                     {item.subtitle}
                   </div>
                 </div>
@@ -282,41 +338,22 @@ export function LandingPage() {
           })}
         </div>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-            gap: "16px",
-            marginBottom: "40px",
-          }}
-        >
-          <div style={{ padding: "20px", borderRadius: "14px", background: "#28211d", border: "1px solid rgba(212, 175, 122, 0.16)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#d4af7a", fontWeight: 700, fontSize: "14.5px", marginBottom: "8px" }}>
-              <Lock size={16} />
-              <span>Бережная приватность</span>
-            </div>
-            <p style={{ margin: 0, fontSize: "13px", lineHeight: 1.55, color: "#c7b9ae" }}>
-              Ваши семейные истории принадлежат только вам. Мы не читаем дневники, не публикуем тексты и не обучаем на них нейросети. Вы можете скачать книгу и удалить данные в один клик.
-            </p>
+        <div style={{ padding: "20px", borderRadius: "14px", background: "#28211d", border: "1px solid rgba(212, 175, 122, 0.16)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#d4af7a", fontWeight: 700, fontSize: "14.5px", marginBottom: "8px" }}>
+            <Lock size={16} />
+            <span>Бережная приватность ваших воспоминаний</span>
           </div>
-
-          <div style={{ padding: "20px", borderRadius: "14px", background: "#28211d", border: "1px solid rgba(212, 175, 122, 0.16)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#d4af7a", fontWeight: 700, fontSize: "14.5px", marginBottom: "8px" }}>
-              <Heart size={16} />
-              <span>О проекте «Книга Семьи»</span>
-            </div>
-            <p style={{ margin: 0, fontSize: "13px", lineHeight: 1.55, color: "#c7b9ae" }}>
-              Мы создали этот умный блокнот-интервьюер, чтобы тёплые воспоминания о родителях, бабушках и семейных традициях не терялись, а оставались с детьми и внуками навсегда.
-            </p>
-          </div>
+          <p style={{ margin: 0, fontSize: "13px", lineHeight: 1.55, color: "#c7b9ae" }}>
+            Семейные истории принадлежат только вам. Мы не читаем дневники, не публикуем тексты и не обучаем на них нейросети. Вы можете скачать книгу, живые фото и аудиофайлы в один клик.
+          </p>
         </div>
       </main>
 
       <footer style={{ borderTop: "1px solid rgba(212, 175, 122, 0.15)", padding: "24px 0", fontSize: "12px", color: "#9c8d82" }}>
         <div className="shell-width" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "12px" }}>
-          <div>© {new Date().getFullYear()} Книга Семьи • Сервис создания семейных книг и аудиовоспоминаний</div>
+          <div>© {new Date().getFullYear()} Книга Семьи • Сервис создания Книги памяти и живых воспоминаний</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
-            <Link to="/pricing" style={{ color: "#d4af7a" }}>Тарифы и оплата</Link>
+            <Link to="/pricing" style={{ color: "#d4af7a" }}>Тарифы</Link>
             <Link to="/terms" style={{ color: "#b5a69b" }}>Договор-оферта</Link>
             <Link to="/privacy" style={{ color: "#b5a69b" }}>Политика конфиденциальности</Link>
           </div>
