@@ -18,11 +18,9 @@ export function AgentLauncherPage() {
 
     void (async () => {
       try {
-        // 1. Инициализируем личное пространство и стартовых биографов
         const sessionRes = await apiRequest<{ data: { user?: { id: string } } }>("/api/session");
         const userId = sessionRes?.data?.user?.id;
 
-        // 2. Получаем список агентов и берём «Личного ИИ-Биографа»
         const agentsRes = await apiRequest<{ data: Array<{ id: string; slug?: string; status?: string }> }>("/api/agents");
         const list = Array.isArray(agentsRes?.data) ? agentsRes.data : [];
         const picked =
@@ -36,7 +34,6 @@ export function AgentLauncherPage() {
           return;
         }
 
-        // 3. Создаём беседу с обязательным agentId
         const { data } = await apiRequest<{ data: { id: string } }>("/api/chats", {
           method: "POST",
           body: JSON.stringify({ agentId }),
