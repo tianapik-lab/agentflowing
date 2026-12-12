@@ -120,119 +120,123 @@ export function LandingPage() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "#1f1916", color: "#f7f4ef" }}>
-      <section
-        style={{
-          background: "linear-gradient(165deg, #fbf9f5 0%, #f2ece1 55%, #e7decb 100%)",
-          color: "#3b2f2a",
-          paddingBottom: "52px",
-          borderBottom: "1px solid rgba(59, 47, 42, 0.12)",
-        }}
-      >
-        <header className="shell-width" style={{ display: "flex", flexDirection: "column", gap: "10px", paddingTop: "14px" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", gap: "8px" }}>
-            <Link to="/" style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: 800, fontSize: "17px", color: "#3b2f2a", whiteSpace: "nowrap" }}>
-              <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "32px", height: "32px", borderRadius: "10px", background: "#3b2f2a", color: "#e5c185" }}>
-                <BookOpen size={17} />
-              </span>
-              <span>Книга Семьи</span>
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
+        background: "linear-gradient(180deg, #f4f9fd 0%, #eef6fc 50%, #e5e8fb 100%)",
+        color: "#111827",
+      }}
+    >
+      <header className="shell-width" style={{ display: "flex", flexDirection: "column", gap: "10px", paddingTop: "14px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", gap: "8px" }}>
+          <Link to="/" style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: 800, fontSize: "17px", color: "#111827", whiteSpace: "nowrap" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "34px", height: "34px", borderRadius: "50%", background: "#172554", color: "#ffffff" }}>
+              <BookOpen size={17} />
+            </span>
+            <span>Книга Семьи</span>
+          </Link>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <Link to="/pricing" style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "13px", fontWeight: 600, color: "#1e3a8a", whiteSpace: "nowrap" }}>
+              <Crown size={14} /> Тарифы
             </Link>
-
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <Link to="/pricing" style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "13px", fontWeight: 600, color: "#5c493e", whiteSpace: "nowrap" }}>
-                <Crown size={14} /> Тарифы
-              </Link>
-              <LanguageSwitcher />
-            </div>
+            <LanguageSwitcher />
           </div>
+        </div>
 
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", width: "100%", gap: "8px" }}>
-            {isLoggedIn ? (
-              <button type="button" onClick={() => void handleSignOut()} style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "7px 14px", borderRadius: "999px", border: "1px solid rgba(59,47,42,0.2)", background: "rgba(255,255,255,0.7)", fontSize: "13px", fontWeight: 600, cursor: "pointer" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", width: "100%", gap: "8px" }}>
+          {isLoggedIn ? (
+            <>
+              <Link to="/app" style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "7px 14px", borderRadius: "999px", background: "#172554", color: "#ffffff", fontSize: "13px", fontWeight: 600 }}>
+                <User size={14} /> Кабинет
+              </Link>
+              <button type="button" onClick={() => void handleSignOut()} style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "7px 14px", borderRadius: "999px", border: "1px solid rgba(23,37,84,0.15)", background: "rgba(255,255,255,0.85)", fontSize: "13px", fontWeight: 600, cursor: "pointer", color: "#111827" }}>
                 <LogOut size={14} /> Выйти
               </button>
-            ) : (
-              <>
-                <Link to="/sign-in" style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "7px 14px", borderRadius: "999px", border: "1px solid rgba(59,47,42,0.2)", background: "rgba(255,255,255,0.7)", fontSize: "13px", fontWeight: 600 }}>
-                  <User size={14} /> Вход
-                </Link>
-                <Link to="/sign-up" style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "7px 15px", borderRadius: "999px", background: "#3b2f2a", color: "#fbf9f5", fontSize: "13px", fontWeight: 600 }}>
-                  <UserPlus size={14} /> Регистрация
-                </Link>
-              </>
-            )}
-          </div>
-        </header>
-        <div className="shell-width" style={{ maxWidth: "740px", margin: "0 auto", paddingTop: "32px", textAlign: "center" }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "11px", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#8c6a43", marginBottom: "12px" }}>
-            <Sparkles size={13} /> ДУШЕВНАЯ БЕСЕДА ЗА ЧАШКОЙ ЧАЯ
-          </span>
-          <h1 style={{ fontSize: "clamp(1.9rem, 4.8vw, 2.95rem)", fontWeight: 800, lineHeight: 1.14, margin: "0 0 14px", color: "#2c221e" }}>
-            Книга памяти вашей семьи
-          </h1>
-          <p style={{ fontSize: "15.5px", lineHeight: 1.58, color: "#635248", maxWidth: "580px", margin: "0 auto 24px" }}>
-            Голоса уходят, фотографии выцветают. Поговорите с умным биографом по одному вопросу за раз — он превратит ваши тёплые воспоминания в красивую книгу и аудиокнигу.
-          </p>
-
-          <button
-            type="button"
-            onClick={() => openDirectChat("Привет! Помоги мне начать нашу Книгу памяти. Задай первый тёплый вопрос.")}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              padding: "14px 30px",
-              borderRadius: "10px",
-              border: "none",
-              background: "#e5c185",
-              color: "#2c221e",
-              fontSize: "15px",
-              fontWeight: 750,
-              cursor: "pointer",
-              boxShadow: "0 10px 25px rgba(156, 122, 84, 0.28)",
-              marginBottom: "24px",
-            }}
-          >
-            <span>Создать первую главу бесплатно</span>
-            <ArrowRight size={17} />
-          </button>
-
-          <form
-            onSubmit={handleSubmit}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              background: "#ffffff",
-              border: "1px solid rgba(59, 47, 42, 0.16)",
-              borderRadius: "16px",
-              padding: "10px 12px 10px 16px",
-              boxShadow: "0 12px 30px rgba(59, 47, 42, 0.08)",
-              maxWidth: "620px",
-              margin: "0 auto",
-            }}
-          >
-            <Search size={18} style={{ color: "#9c7a54", flexShrink: 0 }} />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="О чём расскажете сегодня? Например: о бабушкиных пирогах..."
-              style={{ flex: 1, border: "none", background: "transparent", outline: "none", fontSize: "15px", color: "#2c221e", minWidth: 0 }}
-            />
-            <button
-              type="submit"
-              style={{ border: "none", background: "#3b2f2a", color: "#e5c185", borderRadius: "10px", width: "36px", height: "36px", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}
-            >
-              <ArrowUp size={18} />
-            </button>
-          </form>
+            </>
+          ) : (
+            <>
+              <Link to="/sign-in" style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "7px 14px", borderRadius: "999px", border: "1px solid rgba(23,37,84,0.15)", background: "rgba(255,255,255,0.85)", fontSize: "13px", fontWeight: 600, color: "#111827" }}>
+                <User size={14} /> Вход
+              </Link>
+              <Link to="/sign-up" style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "7px 15px", borderRadius: "999px", background: "#172554", color: "#ffffff", fontSize: "13px", fontWeight: 600 }}>
+                <UserPlus size={14} /> Регистрация
+              </Link>
+            </>
+          )}
         </div>
+      </header>
+      <section className="shell-width" style={{ maxWidth: "740px", margin: "0 auto", paddingTop: "32px", paddingBottom: "44px", textAlign: "center" }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "11px", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#2563eb", marginBottom: "12px" }}>
+          <Sparkles size={13} /> ДУШЕВНАЯ БЕСЕДА ЗА ЧАШКОЙ ЧАЯ
+        </span>
+        <h1 style={{ fontSize: "clamp(1.9rem, 4.8vw, 2.95rem)", fontWeight: 800, lineHeight: 1.14, margin: "0 0 14px", color: "#0f172a" }}>
+          Книга памяти вашей семьи
+        </h1>
+        <p style={{ fontSize: "15.5px", lineHeight: 1.58, color: "#475569", maxWidth: "580px", margin: "0 auto 24px" }}>
+          Голоса уходят, фотографии выцветают. Поговорите с умным биографом по одному вопросу за раз — он превратит ваши тёплые воспоминания в красивую книгу и аудиокнигу.
+        </p>
+
+        <button
+          type="button"
+          onClick={() => openDirectChat("Привет! Помоги мне начать нашу Книгу памяти. Задай первый тёплый вопрос.")}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "8px",
+            padding: "14px 30px",
+            borderRadius: "999px",
+            border: "none",
+            background: "#172554",
+            color: "#ffffff",
+            fontSize: "15px",
+            fontWeight: 700,
+            cursor: "pointer",
+            boxShadow: "0 10px 25px rgba(23, 37, 84, 0.22)",
+            marginBottom: "24px",
+          }}
+        >
+          <span>Создать первую главу бесплатно</span>
+          <ArrowRight size={17} />
+        </button>
+
+        <form
+          onSubmit={handleSubmit}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            background: "#ffffff",
+            border: "1px solid rgba(30, 58, 138, 0.12)",
+            borderRadius: "24px",
+            padding: "10px 12px 10px 16px",
+            boxShadow: "0 8px 24px rgba(15, 23, 42, 0.06)",
+            maxWidth: "620px",
+            margin: "0 auto",
+          }}
+        >
+          <Search size={18} style={{ color: "#3b82f6", flexShrink: 0 }} />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="О чём расскажете сегодня? Например: о бабушкиных пирогах..."
+            style={{ flex: 1, border: "none", background: "transparent", outline: "none", fontSize: "15px", color: "#111827", minWidth: 0 }}
+          />
+          <button
+            type="submit"
+            style={{ border: "none", background: "#172554", color: "#ffffff", borderRadius: "50%", width: "36px", height: "36px", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}
+          >
+            <ArrowUp size={18} />
+          </button>
+        </form>
       </section>
 
-      <main className="shell-width" style={{ padding: "44px 0 60px", flex: 1 }}>
-        <div style={{ textAlign: "center", marginBottom: "24px" }}>
-          <span style={{ fontSize: "11px", letterSpacing: "0.16em", textTransform: "uppercase", color: "#d4af7a", fontWeight: 700 }}>
+      <main className="shell-width" style={{ padding: "8px 0 60px", flex: 1 }}>
+        <div style={{ textAlign: "center", marginBottom: "20px" }}>
+          <span style={{ fontSize: "11px", letterSpacing: "0.16em", textTransform: "uppercase", color: "#1e3a8a", fontWeight: 700 }}>
             4 ТЕМЫ ДЛЯ ВАШЕЙ КНИГИ ПАМЯТИ
           </span>
         </div>
@@ -242,7 +246,7 @@ export function LandingPage() {
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
             gap: "14px",
-            marginBottom: "48px",
+            marginBottom: "44px",
           }}
         >
           {memoryTopics.map((item) => {
@@ -259,23 +263,24 @@ export function LandingPage() {
                   justifyContent: "center",
                   textAlign: "center",
                   gap: "12px",
-                  padding: "26px 18px",
-                  borderRadius: "14px",
-                  background: "#28211d",
-                  border: "1px solid rgba(212, 175, 122, 0.28)",
-                  color: "#f7f4ef",
+                  padding: "24px 18px",
+                  borderRadius: "20px",
+                  background: "rgba(255, 255, 255, 0.88)",
+                  border: "1px solid rgba(30, 58, 138, 0.1)",
+                  boxShadow: "0 6px 20px rgba(30, 58, 138, 0.05)",
+                  color: "#111827",
                   cursor: "pointer",
-                  minHeight: "170px",
+                  minHeight: "165px",
                 }}
               >
-                <div style={{ color: "#d4af7a", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <Icon size={34} strokeWidth={1.4} />
+                <div style={{ width: "48px", height: "48px", borderRadius: "50%", background: "#eff6ff", color: "#1d4ed8", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <Icon size={24} strokeWidth={1.8} />
                 </div>
                 <div>
-                  <div style={{ fontSize: "15px", fontWeight: 700, color: "#f7f4ef", marginBottom: "5px" }}>
+                  <div style={{ fontSize: "15.5px", fontWeight: 700, color: "#0f172a", marginBottom: "5px" }}>
                     {item.title}
                   </div>
-                  <div style={{ fontSize: "12.5px", lineHeight: 1.45, color: "#b5a69b" }}>
+                  <div style={{ fontSize: "12.5px", lineHeight: 1.45, color: "#475569" }}>
                     {item.subtitle}
                   </div>
                 </div>
@@ -284,8 +289,8 @@ export function LandingPage() {
           })}
         </div>
 
-        <div style={{ textAlign: "center", marginBottom: "20px" }}>
-          <span style={{ fontSize: "11px", letterSpacing: "0.16em", textTransform: "uppercase", color: "#9c8d82", fontWeight: 700 }}>
+        <div style={{ textAlign: "center", marginBottom: "18px" }}>
+          <span style={{ fontSize: "11px", letterSpacing: "0.16em", textTransform: "uppercase", color: "#475569", fontWeight: 700 }}>
             ДОПОЛНИТЕЛЬНО ПО ЖЕЛАНИЮ
           </span>
         </div>
@@ -295,7 +300,7 @@ export function LandingPage() {
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
             gap: "12px",
-            marginBottom: "44px",
+            marginBottom: "40px",
           }}
         >
           {extraTools.map((item) => {
@@ -315,21 +320,21 @@ export function LandingPage() {
                   textAlign: "left",
                   gap: "12px",
                   padding: "18px 16px",
-                  borderRadius: "14px",
-                  background: "rgba(40, 33, 29, 0.65)",
-                  border: "1px solid rgba(212, 175, 122, 0.14)",
-                  color: "#f7f4ef",
+                  borderRadius: "18px",
+                  background: "rgba(255, 255, 255, 0.72)",
+                  border: "1px solid rgba(30, 58, 138, 0.08)",
+                  color: "#111827",
                   cursor: "pointer",
                 }}
               >
-                <div style={{ color: "#d4af7a", flexShrink: 0, marginTop: "2px" }}>
-                  <Icon size={22} strokeWidth={1.5} />
+                <div style={{ color: "#2563eb", flexShrink: 0, marginTop: "2px" }}>
+                  <Icon size={21} strokeWidth={1.8} />
                 </div>
                 <div>
-                  <div style={{ fontSize: "14px", fontWeight: 700, color: "#f7f4ef", marginBottom: "4px" }}>
+                  <div style={{ fontSize: "14px", fontWeight: 700, color: "#0f172a", marginBottom: "4px" }}>
                     {item.title}
                   </div>
-                  <div style={{ fontSize: "12px", lineHeight: 1.4, color: "#a8988d" }}>
+                  <div style={{ fontSize: "12px", lineHeight: 1.4, color: "#475569" }}>
                     {item.subtitle}
                   </div>
                 </div>
@@ -338,24 +343,24 @@ export function LandingPage() {
           })}
         </div>
 
-        <div style={{ padding: "20px", borderRadius: "14px", background: "#28211d", border: "1px solid rgba(212, 175, 122, 0.16)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#d4af7a", fontWeight: 700, fontSize: "14.5px", marginBottom: "8px" }}>
+        <div style={{ padding: "20px", borderRadius: "18px", background: "rgba(255, 255, 255, 0.85)", border: "1px solid rgba(30, 58, 138, 0.1)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#1e3a8a", fontWeight: 700, fontSize: "14.5px", marginBottom: "8px" }}>
             <Lock size={16} />
             <span>Бережная приватность ваших воспоминаний</span>
           </div>
-          <p style={{ margin: 0, fontSize: "13px", lineHeight: 1.55, color: "#c7b9ae" }}>
+          <p style={{ margin: 0, fontSize: "13px", lineHeight: 1.55, color: "#475569" }}>
             Семейные истории принадлежат только вам. Мы не читаем дневники, не публикуем тексты и не обучаем на них нейросети. Вы можете скачать книгу, живые фото и аудиофайлы в один клик.
           </p>
         </div>
       </main>
 
-      <footer style={{ borderTop: "1px solid rgba(212, 175, 122, 0.15)", padding: "24px 0", fontSize: "12px", color: "#9c8d82" }}>
+      <footer style={{ borderTop: "1px solid rgba(30, 58, 138, 0.1)", padding: "24px 0", fontSize: "12px", color: "#475569", background: "rgba(255, 255, 255, 0.5)" }}>
         <div className="shell-width" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "12px" }}>
           <div>© {new Date().getFullYear()} Книга Семьи • Сервис создания Книги памяти и живых воспоминаний</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
-            <Link to="/pricing" style={{ color: "#d4af7a" }}>Тарифы</Link>
-            <Link to="/terms" style={{ color: "#b5a69b" }}>Договор-оферта</Link>
-            <Link to="/privacy" style={{ color: "#b5a69b" }}>Политика конфиденциальности</Link>
+            <Link to="/pricing" style={{ color: "#1e3a8a", fontWeight: 600 }}>Тарифы</Link>
+            <Link to="/terms" style={{ color: "#475569" }}>Договор-оферта</Link>
+            <Link to="/privacy" style={{ color: "#475569" }}>Политика конфиденциальности</Link>
           </div>
         </div>
       </footer>
