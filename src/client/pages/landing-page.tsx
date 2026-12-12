@@ -15,7 +15,7 @@ import {
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { useWorkspace } from "../workspace";
+import { authClient } from "../auth-client";
 
 const quickStarters = [
   "Вспомним тёплую историю из детства",
@@ -25,7 +25,8 @@ const quickStarters = [
 
 export function LandingPage() {
   const navigate = useNavigate();
-  const { user, loading } = useWorkspace();
+  const [user, setUser] = useState<{ name?: string; email?: string } | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const [query, setQuery] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -33,10 +34,25 @@ export function LandingPage() {
   const [plusMenuOpen, setPlusMenuOpen] = useState(false);
 
   useEffect(() => {
-    if (!loading && user) {
-      navigate("/app/new", { replace: true });
-    }
-  }, [loading, navigate, user]);
+    let active = true;
+    void authClient
+      .getSession()
+      .then((res: any) => {
+        if (!active) return;
+        const currentUser = res?.data?.user ?? null;
+        setUser(currentUser);
+        setLoading(false);
+        if (currentUser) {
+          navigate("/app/new", { replace: true });
+        }
+      })
+      .catch(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [navigate]);
 
   const goToChat = (text: string, autoVoice = false) => {
     const clean = text.trim();
@@ -76,7 +92,6 @@ export function LandingPage() {
         overflowX: "hidden",
       }}
     >
-      {/* Выезжающее боковое меню (Личный кабинет и описание) */}
       {menuOpen && (
         <div
           onClick={() => setMenuOpen(false)}
@@ -185,7 +200,6 @@ export function LandingPage() {
                   </Link>
                 </div>
               </div>
-
               <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                 <button
                   type="button"
@@ -236,7 +250,6 @@ export function LandingPage() {
         </div>
       )}
 
-      {/* Отдельное компактное окно с описанием возможностей (по запросу из меню) */}
       {aboutOpen && (
         <div
           onClick={() => setAboutOpen(false)}
@@ -260,60 +273,31 @@ export function LandingPage() {
               padding: "22px",
               maxWidth: "420px",
               width: "100%",
-              boxShadow: "0 20px 40px rgba(15, 23, 42, 0.15)",
+              boxShadow: "0 20px 40px rgba(15, 23, 42, 0.16)",
             }}
           >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: "12px",
-              }}
-            >
-              <strong style={{ fontSize: "18px", color: "#111827" }}>Что умеет помощник</strong>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+              <strong style={{ fontSize: "18px" }}>Что умеет помощник</strong>
               <button
                 type="button"
                 onClick={() => setAboutOpen(false)}
-                style={{
-                  width: "32px",
-                  height: "32px",
-                  borderRadius: "50%",
-                  border: "none",
-                  background: "#f1f5f9",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                }}
+                style={{ width: "32px", height: "32px", borderRadius: "50%", border: "none", background: "#f1f5f9", cursor: "pointer" }}
               >
                 <X size={16} />
               </button>
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px", fontSize: "14.5px", color: "#334155", lineHeight: 1.5 }}>
-              <p style={{ margin: 0 }}>
-                • <strong>Живой голосовой собеседник:</strong> включите режим разговора, положите телефон рядом и просто рассказывайте истории из жизни — помощник сам задаст тёплые вопросы.
-              </p>
-              <p style={{ margin: 0 }}>
-                • <strong>Сборка книги на лету:</strong> ваши рассказы и загруженные семейные фото автоматически превращаются в красивые главы книги.
-              </p>
-              <p style={{ margin: 0 }}>
-                • <strong>Сборка книги на лету:</strong> ваши рассказы и загруженные семейные фото автоматически превращаются в красивые главы книги.
-              </p>
-              <p style={{ margin: 0 }}>
-                • <strong>Сохранение и печать:</strong> готовую книгу в подарок можно в один клик сохранить в PDF или распечатать из личного кабинета.
-              </p>
-            </div>
+            <p style={{ margin: 0, fontSize: "14.5px", color: "#475569", lineHeight: 1.55 }}>
+              Рассказывайте истории голосом или текстом — помощник мягко задаст уточняющие вопросы, отредактирует главы и соберёт семейную книгу воспоминаний.
+            </p>
           </div>
         </div>
       )}
-
       <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px" }}>
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
           title="Меню и личный кабинет"
-          style={{ width: "42px", height: "42px", borderRadius: "50%", border: "none", background: "rgba(255, 255, 255, 0.85)", boxShadow: "0 2px 10px rgba(30, 58, 138, 0.08)", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#18181b", cursor: "pointer" }}
+          style={{ width: "42px", height: "42px", borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.85)", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
         >
           <Menu size={20} />
         </button>
@@ -322,29 +306,29 @@ export function LandingPage() {
           type="button"
           onClick={() => goToChat("")}
           title="Новый диалог"
-          style={{ width: "42px", height: "42px", borderRadius: "50%", border: "none", background: "rgba(255, 255, 255, 0.85)", boxShadow: "0 2px 10px rgba(30, 58, 138, 0.08)", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#18181b", cursor: "pointer" }}
+          style={{ width: "42px", height: "42px", borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.85)", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
         >
           <Plus size={20} />
         </button>
       </header>
 
-      <main style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", maxWidth: "700px", width: "100%", margin: "0 auto", padding: "12px 18px 24px" }}>
-        <div style={{ textAlign: "center", marginBottom: "26px" }}>
-          <h1 style={{ margin: "0 0 8px", fontSize: "clamp(1.55rem, 4.5vw, 2.1rem)", fontWeight: 700, color: "#111827", letterSpacing: "-0.02em" }}>
+      <main style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", maxWidth: "680px", width: "100%", margin: "0 auto", padding: "12px 16px 22px" }}>
+        <div style={{ textAlign: "center", marginTop: "12px" }}>
+          <h1 style={{ margin: "0 0 8px", fontSize: "24px", fontWeight: 700, color: "#1e293b" }}>
             Привет! Рад тебя слышать
           </h1>
-          <p style={{ margin: 0, fontSize: "15px", color: "#4b5563" }}>
-            Расскажи историю голосом или напиши — я бережно соберу её в книгу
+          <p style={{ margin: 0, fontSize: "15px", color: "#475569" }}>
+            Расскажи историю голосом или напиши — соберём её в книгу воспоминаний
           </p>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginBottom: "22px" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "8px", margin: "20px 0" }}>
           {quickStarters.map((item) => (
             <button
               key={item}
               type="button"
               onClick={() => goToChat(item)}
-              style={{ background: "rgba(255, 255, 255, 0.78)", border: "1px solid rgba(255, 255, 255, 0.95)", borderRadius: "16px", padding: "13px 16px", textAlign: "left", fontSize: "14.5px", color: "#1f2937", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "space-between", boxShadow: "0 2px 8px rgba(30, 58, 138, 0.04)" }}
+              style={{ background: "rgba(255,255,255,0.82)", border: "1px solid rgba(255,255,255,0.95)", borderRadius: "16px", padding: "13px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "14.5px", color: "#1e293b", cursor: "pointer", textAlign: "left" }}
             >
               <span>{item}</span>
               <Sparkles size={15} color="#6366f1" />
@@ -354,100 +338,49 @@ export function LandingPage() {
 
         <div style={{ position: "relative" }}>
           {plusMenuOpen && (
-            <div style={{ background: "#ffffff", borderRadius: "20px", padding: "14px", marginBottom: "10px", boxShadow: "0 10px 30px rgba(15, 23, 42, 0.12)", display: "flex", gap: "12px", justifyContent: "space-around" }}>
-              <button
-                type="button"
-                onClick={() => goToChat("Хочу добавить фото в книгу")}
-                style={{ border: "none", background: "transparent", display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", fontSize: "12.5px", color: "#1f2937", cursor: "pointer" }}
-              >
-                <span style={{ width: "44px", height: "44px", borderRadius: "14px", background: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-                  <ImagePlus size={20} />
-                </span>
+            <div style={{ background: "#ffffff", borderRadius: "18px", padding: "10px", marginBottom: "10px", display: "flex", gap: "8px", boxShadow: "0 10px 30px rgba(15,23,42,0.12)" }}>
+              <button type="button" onClick={() => goToChat("Хочу добавить фото в книгу")} style={{ flex: 1, border: "none", background: "#f8fafc", borderRadius: "12px", padding: "10px", display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", fontSize: "13px", cursor: "pointer" }}>
+                <ImagePlus size={20} color="#2563eb" />
                 <span>Галерея</span>
               </button>
-              <button
-                type="button"
-                onClick={() => goToChat("Хочу сделать фото для книги")}
-                style={{ border: "none", background: "transparent", display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", fontSize: "12.5px", color: "#1f2937", cursor: "pointer" }}
-              >
-                <span style={{ width: "44px", height: "44px", borderRadius: "14px", background: "#f5f3ff", color: "#7c3aed", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-                  <Camera size={20} />
-                </span>
+              <button type="button" onClick={() => goToChat("Хочу сделать снимок для книги")} style={{ flex: 1, border: "none", background: "#f8fafc", borderRadius: "12px", padding: "10px", display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", fontSize: "13px", cursor: "pointer" }}>
+                <Camera size={20} color="#2563eb" />
                 <span>Камера</span>
               </button>
-              <button
-                type="button"
-                onClick={() => goToChat("Открой мою книгу для записи")}
-                style={{ border: "none", background: "transparent", display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", fontSize: "12.5px", color: "#1f2937", cursor: "pointer" }}
-              >
-                <span style={{ width: "44px", height: "44px", borderRadius: "14px", background: "#ecfdf5", color: "#059669", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-                  <BookOpen size={20} />
-                </span>
+              <button type="button" onClick={() => goToChat("Открой мою книгу воспоминаний")} style={{ flex: 1, border: "none", background: "#f8fafc", borderRadius: "12px", padding: "10px", display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", fontSize: "13px", cursor: "pointer" }}>
+                <BookOpen size={20} color="#7c3aed" />
                 <span>Книга</span>
               </button>
             </div>
           )}
 
-          <form
-            onSubmit={handleSubmit}
-            style={{ background: "#ffffff", borderRadius: "26px", padding: "12px 14px", boxShadow: "0 8px 28px rgba(30, 58, 138, 0.1)", display: "flex", flexDirection: "column", gap: "12px" }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <button
-                type="button"
-                onClick={() => setPlusMenuOpen((prev) => !prev)}
-                title="Добавить фото или открыть книгу"
-                style={{ border: "none", background: "transparent", color: "#4b5563", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: "4px" }}
-              >
-                <Plus size={22} />
+          <form onSubmit={handleSubmit} style={{ background: "#ffffff", borderRadius: "24px", padding: "10px 12px", boxShadow: "0 10px 30px rgba(30,58,138,0.08)", display: "flex", flexDirection: "column", gap: "10px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <button type="button" onClick={() => setPlusMenuOpen((v) => !v)} title="Добавить фото или книгу" style={{ border: "none", background: "#f1f5f9", width: "36px", height: "36px", borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+                <Plus size={20} />
               </button>
-
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Спросите или расскажите историю..."
-                style={{ flex: 1, border: "none", background: "transparent", outline: "none", fontSize: "16px", color: "#111827", minWidth: 0 }}
+                placeholder="Спросите или расскажите историю…"
+                style={{ flex: 1, border: "none", outline: "none", fontSize: "15px", background: "transparent", minWidth: 0 }}
               />
-
-              <button
-                type="button"
-                onClick={() => goToChat(query, true)}
-                title="Надиктовать голосом"
-                style={{ border: "none", background: "transparent", color: "#4b5563", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: "4px" }}
-              >
-                <Mic size={21} />
+              <button type="button" onClick={() => goToChat(query, true)} title="Надиктовать голосом" style={{ border: "none", background: "transparent", color: "#475569", padding: "6px", cursor: "pointer" }}>
+                <Mic size={20} />
               </button>
-
-              <button
-                type="submit"
-                title="Отправить"
-                style={{ width: "36px", height: "36px", borderRadius: "50%", border: "none", background: "#172554", color: "#ffffff", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}
-              >
+              <button type="submit" title="Отправить" style={{ width: "36px", height: "36px", borderRadius: "50%", border: "none", background: "#172554", color: "#ffffff", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
                 <ArrowUp size={18} />
               </button>
             </div>
 
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: "4px", borderTop: "1px solid #f1f5f9" }}>
-              <button
-                type="button"
-                onClick={() => { setMenuOpen(true); setAboutOpen(true); }}
-                style={{ border: "none", background: "transparent", fontSize: "12.5px", color: "#64748b", cursor: "pointer", padding: 0 }}
-              >
-                Как создать книгу в подарок →
+              <button type="button" onClick={() => { setMenuOpen(false); setAboutOpen(true); }} style={{ border: "none", background: "transparent", color: "#64748b", fontSize: "12.5px", cursor: "pointer", padding: "4px" }}>
+                Как создать книгу в подарок
               </button>
-
-              <button
-                type="button"
-                onClick={() => goToChat("", true)}
-                style={{ display: "inline-flex", alignItems: "center", gap: "8px", border: "none", background: "transparent", cursor: "pointer", padding: 0 }}
-              >
-                <span style={{ fontSize: "12px", fontWeight: 600, color: "#1e293b", textAlign: "right", lineHeight: 1.2 }}>
-                  Общаться<br />голосом
-                </span>
-                <span style={{ width: "40px", height: "40px", borderRadius: "50%", background: "#172554", color: "#ffffff", display: "inline-flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(23, 37, 84, 0.25)" }}>
-                  <AudioLines size={19} />
-                </span>
+              <button type="button" onClick={() => goToChat(query, true)} style={{ display: "inline-flex", alignItems: "center", gap: "8px", border: "none", background: "linear-gradient(135deg, #2563eb 0%, #6366f1 100%)", color: "#ffffff", borderRadius: "999px", padding: "6px 14px", fontSize: "12.5px", fontWeight: 600, cursor: "pointer" }}>
+                <span>Общаться голосом</span>
+                <AudioLines size={17} />
               </button>
             </div>
           </form>
