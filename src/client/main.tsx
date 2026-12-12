@@ -5,6 +5,7 @@ import { BrowserRouter } from "react-router-dom";
 import { App } from "./app";
 import "./i18n";
 import "./styles.css";
+import { WorkspaceProvider } from "./workspace";
 
 const root = document.getElementById("root");
 
@@ -15,7 +16,9 @@ if (!root) {
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <WorkspaceProvider>
+        <App />
+      </WorkspaceProvider>
     </BrowserRouter>
   </StrictMode>,
 );
