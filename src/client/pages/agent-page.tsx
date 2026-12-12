@@ -4,21 +4,17 @@ import {
   ArrowUp,
   AudioLines,
   BookOpen,
-  Camera,
   Check,
   CircleStop,
   Copy,
   Download,
   ImagePlus,
-  Keyboard,
   LogOut,
   Menu,
   MessageSquare,
   Mic,
+  PhoneOff,
   Plus,
-  Printer,
-  RotateCcw,
-  Share2,
   Sparkles,
   Volume2,
   Wrench,
@@ -28,9 +24,8 @@ import { useAgent } from "agents/react";
 import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
-import { apiRequest } from "../lib/api";
 import { authClient } from "../auth-client";
-
+import { apiRequest } from "../lib/api";
 
 type ChatDetail = {
   id: string;
@@ -107,7 +102,6 @@ function MessagePart({ part, isUser }: { part: UIMessage["parts"][number]; isUse
   }
   return null;
 }
-
 export function AgentPage() {
   const { chatId = "" } = useParams();
   const [chat, setChat] = useState<ChatDetail | null>(null);
@@ -162,18 +156,20 @@ export function AgentPage() {
     </Suspense>
   );
 }
+
 function AgentConversation({ chat }: { chat: ChatDetail }) {
-    const [user, setUser] = useState<{ name?: string; email?: string } | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const [user, setUser] = useState<{ name?: string; email?: string } | null>(null);
   useEffect(() => {
     void authClient.getSession().then((res: any) => setUser(res?.data?.user ?? null)).catch(() => {});
   }, []);
+
   const signOut = async () => {
     await authClient.signOut();
     navigate("/");
   };
-
-  const location = useLocation();
-  const navigate = useNavigate();
 
   const searchParams = new URLSearchParams(location.search);
   const initialQueryRef = useRef(searchParams.get("q") ?? "");
@@ -184,17 +180,14 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
   const [connected, setConnected] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState("");
   const [savedMessageId, setSavedMessageId] = useState("");
-  const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [selectedAttachmentIds, setSelectedAttachmentIds] = useState<string[]>([]);
   const [uploadedPhotoName, setUploadedPhotoName] = useState("");
   const [showPlusMenu, setShowPlusMenu] = useState(false);
 
-  // Боковое меню (Личный кабинет) и окно описания
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [chatHistory, setChatHistory] = useState<ChatSummary[]>([]);
 
-  // Книга (Холст) и режим автозаписи
   const [bookOpen, setBookOpen] = useState(false);
   const [bookMode, setBookMode] = useState(false);
   const [bookChapters, setBookChapters] = useState<string[]>(() => {
@@ -205,8 +198,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
       return [];
     }
   });
-
-  // Голосовой звонок (режим без рук)
   const [voiceCallOpen, setVoiceCallOpen] = useState(() => initialVoiceRef.current);
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -216,11 +207,14 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
   const voiceCallRef = useRef(voiceCallOpen);
   const bookModeRef = useRef(bookMode);
   const recognitionRef = useRef<any>(null);
-  const wakeLockRef = useRef<any>(null);
   const lastSpokenIdRef = useRef("");
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const previousStatus = useRef<string>("ready");
+
+  useEffect(() => {
+    voiceCallRef.current = voiceCallOpen;
+  }, [voiceCallOpen]);
 
   useEffect(() => {
     bookModeRef.current = bookMode;
@@ -232,7 +226,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
     } catch {}
   }, [bookChapters, chat.id]);
 
-  // Загружаем список всех бесед для бокового меню
   useEffect(() => {
     if (!menuOpen) return;
     void apiRequest<{ data: ChatSummary[] }>("/api/chats")
@@ -253,7 +246,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
     onClose: useCallback(() => setConnected(false), []),
   });
 
-  const { messages, sendMessage, clearHistory, stop, status, error } = useAgentChat({
+  const { messages, sendMessage, stop, status, error } = useAgentChat({
     agent,
     experimental_throttle: 80,
   });
@@ -275,351 +268,232 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
       if (lower.includes("включи режим книги") || lower.includes("записывай в книгу") || lower.includes("начни книгу")) {
         setBookMode(true);
       }
-      if (
-        lower.includes("сохрани это в книгу") ||
-        lower.includes("запиши это в книгу") ||
-        lower.includes("сохрани для книги") ||
-        lower.includes("добавь в книгу")
-      ) {
+      if (lower.includes("сохрани это в книгу") || lower.includes("запиши это в книгу")) {
         const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
-        if (lastAssistant) {
-          addToBook(getMessageText(lastAssistant));
-        }
-        setBookMode(true);
+        if (lastAssistant) addToBook(getMessageText(lastAssistant));
       }
     },
-    [addToBook, messages]
+    [addToBook, messages],
   );
 
-  const startListening = useCallback(() => {
-    const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SpeechRec) return;
-    try {
-      recognitionRef.current?.stop();
-      const rec = new SpeechRec();
-      rec.lang = "ru-RU";
-      rec.interimResults = false;
-      rec.maxAlternatives = 1;
-      rec.onstart = () => setIsListening(true);
-      rec.onend = () => setIsListening(false);
-      rec.onerror = () => setIsListening(false);
-      rec.onresult = (event: any) => {
-        const spoken = event.results?.[0]?.[0]?.transcript?.trim();
-        if (spoken) {
-          handleVoiceOrTextCommand(spoken);
-          const promptText = bookModeRef.current
-            ? `[Режим записи в книгу — красиво оформи воспоминание для главы книги и задай тёплый уточняющий вопрос]: ${spoken}`
-            : spoken;
-          void sendMessage({ role: "user", parts: [{ type: "text", text: promptText }] });
-        }
-      };
-      recognitionRef.current = rec;
-      rec.start();
-    } catch {
-      setIsListening(false);
-    }
-  }, [handleVoiceOrTextCommand, sendMessage]);
-
-  const speakText = useCallback(
-    (text: string, autoListenAfter = false) => {
-      if (!("speechSynthesis" in window) || !text) return;
-      window.speechSynthesis.cancel();
-      const cleanText = text.replace(/[*#_`]/g, "");
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.lang = "ru-RU";
-      utterance.rate = 0.96;
-      utterance.onstart = () => setIsSpeaking(true);
-      utterance.onend = () => {
-        setIsSpeaking(false);
-        if (autoListenAfter && voiceCallRef.current) {
-          startListening();
-        }
-      };
-      utterance.onerror = () => setIsSpeaking(false);
-      window.speechSynthesis.speak(utterance);
-    },
-    [startListening]
-  );
-  useEffect(() => {
-    voiceCallRef.current = voiceCallOpen;
-    if (!voiceCallOpen) {
-      window.speechSynthesis?.cancel();
-      recognitionRef.current?.stop();
-      setIsListening(false);
+  const speakText = useCallback((text: string, resumeAfter = false) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "ru-RU";
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => {
       setIsSpeaking(false);
-      wakeLockRef.current?.release().catch(() => {});
+      if (resumeAfter && voiceCallRef.current) {
+        try {
+          recognitionRef.current?.start();
+        } catch {}
+      }
+    };
+    utterance.onerror = () => setIsSpeaking(false);
+    window.speechSynthesis.speak(utterance);
+  }, []);
+  const startListening = useCallback(() => {
+    const SpeechRecognition =
+      typeof window !== "undefined"
+        ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+        : null;
+    if (!SpeechRecognition) {
+      setCallBanner("Голосовой ввод не поддерживается в этом браузере");
       return;
     }
-
-    setCallSeconds(0);
-    if ("wakeLock" in navigator) {
-      (navigator as any).wakeLock?.request("screen").then((lock: any) => {
-        wakeLockRef.current = lock;
-      }).catch(() => {});
-    }
-
-    if (messages.length === 0) {
-      speakText("Привет! Рад тебя слышать. Можем просто поболтать, или скажи «запиши в книгу» — и я соберу твои истории в главы.", true);
-    } else {
-      startListening();
-    }
-
-    const timer = window.setInterval(() => {
-      setCallSeconds((prev) => prev + 1);
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [voiceCallOpen]);
-
-  const closeVoiceCall = () => {
-    const mins = String(Math.floor(callSeconds / 60)).padStart(2, "0");
-    const secs = String(callSeconds % 60).padStart(2, "0");
-    setCallBanner(`Голосовой чат закончился (${mins}:${secs})`);
-    setVoiceCallOpen(false);
-  };
+    try {
+      recognitionRef.current?.stop();
+    } catch {}
+    const recognition = new SpeechRecognition();
+    recognition.lang = "ru-RU";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onstart = () => setIsListening(true);
+    recognition.onend = () => setIsListening(false);
+    recognition.onerror = () => setIsListening(false);
+    recognition.onresult = (event: any) => {
+      const transcript = event?.results?.[0]?.[0]?.transcript?.trim() ?? "";
+      if (!transcript) return;
+      handleVoiceOrTextCommand(transcript);
+      if (voiceCallRef.current) {
+        void sendMessage({ role: "user", parts: [{ type: "text", text: transcript }] });
+      } else {
+        setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+      }
+    };
+    recognitionRef.current = recognition;
+    recognition.start();
+  }, [handleVoiceOrTextCommand, sendMessage]);
 
   useEffect(() => {
-    if (!connected || autoSentRef.current) return;
-    const q = initialQueryRef.current.trim();
-    if (!q) return;
-    autoSentRef.current = true;
-    handleVoiceOrTextCommand(q);
-    void sendMessage({ role: "user", parts: [{ type: "text", text: q }] });
-  }, [connected, handleVoiceOrTextCommand, sendMessage]);
+    if (!voiceCallOpen) {
+      setCallSeconds(0);
+      try {
+        recognitionRef.current?.stop();
+      } catch {}
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      return;
+    }
+    startListening();
+    const timer = window.setInterval(() => setCallSeconds((s) => s + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [startListening, voiceCallOpen]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages.length, status]);
-
-  useEffect(() => {
     if (previousStatus.current !== "ready" && status === "ready") {
-      void refreshWorkspace();
-      const last = messages[messages.length - 1];
-      if (last && last.role === "assistant" && last.id !== lastSpokenIdRef.current) {
-        lastSpokenIdRef.current = last.id;
-        const text = getMessageText(last);
-        if (bookModeRef.current && text) {
-          addToBook(text);
-        }
-        if (voiceCallRef.current && text) {
-          speakText(text, true);
-        }
+      const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
+      if (lastAssistant && lastAssistant.id !== lastSpokenIdRef.current) {
+        lastSpokenIdRef.current = lastAssistant.id;
+        const text = getMessageText(lastAssistant);
+        if (bookModeRef.current && text) addToBook(text);
+        if (voiceCallRef.current && text) speakText(text, true);
       }
     }
     previousStatus.current = status;
-  }, [addToBook, messages, refreshWorkspace, speakText, status]);
+  }, [addToBook, messages, speakText, status]);
+
+  useEffect(() => {
+    if (!connected || autoSentRef.current) return;
+    const initialText = initialQueryRef.current.trim();
+    if (initialText) {
+      autoSentRef.current = true;
+      handleVoiceOrTextCommand(initialText);
+      void sendMessage({ role: "user", parts: [{ type: "text", text: initialText }] });
+    }
+  }, [connected, handleVoiceOrTextCommand, sendMessage]);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    const text = input.trim();
+    if ((!text && selectedAttachmentIds.length === 0) || isStreaming) return;
+    setInput("");
+    setUploadedPhotoName("");
+    setSelectedAttachmentIds([]);
+    if (text) handleVoiceOrTextCommand(text);
+    await sendMessage({ role: "user", parts: [{ type: "text", text: text || "Прикреплённый файл" }] });
+  };
+
+  const handlePhotoPick = async (files: FileList | null) => {
+    const file = files?.[0];
+    setShowPlusMenu(false);
+    if (!file) return;
+    setUploadedPhotoName(file.name);
+    setSelectedAttachmentIds([file.name]);
+  };
 
   const copyMessage = async (message: UIMessage) => {
     const text = getMessageText(message);
     if (!text) return;
     await navigator.clipboard.writeText(text);
     setCopiedMessageId(message.id);
-    window.setTimeout(() => setCopiedMessageId(""), 1800);
+    window.setTimeout(() => setCopiedMessageId(""), 2000);
   };
 
   const handleSaveToBookButton = (message: UIMessage) => {
-    const text = getMessageText(message);
-    if (!text) return;
-    addToBook(text);
+    addToBook(getMessageText(message));
     setSavedMessageId(message.id);
-    window.setTimeout(() => setSavedMessageId(""), 1800);
-  };
-
-  const handlePhotoPick = async (files: FileList | null) => {
-    const file = files?.[0];
-    if (!file) return;
-    setUploadedPhotoName(file.name);
-    setShowPlusMenu(false);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const response = await fetch(`/api/chats/${encodeURIComponent(chat.id)}/attachments`, {
-        method: "POST",
-        credentials: "include",
-        body: formData,
-      });
-      if (response.ok) {
-        const result = (await response.json()) as { data?: Attachment };
-        if (result.data) {
-          setAttachments((prev) => [result.data!, ...prev]);
-          setSelectedAttachmentIds((prev) => [...prev, result.data!.id]);
-        }
-      }
-    } catch {}
-  };
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = input.trim();
-    if ((!trimmed && selectedAttachmentIds.length === 0) || isStreaming) return;
-    handleVoiceOrTextCommand(trimmed);
-    const attachmentNote =
-      selectedAttachmentIds.length > 0
-        ? `\n[Прикреплено фото: ${attachments
-            .filter((item) => selectedAttachmentIds.includes(item.id))
-            .map((item) => item.name)
-            .join(", ")}]`
-        : "";
-    const baseText = `${trimmed}${attachmentNote}`.trim();
-    const finalText = bookModeRef.current
-      ? `[Режим записи в книгу — красиво оформи воспоминание для главы книги]: ${baseText}`
-      : baseText;
-    setInput("");
-    setSelectedAttachmentIds([]);
-    setUploadedPhotoName("");
-    await sendMessage({
-      role: "user",
-      parts: [{ type: "text", text: finalText }],
-    });
+    window.setTimeout(() => setSavedMessageId(""), 2000);
   };
 
   const downloadBookFile = () => {
-    const content = bookChapters.join("\n\n— • —\n\n");
-    const blob = new Blob([`КНИГА ВОСПОМИНАНИЙ\n\n${content}`], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob([bookChapters.join("\n\n---\n\n")], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "Моя_книга_воспоминаний.txt";
-    a.click();
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${chat.title || "kniga-vospominaniy"}.txt`;
+    link.click();
     URL.revokeObjectURL(url);
   };
-
-  const formattedTimer = `${String(Math.floor(callSeconds / 60)).padStart(2, "0")}:${String(callSeconds % 60).padStart(2, "0")}`;
+  const formatTime = (sec: number) =>
+    `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 
   if (voiceCallOpen) {
     return (
       <div
         style={{
           minHeight: "100vh",
-          background: "linear-gradient(180deg, #dff0ff 0%, #ede9fe 55%, #ffffff 100%)",
-          color: "#111827",
+          background: "linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%)",
+          color: "#ffffff",
           display: "flex",
           flexDirection: "column",
+          alignItems: "center",
           justifyContent: "space-between",
-          padding: "20px 18px 34px",
+          padding: "32px 20px",
+          textAlign: "center",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <button
-            type="button"
-            onClick={() => setBookMode((prev) => !prev)}
-            style={{
-              border: "none",
-              borderRadius: "999px",
-              padding: "9px 14px",
-              background: bookMode ? "#172554" : "rgba(255,255,255,0.85)",
-              color: bookMode ? "#ffffff" : "#1e293b",
-              fontSize: "13px",
-              fontWeight: 600,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "6px",
-              cursor: "pointer",
-            }}
-          >
-            <BookOpen size={15} />
-            {bookMode ? "Запись в книгу: ВКЛ" : "Запись в книгу: ВЫКЛ"}
-          </button>
-
-          <button
-            type="button"
-            onClick={closeVoiceCall}
-            title="Переключиться на текст"
-            style={{
-              width: "40px",
-              height: "40px",
-              borderRadius: "50%",
-              border: "none",
-              background: "rgba(255,255,255,0.85)",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-            }}
-          >
-            <Keyboard size={18} />
-          </button>
-        </div>
-
-        <div style={{ textAlign: "center", padding: "0 12px" }}>
-          <div
-            style={{
-              width: "120px",
-              height: "120px",
-              borderRadius: "50%",
-              margin: "0 auto 22px",
-              background: isSpeaking
-                ? "radial-gradient(circle, #60a5fa 0%, #a78bfa 100%)"
-                : isListening
-                ? "radial-gradient(circle, #34d399 0%, #3b82f6 100%)"
-                : "radial-gradient(circle, #93c5fd 0%, #ddd6fe 100%)",
-              boxShadow: "0 16px 40px rgba(99, 102, 241, 0.25)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#ffffff",
-            }}
-          >
-            <AudioLines size={44} />
-          </div>
-
-          <h2 style={{ margin: "0 0 8px", fontSize: "22px", fontWeight: 700 }}>
-            {isSpeaking ? "Помощник отвечает…" : isListening ? "Слушаю вас…" : "Готов к разговору"}
-          </h2>
-          <p style={{ margin: "0 0 6px", fontSize: "14px", color: "#4b5563" }}>
-            Можете положить телефон рядом и говорить свободно. Скажите «запиши в книгу», чтобы сохранить историю.
+        <div>
+          <div style={{ fontSize: "13px", opacity: 0.7 }}>{formatTime(callSeconds)}</div>
+          <h2 style={{ fontSize: "22px", margin: "6px 0" }}>Голосовой диалог</h2>
+          <p style={{ fontSize: "14px", opacity: 0.8, margin: 0 }}>
+            {isSpeaking ? "Помощник отвечает…" : isListening ? "Слушаю вас…" : "Нажмите на микрофон"}
           </p>
-          <span style={{ fontSize: "13px", color: "#64748b" }}>{formattedTimer}</span>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "18px" }}>
+        <button
+          type="button"
+          onClick={startListening}
+          style={{
+            width: "120px",
+            height: "120px",
+            borderRadius: "50%",
+            border: "none",
+            background: isListening ? "#2563eb" : "rgba(255,255,255,0.14)",
+            color: "#ffffff",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            boxShadow: isListening ? "0 0 40px rgba(37,99,235,0.6)" : "none",
+          }}
+        >
+          <Mic size={44} />
+        </button>
+
+        <div style={{ display: "flex", gap: "14px" }}>
           <button
             type="button"
-            onClick={() => {
-              window.speechSynthesis?.cancel();
-              startListening();
-            }}
+            onClick={() => setBookMode((v) => !v)}
             style={{
-              width: "56px",
-              height: "56px",
-              borderRadius: "50%",
-              border: "none",
-              background: "#ffffff",
-              color: "#1e293b",
-              boxShadow: "0 6px 20px rgba(15, 23, 42, 0.1)",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
+              padding: "12px 18px",
+              borderRadius: "999px",
+              border: "1px solid rgba(255,255,255,0.25)",
+              background: bookMode ? "#2563eb" : "transparent",
+              color: "#ffffff",
+              fontSize: "14px",
               cursor: "pointer",
             }}
-            title="Сказать сейчас"
           >
-            <Mic size={24} />
+            {bookMode ? "Запись в книгу: ВКЛ" : "Запись в книгу"}
           </button>
 
           <button
             type="button"
-            onClick={closeVoiceCall}
+            onClick={() => setVoiceCallOpen(false)}
             style={{
-              width: "64px",
-              height: "64px",
+              width: "52px",
+              height: "52px",
               borderRadius: "50%",
               border: "none",
               background: "#ef4444",
               color: "#ffffff",
-              boxShadow: "0 8px 24px rgba(239, 68, 68, 0.35)",
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
               cursor: "pointer",
             }}
-            title="Завершить звонок"
           >
-            <X size={28} />
+            <PhoneOff size={22} />
           </button>
         </div>
       </div>
     );
   }
+
   return (
     <div
       style={{
@@ -632,7 +506,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
         overflowX: "hidden",
       }}
     >
-      {/* Боковое меню (три полоски — Личный кабинет) */}
       {menuOpen && (
         <div
           onClick={() => setMenuOpen(false)}
@@ -670,7 +543,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                 </button>
               </div>
 
-              {/* Профиль */}
               <div
                 style={{
                   background: "#f8fafc",
@@ -686,9 +558,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                   <div style={{ fontWeight: 600, fontSize: "14px", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {user?.name || user?.email || "Гость"}
                   </div>
-                  <div style={{ fontSize: "12px", color: "#64748b" }}>
-                    Баланс: {(user as any)?.credits ?? "Доступно"}
-                  </div>
+                  <div style={{ fontSize: "12px", color: "#64748b" }}>Личный кабинет</div>
                 </div>
                 {user ? (
                   <button
@@ -709,20 +579,14 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                   </button>
                 ) : (
                   <Link
-                    to="/login"
-                    style={{
-                      fontSize: "13px",
-                      fontWeight: 600,
-                      color: "#2563eb",
-                      textDecoration: "none",
-                    }}
+                    to="/sign-in"
+                    style={{ fontSize: "13px", fontWeight: 600, color: "#2563eb", textDecoration: "none" }}
                   >
                     Войти
                   </Link>
                 )}
               </div>
 
-              {/* Книга воспоминаний */}
               <button
                 type="button"
                 onClick={() => {
@@ -749,7 +613,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                 <span style={{ fontSize: "12px", color: "#64748b" }}>{bookChapters.length}</span>
               </button>
 
-              {/* История чатов */}
               <div>
                 <div style={{ fontSize: "12px", fontWeight: 600, color: "#64748b", marginBottom: "8px" }}>
                   История бесед
@@ -766,7 +629,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                       type="button"
                       onClick={() => {
                         setMenuOpen(false);
-                        navigate(`/chats/${item.id}`);
+                        navigate(`/app/chats/${item.id}`);
                       }}
                       style={{
                         textAlign: "left",
@@ -814,8 +677,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
           </aside>
         </div>
       )}
-
-      {/* Окно Книги воспоминаний (Холст) */}
       {bookOpen && (
         <div
           onClick={() => setBookOpen(false)}
@@ -925,7 +786,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
         </div>
       )}
 
-      {/* Окно О сервисе */}
       {aboutOpen && (
         <div
           onClick={() => setAboutOpen(false)}
@@ -967,7 +827,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
         </div>
       )}
 
-      {/* Верхняя шапка (три полоски слева, новый чат справа) */}
       <header
         style={{
           position: "sticky",
@@ -1042,7 +901,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
         </button>
       </header>
 
-      {/* Лента сообщений */}
       <main
         style={{
           flex: 1,
@@ -1159,7 +1017,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                 {message.parts.map((part, index) => (
                   <MessagePart key={index} part={part} isUser={isUser} />
                 ))}
-
                 {!isUser && fullText && (
                   <div style={{ display: "flex", alignItems: "center", gap: "8px", paddingLeft: "2px" }}>
                     <button
@@ -1224,7 +1081,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
         <div ref={endRef} />
       </main>
 
-      {/* Нижняя панель ввода */}
       <footer
         style={{
           position: "sticky",
@@ -1324,6 +1180,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
             style={{ display: "none" }}
             onChange={(e) => void handlePhotoPick(e.target.files)}
           />
+
           {uploadedPhotoName && (
             <div
               style={{
