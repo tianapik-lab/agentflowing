@@ -29,7 +29,8 @@ import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent } fr
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { apiRequest } from "../lib/api";
-import { useWorkspace } from "../workspace";
+import { authClient } from "../auth-client";
+
 
 type ChatDetail = {
   id: string;
@@ -162,7 +163,15 @@ export function AgentPage() {
   );
 }
 function AgentConversation({ chat }: { chat: ChatDetail }) {
-  const { user, refreshWorkspace, signOut } = useWorkspace();
+    const [user, setUser] = useState<{ name?: string; email?: string } | null>(null);
+  useEffect(() => {
+    void authClient.getSession().then((res: any) => setUser(res?.data?.user ?? null)).catch(() => {});
+  }, []);
+  const signOut = async () => {
+    await authClient.signOut();
+    navigate("/");
+  };
+
   const location = useLocation();
   const navigate = useNavigate();
 
