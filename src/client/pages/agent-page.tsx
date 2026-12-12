@@ -611,3 +611,875 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
       </div>
     );
   }
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)",
+        color: "#111827",
+        display: "flex",
+        flexDirection: "column",
+        position: "relative",
+        overflowX: "hidden",
+      }}
+    >
+      {/* Боковое меню (три полоски — Личный кабинет) */}
+      {menuOpen && (
+        <div
+          onClick={() => setMenuOpen(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(15, 23, 42, 0.35)",
+            zIndex: 50,
+            display: "flex",
+          }}
+        >
+          <aside
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: "290px",
+              maxWidth: "84vw",
+              height: "100%",
+              background: "#ffffff",
+              padding: "20px 18px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              boxShadow: "4px 0 24px rgba(15, 23, 42, 0.12)",
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: "18px", overflowY: "auto" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <strong style={{ fontSize: "17px" }}>Меню</strong>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  style={{ border: "none", background: "transparent", cursor: "pointer", padding: "4px" }}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {/* Профиль */}
+              <div
+                style={{
+                  background: "#f8fafc",
+                  borderRadius: "14px",
+                  padding: "12px 14px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "8px",
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 600, fontSize: "14px", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {user?.name || user?.email || "Гость"}
+                  </div>
+                  <div style={{ fontSize: "12px", color: "#64748b" }}>
+                    Баланс: {(user as any)?.credits ?? "Доступно"}
+                  </div>
+                </div>
+                {user ? (
+                  <button
+                    type="button"
+                    onClick={() => void signOut()}
+                    title="Выйти"
+                    style={{
+                      border: "none",
+                      background: "#fee2e2",
+                      color: "#b91c1c",
+                      borderRadius: "10px",
+                      padding: "8px",
+                      cursor: "pointer",
+                      display: "inline-flex",
+                    }}
+                  >
+                    <LogOut size={16} />
+                  </button>
+                ) : (
+                  <Link
+                    to="/login"
+                    style={{
+                      fontSize: "13px",
+                      fontWeight: 600,
+                      color: "#2563eb",
+                      textDecoration: "none",
+                    }}
+                  >
+                    Войти
+                  </Link>
+                )}
+              </div>
+
+              {/* Книга воспоминаний */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setBookOpen(true);
+                }}
+                style={{
+                  width: "100%",
+                  border: "1px solid #e2e8f0",
+                  background: "#ffffff",
+                  borderRadius: "12px",
+                  padding: "11px 14px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  fontSize: "14px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                  <BookOpen size={17} color="#2563eb" /> Книга воспоминаний
+                </span>
+                <span style={{ fontSize: "12px", color: "#64748b" }}>{bookChapters.length}</span>
+              </button>
+
+              {/* История чатов */}
+              <div>
+                <div style={{ fontSize: "12px", fontWeight: 600, color: "#64748b", marginBottom: "8px" }}>
+                  История бесед
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                  {chatHistory.length === 0 && (
+                    <div style={{ fontSize: "13px", color: "#94a3b8", padding: "6px 2px" }}>
+                      Пока нет других бесед
+                    </div>
+                  )}
+                  {chatHistory.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        navigate(`/chats/${item.id}`);
+                      }}
+                      style={{
+                        textAlign: "left",
+                        border: "none",
+                        background: item.id === chat.id ? "#eff6ff" : "transparent",
+                        color: item.id === chat.id ? "#1d4ed8" : "#1e293b",
+                        borderRadius: "10px",
+                        padding: "9px 10px",
+                        fontSize: "13.5px",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <MessageSquare size={15} style={{ flexShrink: 0 }} />
+                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {item.title || "Новая беседа"}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                setAboutOpen(true);
+              }}
+              style={{
+                border: "none",
+                background: "#f1f5f9",
+                color: "#334155",
+                borderRadius: "12px",
+                padding: "10px 14px",
+                fontSize: "13.5px",
+                fontWeight: 500,
+                cursor: "pointer",
+              }}
+            >
+              О сервисе / Что умеет помощник
+            </button>
+          </aside>
+        </div>
+      )}
+
+      {/* Окно Книги воспоминаний (Холст) */}
+      {bookOpen && (
+        <div
+          onClick={() => setBookOpen(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(15, 23, 42, 0.45)",
+            zIndex: 55,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: "#ffffff",
+              borderRadius: "20px",
+              width: "100%",
+              maxWidth: "560px",
+              maxHeight: "82vh",
+              display: "flex",
+              flexDirection: "column",
+              padding: "20px",
+              boxShadow: "0 20px 50px rgba(15, 23, 42, 0.18)",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "14px" }}>
+              <strong style={{ fontSize: "18px", display: "flex", alignItems: "center", gap: "8px" }}>
+                <BookOpen size={20} color="#2563eb" /> Книга воспоминаний
+              </strong>
+              <button
+                type="button"
+                onClick={() => setBookOpen(false)}
+                style={{ border: "none", background: "transparent", cursor: "pointer" }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: "12px", paddingRight: "4px" }}>
+              {bookChapters.length === 0 ? (
+                <p style={{ color: "#64748b", fontSize: "14px", lineHeight: 1.5 }}>
+                  Здесь будут собираться главы вашей книги. Нажмите «В книгу» под любым ответом помощника или скажите голосом: «Сохрани это в книгу».
+                </p>
+              ) : (
+                bookChapters.map((chapter, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      background: "#f8fafc",
+                      borderRadius: "12px",
+                      padding: "12px 14px",
+                      fontSize: "14.5px",
+                      lineHeight: 1.55,
+                      whiteSpace: "pre-wrap",
+                    }}
+                  >
+                    {chapter}
+                  </div>
+                ))
+              )}
+            </div>
+
+            {bookChapters.length > 0 && (
+              <div style={{ display: "flex", gap: "10px", marginTop: "16px" }}>
+                <button
+                  type="button"
+                  onClick={downloadBookFile}
+                  style={{
+                    flex: 1,
+                    border: "none",
+                    background: "#1e293b",
+                    color: "#ffffff",
+                    borderRadius: "12px",
+                    padding: "11px 16px",
+                    fontSize: "14px",
+                    fontWeight: 600,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
+                    cursor: "pointer",
+                  }}
+                >
+                  <Download size={16} /> Скачать книгу (.txt)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBookChapters([])}
+                  style={{
+                    border: "1px solid #e2e8f0",
+                    background: "#ffffff",
+                    color: "#64748b",
+                    borderRadius: "12px",
+                    padding: "11px 14px",
+                    fontSize: "13px",
+                    cursor: "pointer",
+                  }}
+                >
+                  Очистить
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Окно О сервисе */}
+      {aboutOpen && (
+        <div
+          onClick={() => setAboutOpen(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(15, 23, 42, 0.45)",
+            zIndex: 55,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: "#ffffff",
+              borderRadius: "20px",
+              width: "100%",
+              maxWidth: "460px",
+              padding: "22px",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+              <strong style={{ fontSize: "17px" }}>Что умеет помощник</strong>
+              <button
+                type="button"
+                onClick={() => setAboutOpen(false)}
+                style={{ border: "none", background: "transparent", cursor: "pointer" }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <p style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.55, color: "#475569" }}>
+              Помощник бережно расспросит о важных событиях жизни, превратит ваши голосовые или текстовые рассказы в связные главы и соберёт их в единую семейную книгу воспоминаний.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Верхняя шапка (три полоски слева, новый чат справа) */}
+      <header
+        style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 20,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "12px 16px",
+          backdropFilter: "blur(10px)",
+          background: "rgba(232, 244, 255, 0.72)",
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          aria-label="Открыть меню"
+          style={{
+            width: "40px",
+            height: "40px",
+            borderRadius: "50%",
+            border: "none",
+            background: "rgba(255, 255, 255, 0.85)",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            boxShadow: "0 2px 8px rgba(30, 58, 138, 0.06)",
+          }}
+        >
+          <Menu size={20} color="#1e293b" />
+        </button>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <span style={{ fontWeight: 600, fontSize: "15.5px", color: "#1e293b" }}>
+            {chat.title || "Личный помощник"}
+          </span>
+          {bookMode && (
+            <span
+              style={{
+                fontSize: "11px",
+                fontWeight: 600,
+                background: "#dbeafe",
+                color: "#1d4ed8",
+                padding: "3px 8px",
+                borderRadius: "999px",
+              }}
+            >
+              Запись в книгу
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => navigate("/")}
+          title="Новый чат"
+          style={{
+            width: "40px",
+            height: "40px",
+            borderRadius: "50%",
+            border: "none",
+            background: "rgba(255, 255, 255, 0.85)",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            boxShadow: "0 2px 8px rgba(30, 58, 138, 0.06)",
+          }}
+        >
+          <Plus size={20} color="#1e293b" />
+        </button>
+      </header>
+
+      {/* Лента сообщений */}
+      <main
+        style={{
+          flex: 1,
+          width: "100%",
+          maxWidth: "740px",
+          margin: "0 auto",
+          padding: "12px 16px 24px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "16px",
+        }}
+      >
+        {callBanner && (
+          <div
+            style={{
+              background: "rgba(255, 255, 255, 0.85)",
+              borderRadius: "14px",
+              padding: "10px 14px",
+              fontSize: "13px",
+              color: "#475569",
+              textAlign: "center",
+            }}
+          >
+            {callBanner}
+          </div>
+        )}
+
+        {error && (
+          <div
+            style={{
+              background: "#fee2e2",
+              color: "#991b1b",
+              borderRadius: "14px",
+              padding: "12px 14px",
+              fontSize: "13.5px",
+            }}
+          >
+            {error.message}
+          </div>
+        )}
+
+        {messages.length === 0 ? (
+          <div
+            style={{
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              textAlign: "center",
+              padding: "32px 8px",
+              gap: "16px",
+            }}
+          >
+            <div
+              style={{
+                width: "56px",
+                height: "56px",
+                borderRadius: "50%",
+                background: "linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)",
+                color: "#ffffff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxShadow: "0 10px 25px rgba(59, 130, 246, 0.25)",
+              }}
+            >
+              <Sparkles size={26} />
+            </div>
+            <div>
+              <h1 style={{ fontSize: "21px", fontWeight: 700, margin: "0 0 6px" }}>
+                О чём расскажете сегодня?
+              </h1>
+              <p style={{ margin: 0, fontSize: "14.5px", color: "#475569" }}>
+                Напишите сообщение или нажмите «Голос», чтобы диктовать без рук
+              </p>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px", width: "100%", maxWidth: "420px", marginTop: "8px" }}>
+              {suggestions.map((text) => (
+                <button
+                  key={text}
+                  type="button"
+                  onClick={() => void sendMessage({ role: "user", parts: [{ type: "text", text }] })}
+                  style={{
+                    border: "1px solid rgba(255, 255, 255, 0.9)",
+                    background: "rgba(255, 255, 255, 0.72)",
+                    borderRadius: "14px",
+                    padding: "11px 14px",
+                    fontSize: "14px",
+                    color: "#1e293b",
+                    textAlign: "left",
+                    cursor: "pointer",
+                  }}
+                >
+                  {text}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          messages.map((message) => {
+            const isUser = message.role === "user";
+            const fullText = getMessageText(message);
+            return (
+              <div
+                key={message.id}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: isUser ? "flex-end" : "flex-start",
+                  gap: "6px",
+                }}
+              >
+                {message.parts.map((part, index) => (
+                  <MessagePart key={index} part={part} isUser={isUser} />
+                ))}
+
+                {!isUser && fullText && (
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", paddingLeft: "2px" }}>
+                    <button
+                      type="button"
+                      onClick={() => void copyMessage(message)}
+                      style={{
+                        border: "none",
+                        background: "transparent",
+                        color: "#64748b",
+                        fontSize: "12px",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "4px",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {copiedMessageId === message.id ? <Check size={14} /> : <Copy size={14} />}
+                      {copiedMessageId === message.id ? "Скопировано" : "Копировать"}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => speakText(fullText, false)}
+                      style={{
+                        border: "none",
+                        background: "transparent",
+                        color: "#64748b",
+                        fontSize: "12px",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "4px",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <Volume2 size={14} /> Озвучить
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSaveToBookButton(message)}
+                      style={{
+                        border: "none",
+                        background: "transparent",
+                        color: savedMessageId === message.id ? "#16a34a" : "#2563eb",
+                        fontSize: "12px",
+                        fontWeight: 500,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "4px",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <BookOpen size={14} />
+                      {savedMessageId === message.id ? "В книге" : "В книгу"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+        <div ref={endRef} />
+      </main>
+
+      {/* Нижняя панель ввода */}
+      <footer
+        style={{
+          position: "sticky",
+          bottom: 0,
+          padding: "10px 14px 16px",
+          background: "linear-gradient(180deg, rgba(243,239,255,0) 0%, #f3efff 35%)",
+        }}
+      >
+        <div style={{ maxWidth: "740px", margin: "0 auto", position: "relative" }}>
+          {showPlusMenu && (
+            <div
+              style={{
+                position: "absolute",
+                bottom: "64px",
+                left: "0",
+                background: "#ffffff",
+                borderRadius: "16px",
+                padding: "8px",
+                boxShadow: "0 12px 32px rgba(15, 23, 42, 0.14)",
+                display: "flex",
+                flexDirection: "column",
+                gap: "4px",
+                minWidth: "210px",
+                zIndex: 30,
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+                style={{
+                  border: "none",
+                  background: "transparent",
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  fontSize: "14px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
+              >
+                <ImagePlus size={18} color="#2563eb" /> Загрузить фото / файл
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPlusMenu(false);
+                  setBookOpen(true);
+                }}
+                style={{
+                  border: "none",
+                  background: "transparent",
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  fontSize: "14px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
+              >
+                <BookOpen size={18} color="#7c3aed" /> Открыть книгу ({bookChapters.length})
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPlusMenu(false);
+                  setBookMode((prev) => !prev);
+                }}
+                style={{
+                  border: "none",
+                  background: "transparent",
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  fontSize: "14px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
+              >
+                <Sparkles size={18} color={bookMode ? "#16a34a" : "#64748b"} />
+                {bookMode ? "Выключить автозапись" : "Автозапись в книгу"}
+              </button>
+            </div>
+          )}
+
+          <input
+            ref={photoInputRef}
+            type="file"
+            accept="image/*,.pdf,.txt,.doc,.docx"
+            style={{ display: "none" }}
+            onChange={(e) => void handlePhotoPick(e.target.files)}
+          />
+          {uploadedPhotoName && (
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                background: "#ffffff",
+                padding: "5px 10px",
+                borderRadius: "999px",
+                fontSize: "12px",
+                marginBottom: "8px",
+                boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
+              }}
+            >
+              <span>{uploadedPhotoName}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setUploadedPhotoName("");
+                  setSelectedAttachmentIds([]);
+                }}
+                style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer" }}
+              >
+                <X size={14} />
+              </button>
+            </div>
+          )}
+
+          <form
+            onSubmit={(e) => void submit(e)}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              background: "#ffffff",
+              borderRadius: "28px",
+              padding: "6px 8px",
+              boxShadow: "0 6px 24px rgba(30, 58, 138, 0.08)",
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setShowPlusMenu((prev) => !prev)}
+              aria-label="Дополнительно"
+              style={{
+                width: "38px",
+                height: "38px",
+                borderRadius: "50%",
+                border: "none",
+                background: "#f1f5f9",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                flexShrink: 0,
+              }}
+            >
+              <Plus size={20} color="#1e293b" />
+            </button>
+
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Задайте вопрос или расскажите историю…"
+              style={{
+                flex: 1,
+                border: "none",
+                outline: "none",
+                background: "transparent",
+                fontSize: "15px",
+                color: "#111827",
+                minWidth: 0,
+              }}
+            />
+
+            <button
+              type="button"
+              onClick={startListening}
+              title="Голосовой ввод"
+              style={{
+                width: "38px",
+                height: "38px",
+                borderRadius: "50%",
+                border: "none",
+                background: isListening ? "#fee2e2" : "transparent",
+                color: isListening ? "#dc2626" : "#475569",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                flexShrink: 0,
+              }}
+            >
+              <Mic size={20} />
+            </button>
+
+            {isStreaming ? (
+              <button
+                type="button"
+                onClick={stop}
+                title="Остановить"
+                style={{
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "50%",
+                  border: "none",
+                  background: "#1e293b",
+                  color: "#ffffff",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                  flexShrink: 0,
+                }}
+              >
+                <CircleStop size={20} />
+              </button>
+            ) : input.trim() || selectedAttachmentIds.length > 0 ? (
+              <button
+                type="submit"
+                title="Отправить"
+                style={{
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "50%",
+                  border: "none",
+                  background: "#2563eb",
+                  color: "#ffffff",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                  flexShrink: 0,
+                }}
+              >
+                <ArrowUp size={20} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setVoiceCallOpen(true)}
+                title="Общаться голосом"
+                style={{
+                  height: "38px",
+                  padding: "0 12px",
+                  borderRadius: "999px",
+                  border: "none",
+                  background: "linear-gradient(135deg, #2563eb 0%, #6366f1 100%)",
+                  color: "#ffffff",
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  cursor: "pointer",
+                  flexShrink: 0,
+                }}
+              >
+                <AudioLines size={16} /> Голос
+              </button>
+            )}
+          </form>
+        </div>
+      </footer>
+    </div>
+  );
+}
