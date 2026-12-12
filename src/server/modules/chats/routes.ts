@@ -1,70 +1,88 @@
-import { zValidator } from "@hono/zod-validator";
-import { Hono } from "hono";
-import { z } from "zod";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { apiRequest } from "../lib/api";
 
-import { requireAuth } from "../../middleware/auth";
-import { enforceRateLimit } from "../../middleware/rate-limit";
-import type { AppContext } from "../../types";
-import {
-  ChatAgentNotFoundError,
-  ChatAgentUnavailableError,
-  createChat,
-  getChat,
-  listChats,
-} from "./service";
+export function AgentLauncherPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const startedRef = useRef(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
-const createChatSchema = z.object({
-  agentId: z.string().min(1),
-});
+  useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
 
-export const chatRoutes = new Hono<AppContext>();
+    const params = new URLSearchParams(location.search);
+    const q = params.get("q") ?? "";
+    const voice = params.get("voice") ?? "";
 
-chatRoutes.use("*", requireAuth);
+    void (async () => {
+      try {
+        const agentsRes = await apiRequest<{ data: Array<{ id: string; status?: string }> }>("/api/agents");
+        const list = Array.isArray(agentsRes?.data) ? agentsRes.data : [];
+        const picked = list.find((a) => a.status === "live") ?? list[0];
 
-chatRoutes.get("/", async (context) => {
-  const identity = context.var;
-  const items = await listChats(context.env, identity.organization.id, identity.user.id);
-  return context.json({ data: items });
-});
+        if (!picked?.id) {
+          setErrorMsg("В системе пока не настроен ИИ-помощник (нет активного агента).");
+          return;
+        }
 
-chatRoutes.get("/:chatId", async (context) => {
-  const identity = context.var;
-  const item = await getChat(
-    context.env,
-    identity.organization.id,
-    identity.user.id,
-    context.req.param("chatId"),
+        const { data } = await apiRequest<{ data: { id: string } }>("/api/chats", {
+          method: "POST",
+          body: JSON.stringify({ agentId: picked.id }),
+        });
+
+        const nextParams = new URLSearchParams();
+        if (q) nextParams.set("q", q);
+        if (voice) nextParams.set("voice", voice);
+        const queryStr = nextParams.toString();
+        const target = queryStr
+          ? `/app/chats/${encodeURIComponent(data.id)}?${queryStr}`
+          : `/app/chats/${encodeURIComponent(data.id)}`;
+        navigate(target, { replace: true });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "";
+        if (msg.toLowerCase().includes("unauth") || msg.includes("401")) {
+          const redirectBack = `${location.pathname}${location.search}`;
+          navigate(`/sign-in?redirect=${encodeURIComponent(redirectBack)}`, { replace: true });
+        } else {
+          setErrorMsg(msg || "Не удалось создать беседу. Попробуйте обновить страницу.");
+        }
+      }
+    })();
+  }, [location.pathname, location.search, navigate]);
+
+  if (errorMsg) {
+    return (
+      <div
+        className="route-state"
+        style={{
+          background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)",
+          color: "#1e293b",
+          minHeight: "100vh",
+        }}
+      >
+        <strong>Не удалось открыть беседу</strong>
+        <p>{errorMsg}</p>
+        <Link className="button button-dark" to="/">
+          На главную
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="route-state"
+      style={{
+        background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)",
+        color: "#1e293b",
+        minHeight: "100vh",
+      }}
+    >
+      <span className="route-loader" />
+      <strong>Открываем беседу…</strong>
+      <p>Готовим помощника и страницы вашей книги</p>
+    </div>
   );
-  if (!item) {
-    return context.json({ error: "not_found", message: "Chat not found" }, 404);
-  }
-  return context.json({ data: item });
-});
-
-chatRoutes.post("/", zValidator("json", createChatSchema), async (context) => {
-  const identity = context.var;
-  await enforceRateLimit({
-    limiter: context.env.API_RATE_LIMITER,
-    key: `${identity.organization.id}:${identity.user.id}`,
-    scope: "chat_create",
-    requestId: identity.requestId,
-  });
-  const input = context.req.valid("json");
-  try {
-    const created = await createChat({
-      env: context.env,
-      organizationId: identity.organization.id,
-      userId: identity.user.id,
-      agentId: input.agentId,
-    });
-    return context.json({ data: created }, 201);
-  } catch (error) {
-    if (error instanceof ChatAgentNotFoundError) {
-      return context.json({ error: "not_found", message: error.message }, 404);
-    }
-    if (error instanceof ChatAgentUnavailableError) {
-      return context.json({ error: "agent_unavailable", message: error.message }, 409);
-    }
-    throw error;
-  }
-});
+}
