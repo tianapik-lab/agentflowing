@@ -2,33 +2,31 @@ import { useAgentChat } from "@cloudflare/ai-chat/react";
 import { getToolName, isToolUIPart, type UIMessage } from "ai";
 import {
   ArrowUp,
-  BookOpen,
+  AudioLines,
+  Camera,
   Check,
-  ChevronDown,
   CircleStop,
-  Coins,
   Copy,
   FileText,
+  ImagePlus,
+  Keyboard,
+  Menu,
   Mic,
-  MicOff,
-  MoreHorizontal,
-  Paperclip,
-  PanelRight,
+  Plus,
   RotateCcw,
+  Share2,
   Sparkles,
   Volume2,
   Wrench,
   X,
-  Zap,
 } from "lucide-react";
 import { useAgent } from "agents/react";
 import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Trans, useTranslation } from "react-i18next";
 import { Link, useLocation, useParams } from "react-router-dom";
 
 import { apiRequest } from "../lib/api";
 import { useWorkspace } from "../workspace";
- 
+
 type ChatDetail = {
   id: string;
   title: string;
@@ -49,15 +47,40 @@ type Attachment = {
 };
 
 const suggestions = [
-  "Начать книгу воспоминаний о родителях и бабушке",
-  "Собрать мои ответы в красивую главу книги",
-  "Нарисовать тёплую иллюстрацию к нашей истории",
+  "Вспомним тёплую историю из детства",
+  "Запишем рассказ о родителях или бабушке",
+  "Соберём мои ответы в красивую главу книги",
 ];
 
 function MessagePart({ part, isUser }: { part: UIMessage["parts"][number]; isUser: boolean }) {
-  const { t } = useTranslation();
   if (part.type === "text") {
-    return <div className={isUser ? "chat-bubble user" : "chat-bubble assistant"}>{part.text}</div>;
+    return (
+      <div
+        style={
+          isUser
+            ? {
+                background: "#ffffff",
+                color: "#18181b",
+                padding: "12px 16px",
+                borderRadius: "20px 20px 4px 20px",
+                boxShadow: "0 2px 10px rgba(30, 58, 138, 0.06)",
+                fontSize: "15.5px",
+                lineHeight: 1.5,
+                maxWidth: "82%",
+                alignSelf: "flex-end",
+              }
+            : {
+                background: "transparent",
+                color: "#111827",
+                padding: "4px 2px",
+                fontSize: "16px",
+                lineHeight: 1.6,
+              }
+        }
+      >
+        {part.text}
+      </div>
+    );
   }
   if (isToolUIPart(part)) {
     return (
@@ -65,7 +88,7 @@ function MessagePart({ part, isUser }: { part: UIMessage["parts"][number]; isUse
         <span>
           <Wrench size={14} /> {getToolName(part)}
         </span>
-        <strong>{part.state === "output-available" ? t("Completed") : t("Running")}</strong>
+        <strong>{part.state === "output-available" ? "Готово" : "Выполняется"}</strong>
       </div>
     );
   }
@@ -73,7 +96,6 @@ function MessagePart({ part, isUser }: { part: UIMessage["parts"][number]; isUse
 }
 
 export function AgentPage() {
-  const { t } = useTranslation();
   const { chatId = "" } = useParams();
   const [chat, setChat] = useState<ChatDetail | null>(null);
   const [error, setError] = useState("");
@@ -86,30 +108,30 @@ export function AgentPage() {
         if (active) setChat(data);
       })
       .catch((caught) => {
-        if (active) setError(caught instanceof Error ? caught.message : t("Could not load chat"));
+        if (active) setError(caught instanceof Error ? caught.message : "Не удалось открыть беседу");
       });
     return () => {
       active = false;
     };
-  }, [chatId, t]);
+  }, [chatId]);
 
   if (error) {
     return (
-      <div className="route-state">
-        <strong>{t("Conversation unavailable")}</strong>
+      <div className="route-state" style={{ background: "linear-gradient(180deg, #eff8ff 0%, #f5f3ff 100%)", minHeight: "100vh" }}>
+        <strong>Беседа недоступна</strong>
         <p>{error}</p>
-        <Link className="button button-light" to="/app">
-          {t("Back to dashboard")}
+        <Link className="button button-dark" to="/">
+          На главную
         </Link>
       </div>
     );
   }
   if (!chat) {
     return (
-      <div className="route-state">
+      <div className="route-state" style={{ background: "linear-gradient(180deg, #eff8ff 0%, #f5f3ff 100%)", minHeight: "100vh" }}>
         <span className="route-loader" />
-        <strong>Открываем ваш дневник воспоминаний…</strong>
-        <p>Подключаем личного биографа</p>
+        <strong>Открываем беседу…</strong>
+        <p>Подключаем личного помощника</p>
       </div>
     );
   }
@@ -117,10 +139,9 @@ export function AgentPage() {
   return (
     <Suspense
       fallback={
-        <div className="route-state">
+        <div className="route-state" style={{ background: "linear-gradient(180deg, #eff8ff 0%, #f5f3ff 100%)", minHeight: "100vh" }}>
           <span className="route-loader" />
-          <strong>Открываем ваш дневник воспоминаний…</strong>
-          <p>Подключаем личного биографа</p>
+          <strong>Открываем беседу…</strong>
         </div>
       }
     >
@@ -129,49 +150,40 @@ export function AgentPage() {
   );
 }
 function AgentConversation({ chat }: { chat: ChatDetail }) {
-  const { t } = useTranslation();
   const { refreshWorkspace } = useWorkspace();
   const location = useLocation();
   const initialQueryRef = useRef(new URLSearchParams(location.search).get("q") ?? "");
   const autoSentRef = useRef(false);
+
   const [input, setInput] = useState("");
   const [connected, setConnected] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [selectedAttachmentIds, setSelectedAttachmentIds] = useState<string[]>([]);
-  const [showAttachments, setShowAttachments] = useState(false);
+  const [uploadedPhotoName, setUploadedPhotoName] = useState("");
+  const [showPlusMenu, setShowPlusMenu] = useState(false);
 
-  const [handsFree, setHandsFree] = useState(false);
+  const [voiceCallOpen, setVoiceCallOpen] = useState(false);
   const [isListening, setIsListening] = useState(false);
-  const handsFreeRef = useRef(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [callSeconds, setCallSeconds] = useState(0);
+  const [callBanner, setCallBanner] = useState("");
+
+  const voiceCallRef = useRef(false);
   const recognitionRef = useRef<any>(null);
   const wakeLockRef = useRef<any>(null);
   const lastSpokenIdRef = useRef("");
-
-  useEffect(() => {
-    handsFreeRef.current = handsFree;
-    if (handsFree) {
-      if ("wakeLock" in navigator) {
-        (navigator as any).wakeLock?.request("screen").then((lock: any) => {
-          wakeLockRef.current = lock;
-        }).catch(() => {});
-      }
-    } else {
-      window.speechSynthesis?.cancel();
-      recognitionRef.current?.stop();
-      setIsListening(false);
-      wakeLockRef.current?.release().catch(() => {});
-    }
-  }, [handsFree]);
-
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const previousStatus = useRef<string>("ready");
+
   const agent = useAgent({
     agent: "MonetizedAgent",
     name: chat.id,
     onOpen: useCallback(() => setConnected(true), []),
     onClose: useCallback(() => setConnected(false), []),
   });
+
   const { messages, sendMessage, clearHistory, stop, status, error } = useAgentChat({
     agent,
     experimental_throttle: 80,
@@ -188,12 +200,8 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       rec.onstart = () => setIsListening(true);
-      rec.onend = () => {
-        setIsListening(false);
-      };
-      rec.onerror = () => {
-        setIsListening(false);
-      };
+      rec.onend = () => setIsListening(false);
+      rec.onerror = () => setIsListening(false);
       rec.onresult = (event: any) => {
         const spoken = event.results?.[0]?.[0]?.transcript?.trim();
         if (spoken) {
@@ -213,14 +221,54 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
     const cleanText = text.replace(/[*#_`]/g, "");
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.lang = "ru-RU";
-    utterance.rate = 0.98;
+    utterance.rate = 0.96;
+    utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => {
-      if (autoListenAfter && handsFreeRef.current) {
+      setIsSpeaking(false);
+      if (autoListenAfter && voiceCallRef.current) {
         startListening();
       }
     };
+    utterance.onerror = () => setIsSpeaking(false);
     window.speechSynthesis.speak(utterance);
   }, [startListening]);
+
+  useEffect(() => {
+    voiceCallRef.current = voiceCallOpen;
+    if (!voiceCallOpen) {
+      window.speechSynthesis?.cancel();
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      setIsSpeaking(false);
+      wakeLockRef.current?.release().catch(() => {});
+      return;
+    }
+
+    setCallSeconds(0);
+    if ("wakeLock" in navigator) {
+      (navigator as any).wakeLock?.request("screen").then((lock: any) => {
+        wakeLockRef.current = lock;
+      }).catch(() => {});
+    }
+
+    if (messages.length === 0) {
+      speakText("Привет! Рад тебя слышать, расскажи, о чём мы сегодня запишем историю?", true);
+    } else {
+      startListening();
+    }
+
+    const timer = window.setInterval(() => {
+      setCallSeconds((prev) => prev + 1);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [voiceCallOpen]);
+
+  const closeVoiceCall = () => {
+    const mins = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+    const secs = String(callSeconds % 60).padStart(2, "0");
+    setCallBanner(`Голосовой чат закончился (${mins}:${secs})`);
+    setVoiceCallOpen(false);
+  };
 
   useEffect(() => {
     if (connected && !autoSentRef.current && initialQueryRef.current.trim() && messages.length === 0) {
@@ -232,7 +280,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
   }, [connected, messages.length, sendMessage]);
 
   useEffect(() => {
-    if (!handsFree || isStreaming || messages.length === 0) return;
+    if (!voiceCallOpen || isStreaming || messages.length === 0) return;
     const lastMsg = messages[messages.length - 1];
     if (lastMsg.role !== "assistant" || lastSpokenIdRef.current === lastMsg.id) return;
     const text = lastMsg.parts
@@ -243,7 +291,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
       lastSpokenIdRef.current = lastMsg.id;
       speakText(text, true);
     }
-  }, [handsFree, isStreaming, messages, speakText]);
+  }, [voiceCallOpen, isStreaming, messages, speakText]);
   useEffect(() => {
     void apiRequest<{ data: Attachment[] }>("/api/files")
       .then(({ data }) =>
@@ -260,7 +308,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, callBanner]);
 
   useEffect(() => {
     const wasRunning =
@@ -269,343 +317,575 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
     previousStatus.current = status;
   }, [isStreaming, refreshWorkspace, status]);
 
+  const handlePhotoPick = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setUploadedPhotoName(file.name);
+    setShowPlusMenu(false);
+  };
+
   const submit = (event?: FormEvent) => {
     event?.preventDefault();
-    const text = input.trim();
-    if (!text || isStreaming) return;
+    const raw = input.trim();
+    if ((!raw && !uploadedPhotoName) || isStreaming) return;
+    const text = uploadedPhotoName
+      ? `${raw ? `${raw}\n` : ""}[Прикреплено семейное фото: ${uploadedPhotoName}]`
+      : raw;
     setInput("");
+    setUploadedPhotoName("");
     void sendMessage(
       { role: "user", parts: [{ type: "text", text }] },
       { body: { assetIds: selectedAttachmentIds } },
     );
     setSelectedAttachmentIds([]);
-    setShowAttachments(false);
+    setShowPlusMenu(false);
   };
 
-  const copyMessage = async (message: UIMessage) => {
-    const text = message.parts
-      .filter((part): part is Extract<typeof part, { type: "text" }> => part.type === "text")
-      .map((part) => part.text)
-      .join("\n");
-    if (!text) return;
-    await navigator.clipboard.writeText(text);
-    setCopiedMessageId(message.id);
-    window.setTimeout(() => setCopiedMessageId(""), 1500);
-  };
-const getMessageText = (message: UIMessage) =>
+  const getMessageText = (message: UIMessage) =>
     message.parts
       .filter((part): part is Extract<typeof part, { type: "text" }> => part.type === "text")
       .map((part) => part.text)
       .join("\n");
 
-  return (
-   
-  <div className="agent-workspace">
-      <header className="agent-header">
-         
-          
-        <BookOpen size={18} />
-          <div>
-            <h1>{chat.agentName}</h1>
-            <span>
-              <i className={connected ? "online" : ""} />
-              {connected ? "На связи" : "Подключение..."}
-            </span>
-          </div>
-          <button type="button">
-            <ChevronDown size={15} />
-          </button>
-      
-        <div className="agent-header-actions">
-          <button
-            type="button"
-            onClick={() => setHandsFree((prev) => !prev)}
+  const copyMessage = async (message: UIMessage) => {
+    const text = getMessageText(message);
+    if (!text) return;
+    await navigator.clipboard.writeText(text);
+    setCopiedMessageId(message.id);
+    window.setTimeout(() => setCopiedMessageId(""), 1500);
+  };
+
+  const shareMessage = async (message: UIMessage) => {
+    const text = getMessageText(message);
+    if (!text) return;
+    if (navigator.share) {
+      await navigator.share({ title: "Книга памяти", text }).catch(() => {});
+    } else {
+      await copyMessage(message);
+    }
+  };
+
+  const lastAssistantText =
+    [...messages]
+      .reverse()
+      .find((m) => m.role === "assistant")
+      ?.parts.filter((part): part is Extract<typeof part, { type: "text" }> => part.type === "text")
+      .map((part) => part.text)
+      .join("\n") || "Привет! Рад тебя слышать, как у тебя дела? Расскажи свою историю.";
+
+  if (voiceCallOpen) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          background: "linear-gradient(180deg, #98e5fa 0%, #c8f0fc 45%, #ede4ff 100%)",
+          color: "#111827",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "24px 20px 32px",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "center" }}>
+          <span
             style={{
+              background: "#18181b",
+              color: "#ffffff",
+              padding: "10px 18px",
+              borderRadius: "999px",
+              fontSize: "13px",
+              fontWeight: 600,
+            }}
+          >
+            {isSpeaking ? "Помощник говорит..." : isListening ? "Слушаю тебя..." : "Живой разговор"}
+          </span>
+        </div>
+
+        <div style={{ maxWidth: "560px", margin: "0 auto", width: "100%", padding: "20px 8px" }}>
+          <p style={{ fontSize: "clamp(1.45rem, 5vw, 2rem)", fontWeight: 500, lineHeight: 1.38, margin: 0 }}>
+            {lastAssistantText}
+          </p>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "18px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+            <button
+              type="button"
+              onClick={closeVoiceCall}
+              title="Вернуться к клавиатуре"
+              style={{
+                width: "54px",
+                height: "54px",
+                borderRadius: "50%",
+                border: "none",
+                background: "rgba(255,255,255,0.75)",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+              }}
+            >
+              <Keyboard size={22} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => startListening()}
+              title="Говорить"
+              style={{
+                width: "92px",
+                height: "56px",
+                borderRadius: "999px",
+                border: isListening ? "2px solid #1d4ed8" : "none",
+                background: isListening ? "#ffffff" : "rgba(255,255,255,0.85)",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                boxShadow: "0 8px 20px rgba(0,0,0,0.08)",
+              }}
+            >
+              <Mic size={24} />
+            </button>
+
+            <button
+              type="button"
+              onClick={closeVoiceCall}
+              title="Завершить разговор"
+              style={{
+                width: "54px",
+                height: "54px",
+                borderRadius: "50%",
+                border: "none",
+                background: "rgba(255,255,255,0.75)",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+              }}
+            >
+              <X size={22} />
+            </button>
+          </div>
+          <small style={{ fontSize: "12px", opacity: 0.65 }}>
+            Книга Семьи бережно записывает ваши воспоминания
+          </small>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        background: "linear-gradient(180deg, #f4f9fd 0%, #eef6fc 55%, #e5e8fb 100%)",
+        color: "#111827",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      <header
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "14px 16px",
+          position: "sticky",
+          top: 0,
+          zIndex: 20,
+        }}
+      >
+        <Link
+          to="/app"
+          title="Личный кабинет"
+          style={{
+            width: "42px",
+            height: "42px",
+            borderRadius: "50%",
+            background: "rgba(255,255,255,0.85)",
+            boxShadow: "0 2px 10px rgba(0,0,0,0.06)",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#18181b",
+          }}
+        >
+          <Menu size={20} />
+        </Link>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <Link
+            to="/app/new"
+            title="Новая беседа"
+            style={{
+              width: "40px",
+              height: "40px",
+              borderRadius: "50%",
+              background: "rgba(255,255,255,0.85)",
+              boxShadow: "0 2px 10px rgba(0,0,0,0.06)",
               display: "inline-flex",
               alignItems: "center",
-              gap: "6px",
-              padding: "6px 12px",
-              borderRadius: "999px",
-              border: handsFree ? "1px solid #9c7a54" : "1px solid rgba(59,47,42,0.2)",
-              background: handsFree ? "#3b2f2a" : "#ffffff",
-              color: handsFree ? "#e5c185" : "#3b2f2a",
-              fontSize: "12px",
-              fontWeight: 700,
+              justifyContent: "center",
+              color: "#18181b",
+            }}
+          >
+            <Plus size={19} />
+          </Link>
+          <button
+            type="button"
+            onClick={clearHistory}
+            title="Очистить чат"
+            style={{
+              width: "40px",
+              height: "40px",
+              borderRadius: "50%",
+              border: "none",
+              background: "rgba(255,255,255,0.85)",
+              boxShadow: "0 2px 10px rgba(0,0,0,0.06)",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#18181b",
               cursor: "pointer",
             }}
-            title="Разговаривать голосом без рук, как с Алисой"
-          >
-            {handsFree ? <Mic size={14} /> : <MicOff size={14} />}
-            <span>{handsFree ? (isListening ? "Слушаю вас..." : "Беседа вкл") : "Живая беседа"}</span>
-          </button>
-          <button
-            className="icon-button"
-            onClick={clearHistory}
-            type="button"
-            title={t("Clear conversation")}
           >
             <RotateCcw size={17} />
           </button>
-          <button className="icon-button" type="button" title={t("Toggle inspector")}>
-            <PanelRight size={17} />
-          </button>
-          <button className="icon-button" type="button">
-            <MoreHorizontal size={18} />
-          </button>
         </div>
       </header>
-      <div className="agent-content">
-        <section className="chat-stage">
-          <div className="chat-scroll">
-            <div className="chat-inner">
-              {messages.length === 0 ? (
-                <div className="chat-empty">
-                  <span className="chat-empty-icon">
-                    <BookOpen size={28} />
-                  </span>
-                  <span className="eyebrow">КНИГА СЕМЬИ • ЛИЧНЫЙ БИОГРАФ</span>
-                  <h2>Расскажите историю — я превращу её в книгу</h2>
-                  <p>Нажмите «Живая беседа» сверху, чтобы говорить вслух без рук, или выберите тему ниже.</p>
 
-                  <div className="suggestion-list">
-                    {suggestions.map((suggestion) => (
-                      <button
-                        key={suggestion}
-                        onClick={() => {
-                          void sendMessage({ role: "user", parts: [{ type: "text", text: suggestion }] });
-                        }}
-                        type="button"
-                      >
-                        <Sparkles size={14} /> {suggestion}
-                        <ArrowUp size={14} />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div className="message-list">
-                  {messages.map((message) => {
-                    const isUser = message.role === "user";
-                    const fullText = getMessageText(message);
-                    return (
-                      <div className={isUser ? "message-row user" : "message-row assistant"} key={message.id}>
-                        {!isUser && (
-                          <span className="message-avatar">
-                            <BookOpen size={15} />
-                          </span>
-                        )}
-                        <div className="message-stack">
-                          {message.parts.map((part, index) => (
-                            <MessagePart
-                              key={`${message.id}-${index}`}
-                              part={part}
-                              isUser={isUser}
-                            />
-                          ))}
-                          {!isUser && fullText && (
-                            <div className="message-actions" style={{ display: "flex", gap: "6px" }}>
-                              <button
-                                onClick={() => speakText(fullText, false)}
-                                type="button"
-                                title="Прослушать на русском"
-                              >
-                                <Volume2 size={14} />
-                              </button>
-                              <button
-                                onClick={() => void copyMessage(message)}
-                                type="button"
-                                title={t("Copy response")}
-                              >
-                                {copiedMessageId === message.id ? (
-                                  <Check size={14} />
-                                ) : (
-                                  <Copy size={14} />
-                                )}
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {isStreaming && (
-                    <div className="streaming-indicator">
-                      <span />
-                      <span />
-                      <span /> Биограф записывает…
-                    </div>
-                  )}
-                  {error && <div className="inline-error">{error.message}</div>}
-                  <div ref={endRef} />
-                </div>
-              )}
+      <div style={{ flex: 1, maxWidth: "720px", width: "100%", margin: "0 auto", padding: "8px 16px 24px", display: "flex", flexDirection: "column" }}>
+        {messages.length === 0 ? (
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", textAlign: "center", padding: "24px 8px" }}>
+            <h2 style={{ fontSize: "24px", fontWeight: 700, margin: "0 0 8px", color: "#111827" }}>
+              Привет! Рад тебя слышать
+            </h2>
+            <p style={{ fontSize: "15px", color: "#4b5563", maxWidth: "420px", margin: "0 0 24px", lineHeight: 1.5 }}>
+              Нажми «Общаться голосом» внизу, чтобы поговорить вслух, или выбери подсказку:
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px", width: "100%", maxWidth: "460px" }}>
+              {suggestions.map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  onClick={() => void sendMessage({ role: "user", parts: [{ type: "text", text: suggestion }] })}
+                  style={{
+                    background: "rgba(255,255,255,0.85)",
+                    border: "1px solid rgba(0,0,0,0.06)",
+                    borderRadius: "14px",
+                    padding: "12px 16px",
+                    textAlign: "left",
+                    fontSize: "14px",
+                    color: "#1f2937",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <span>{suggestion}</span>
+                  <Sparkles size={14} style={{ color: "#3b82f6" }} />
+                </button>
+              ))}
             </div>
           </div>
-
-          <form className="agent-composer" onSubmit={submit}>
-            {selectedAttachmentIds.length > 0 && (
-              <div className="selected-attachments">
-                {selectedAttachmentIds.map((id) => {
-                  const asset = attachments.find((item) => item.id === id);
-                  if (!asset) return null;
-                  return (
-                    <span key={asset.id}>
-                      <FileText size={12} /> {asset.name}
-                      <button
-                        aria-label={t("Remove attachment")}
-                        onClick={() =>
-                          setSelectedAttachmentIds((current) =>
-                            current.filter((item) => item !== id),
-                          )
-                        }
-                        type="button"
-                      >
-                        <X size={11} />
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: "18px", paddingBottom: "16px" }}>
+            {messages.map((message) => {
+              const isUser = message.role === "user";
+              const fullText = getMessageText(message);
+              return (
+                <div
+                  key={message.id}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: isUser ? "flex-end" : "flex-start",
+                    gap: "6px",
+                  }}
+                >
+                  {message.parts.map((part, index) => (
+                    <MessagePart key={`${message.id}-${index}`} part={part} isUser={isUser} />
+                  ))}
+                  {fullText && (
+                    <div style={{ display: "flex", alignItems: "center", gap: "12px", padding: "2px 4px", color: "#6b7280" }}>
+                      {!isUser && (
+                        <button type="button" onClick={() => speakText(fullText, false)} title="Прослушать" style={{ border: "none", background: "transparent", cursor: "pointer", color: "inherit", padding: 2 }}>
+                          <Volume2 size={17} />
+                        </button>
+                      )}
+                      <button type="button" onClick={() => void copyMessage(message)} title="Копировать" style={{ border: "none", background: "transparent", cursor: "pointer", color: "inherit", padding: 2 }}>
+                        {copiedMessageId === message.id ? <Check size={17} /> : <Copy size={17} />}
                       </button>
-                    </span>
+                      <button type="button" onClick={() => void shareMessage(message)} title="Поделиться" style={{ border: "none", background: "transparent", cursor: "pointer", color: "inherit", padding: 2 }}>
+                        <Share2 size={17} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {callBanner && (
+              <div style={{ textAlign: "center", fontSize: "12.5px", color: "#6b7280", padding: "4px 0" }}>
+                {callBanner}
+              </div>
+            )}
+
+            {isStreaming && (
+              <div style={{ fontSize: "14px", color: "#4b5563" }}>
+                Помощник записывает историю…
+              </div>
+            )}
+            {error && <div className="inline-error">{error.message}</div>}
+            <div ref={endRef} />
+          </div>
+        )}
+      </div>
+
+      <div style={{ maxWidth: "720px", width: "100%", margin: "0 auto", padding: "0 12px 14px", position: "sticky", bottom: 0 }}>
+        {showPlusMenu && (
+          <div
+            style={{
+              background: "#ffffff",
+              borderRadius: "20px",
+              padding: "16px",
+              marginBottom: "10px",
+              boxShadow: "0 10px 30px rgba(0,0,0,0.12)",
+            }}
+          >
+            <div style={{ display: "flex", gap: "16px", justifyContent: "space-around", marginBottom: attachments.length > 0 ? "14px" : 0 }}>
+              <button
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+                style={{ border: "none", background: "transparent", display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", cursor: "pointer", fontSize: "13px", color: "#111827" }}
+              >
+                <span style={{ width: "48px", height: "48px", borderRadius: "50%", background: "#f3f4f6", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                  <ImagePlus size={20} />
+                </span>
+                <span>Галерея</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+                style={{ border: "none", background: "transparent", display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", cursor: "pointer", fontSize: "13px", color: "#111827" }}
+              >
+                <span style={{ width: "48px", height: "48px", borderRadius: "50%", background: "#f3f4f6", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                  <Camera size={20} />
+                </span>
+                <span>Камера</span>
+              </button>
+
+              <Link
+                to="/app/photo"
+                style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", fontSize: "13px", color: "#111827" }}
+              >
+                <span style={{ width: "48px", height: "48px", borderRadius: "50%", background: "#f3f4f6", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                  <Sparkles size={20} />
+                </span>
+                <span>Оживить фото</span>
+              </Link>
+            </div>
+
+            {attachments.length > 0 && (
+              <div style={{ borderTop: "1px solid #f3f4f6", paddingTop: "10px", display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                {attachments.map((asset) => {
+                  const selected = selectedAttachmentIds.includes(asset.id);
+                  return (
+                    <button
+                      key={asset.id}
+                      type="button"
+                      onClick={() =>
+                        setSelectedAttachmentIds((cur) =>
+                          cur.includes(asset.id) ? cur.filter((id) => id !== asset.id) : [...cur, asset.id],
+                        )
+                      }
+                      style={{
+                        border: selected ? "1px solid #2563eb" : "1px solid #e5e7eb",
+                        background: selected ? "#eff6ff" : "#f9fafb",
+                        borderRadius: "10px",
+                        padding: "5px 10px",
+                        fontSize: "12px",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "5px",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <FileText size={12} /> {asset.name}
+                    </button>
                   );
                 })}
               </div>
             )}
-            <div className="agent-composer-box">
-              <textarea
-                aria-label={t("Message")}
-                value={input}
-                onChange={(event) => setInput(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey) {
-                    event.preventDefault();
-                    submit();
-                  }
-                }}
-                placeholder={isListening ? "Говорите, я внимательно слушаю..." : "Напишите ответ или нажмите микрофон..."}
-              />
-              <div className="composer-footer">
-                <div>
-                  <button
-                    className={showAttachments ? "icon-button active" : "icon-button"}
-                    onClick={() => setShowAttachments((current) => !current)}
-                    type="button"
-                    title="Прикрепить фото или заметки"
-                  >
-                    <Paperclip size={17} />
-                  </button>
-                  <button
-                    className={isListening ? "icon-button active" : "icon-button"}
-                    onClick={() => startListening()}
-                    type="button"
-                    title="Надиктовать голосом"
-                  >
-                    <Mic size={17} />
-                  </button>
-                  <span
-                    title={t(
-                      "Each continuation reserves and settles credits on the durable agent.",
-                    )}
-                  >
-                    <Zap size={13} /> {chat.creditCost}{" "}
-                    {t(chat.creditCost === 1 ? "credit" : "credits")}
-                  </span>
-                </div>
-                {isStreaming ? (
-                  <button className="send-button stop" onClick={stop} type="button">
-                    <CircleStop size={18} />
-                  </button>
-                ) : (
-                  <button
-                    className="send-button"
-                    disabled={!input.trim()}
-                    type="submit"
-                  >
-                    <ArrowUp size={18} />
-                  </button>
-                )}
-              </div>
-            </div>
-            {showAttachments && (
-              <div className="attachment-tray">
-                <div>
-                  <strong>{t("Workspace documents")}</strong>
-                  <small>{t("Select up to four files for this turn.")}</small>
-                </div>
-                <div className="attachment-grid">
-                  {attachments.map((asset) => {
-                    const selected = selectedAttachmentIds.includes(asset.id);
-                    return (
-                      <button
-                        className={selected ? "attachment-item selected" : "attachment-item"}
-                        key={asset.id}
-                        onClick={() =>
-                          setSelectedAttachmentIds((current) => {
-                            if (current.includes(asset.id)) {
-                              return current.filter((item) => item !== asset.id);
-                            }
-                            return [...current, asset.id].slice(0, 4);
-                          })
-                        }
-                        type="button"
-                      >
-                        <FileText size={14} />
-                        <span>
-                          <strong>{asset.name}</strong>
-                          <small>{Math.max(1, Math.round(asset.size / 1024))} KB</small>
-                        </span>
-                        {selected && <Check size={14} />}
-                      </button>
-                    );
-                  })}
-                  {attachments.length === 0 && (
-                    <p>
-                      <Trans
-                        components={{ settings: <Link to="/app/settings" /> }}
-                        i18nKey="Upload files in <settings>Settings</settings> first."
-                      />
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-            <small>Книга Семьи бережно сохраняет ваши воспоминания в закрытом архиве.</small>
-          </form>
-        </section>
+          </div>
+        )}
 
-        <aside className="run-inspector">
-          <div className="inspector-heading">
-            <span className="eyebrow">{t("Execution trace")}</span>
-            <button className="icon-button" type="button">
-              <MoreHorizontal size={17} />
+        <input
+          ref={photoInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handlePhotoPick}
+          style={{ display: "none" }}
+        />
+
+        <form
+          onSubmit={submit}
+          style={{
+            background: "#ffffff",
+            borderRadius: "26px",
+            padding: "12px 14px",
+            boxShadow: "0 6px 24px rgba(15, 23, 42, 0.08)",
+            display: "flex",
+            flexDirection: "column",
+            gap: "10px",
+          }}
+        >
+          {uploadedPhotoName && (
+            <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "#eff6ff", color: "#1e40af", padding: "4px 10px", borderRadius: "10px", fontSize: "12px", alignSelf: "flex-start" }}>
+              <ImagePlus size={13} />
+              <span>{uploadedPhotoName}</span>
+              <button type="button" onClick={() => setUploadedPhotoName("")} style={{ border: "none", background: "transparent", cursor: "pointer", padding: 0 }}>
+                <X size={13} />
+              </button>
+            </div>
+          )}
+
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <button
+              type="button"
+              onClick={() => setShowPlusMenu((prev) => !prev)}
+              title="Добавить фото или файл"
+              style={{
+                border: "none",
+                background: "transparent",
+                color: "#4b5563",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                padding: "4px",
+              }}
+            >
+              <Plus size={22} />
+            </button>
+
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={isListening ? "Говорите, я слушаю..." : "Спросите или расскажите историю..."}
+              style={{
+                flex: 1,
+                border: "none",
+                background: "transparent",
+                outline: "none",
+                fontSize: "15.5px",
+                color: "#111827",
+                minWidth: 0,
+              }}
+            />
+
+            <button
+              type="button"
+              onClick={() => startListening()}
+              title="Надиктовать голосом"
+              style={{
+                border: "none",
+                background: "transparent",
+                color: isListening ? "#2563eb" : "#4b5563",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                padding: "4px",
+              }}
+            >
+              <Mic size={21} />
+            </button>
+
+            {(input.trim() || uploadedPhotoName || isStreaming) && (
+              isStreaming ? (
+                <button
+                  type="button"
+                  onClick={stop}
+                  style={{
+                    width: "36px",
+                    height: "36px",
+                    borderRadius: "50%",
+                    border: "none",
+                    background: "#ef4444",
+                    color: "#ffffff",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
+                  }}
+                >
+                  <CircleStop size={18} />
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  style={{
+                    width: "36px",
+                    height: "36px",
+                    borderRadius: "50%",
+                    border: "none",
+                    background: "#172554",
+                    color: "#ffffff",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
+                  }}
+                >
+                  <ArrowUp size={18} />
+                </button>
+              )
+            )}
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingLeft: "4px" }}>
+            <span style={{ fontSize: "12.5px", color: "#6b7280" }}>
+              Книга памяти • {connected ? "на связи" : "подключение"}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => setVoiceCallOpen(true)}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+                border: "none",
+                background: "transparent",
+                cursor: "pointer",
+                padding: 0,
+              }}
+            >
+              <span style={{ fontSize: "12px", lineHeight: 1.15, textAlign: "right", color: "#4b5563", fontWeight: 500 }}>
+                Общаться<br />голосом
+              </span>
+              <span
+                style={{
+                  width: "40px",
+                  height: "40px",
+                  borderRadius: "50%",
+                  background: "#172554",
+                  color: "#ffffff",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  boxShadow: "0 4px 12px rgba(23, 37, 84, 0.25)",
+                }}
+              >
+                <AudioLines size={19} />
+              </span>
             </button>
           </div>
-          <div className="inspector-section">
-            <h3>{t("Current run")}</h3>
-            <div className="run-status">
-              <span className={isStreaming ? "pulse" : ""}>
-                <Zap size={15} />
-              </span>
-              <div>
-                <strong>{isStreaming ? t("Streaming response") : t("Ready")}</strong>
-                <small>
-                  {isStreaming ? t("Streaming live tokens…") : t("Waiting for next prompt")}
-                </small>
-              </div>
-            </div>
-          </div>
-          <div className="inspector-section">
-            <h3>{t("Usage")}</h3>
-            <div>
-              <span>
-                <Coins size={14} /> {t("Messages")}
-              </span>
-              <strong>{messages.filter((message) => message.role === "user").length}</strong>
-            </div>
-            <div>
-              <span>
-                <Zap size={14} /> {t("Model")}
-              </span>
-              <strong>{chat.model.split("/").at(-1)}</strong>
-            </div>
-          </div>
-        </aside>
+        </form>
       </div>
     </div>
   );
