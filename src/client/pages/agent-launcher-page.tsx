@@ -23,15 +23,24 @@ export function AgentLauncherPage() {
 
         const agentsRes = await apiRequest<{ data: Array<{ id: string; slug?: string; status?: string }> }>("/api/agents");
         const list = Array.isArray(agentsRes?.data) ? agentsRes.data : [];
-        const picked =
-          list.find((a) => a.slug === "family-biographer") ??
+        let picked =
+          list.find((a) => a.status === "live" && a.slug === "family-biographer") ??
           list.find((a) => a.status === "live") ??
+          list.find((a) => a.slug === "family-biographer") ??
           list[0];
 
-        const agentId = picked?.id || (userId ? `agent_${userId}_research` : "");
+        let agentId = picked?.id || (userId ? `agent_${userId}_research` : "");
         if (!agentId) {
           setErrorMsg("Не удалось определить личного помощника.");
           return;
+        }
+
+        // Если агент в статусе черновика — публикуем его перед началом беседы
+        if (picked && picked.status !== "live") {
+          await apiRequest(`/api/agents/${encodeURIComponent(agentId)}`, {
+            method: "PATCH",
+            body: JSON.stringify({ status: "live" }),
+          }).catch(() => {});
         }
 
         const { data } = await apiRequest<{ data: { id: string } }>("/api/chats", {
