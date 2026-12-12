@@ -293,28 +293,51 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
     utterance.onerror = () => setIsSpeaking(false);
     window.speechSynthesis.speak(utterance);
   }, []);
-  const startListening = useCallback(() => {
+    const startListening = useCallback(async () => {
     const SpeechRecognition =
       typeof window !== "undefined"
         ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
         : null;
     if (!SpeechRecognition) {
-      setCallBanner("Голосовой ввод не поддерживается в этом браузере");
+      setCallBanner("Откройте сайт в обычном браузере Chrome или Safari — встроенный браузер не поддерживает голос.");
       return;
     }
+
+    try {
+      if (navigator?.mediaDevices?.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((t) => t.stop());
+      }
+    } catch {
+      setCallBanner("Доступ к микрофону запрещён. Разрешите микрофон в настройках браузера.");
+      return;
+    }
+
     try {
       recognitionRef.current?.stop();
     } catch {}
+
+    setCallBanner("");
     const recognition = new SpeechRecognition();
     recognition.lang = "ru-RU";
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
     recognition.onstart = () => setIsListening(true);
     recognition.onend = () => setIsListening(false);
-    recognition.onerror = () => setIsListening(false);
+    recognition.onerror = (event: any) => {
+      setIsListening(false);
+      if (event?.error === "not-allowed") {
+        setCallBanner("Доступ к микрофону запрещён в браузере.");
+      } else if (event?.error === "no-speech") {
+        setCallBanner("Тишина — нажмите на микрофон и скажите фразу громче.");
+      } else if (event?.error && event.error !== "aborted") {
+        setCallBanner(`Ошибка микрофона: ${event.error}`);
+      }
+    };
     recognition.onresult = (event: any) => {
       const transcript = event?.results?.[0]?.[0]?.transcript?.trim() ?? "";
       if (!transcript) return;
+      setCallBanner(`Вы сказали: «${transcript}»`);
       handleVoiceOrTextCommand(transcript);
       if (voiceCallRef.current) {
         void sendMessage({ role: "user", parts: [{ type: "text", text: transcript }] });
@@ -323,12 +346,15 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
       }
     };
     recognitionRef.current = recognition;
-    recognition.start();
+    try {
+      recognition.start();
+    } catch {}
   }, [handleVoiceOrTextCommand, sendMessage]);
 
   useEffect(() => {
     if (!voiceCallOpen) {
       setCallSeconds(0);
+      setCallBanner("");
       try {
         recognitionRef.current?.stop();
       } catch {}
@@ -337,7 +363,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
       }
       return;
     }
-    startListening();
+    void startListening();
     const timer = window.setInterval(() => setCallSeconds((s) => s + 1), 1000);
     return () => window.clearInterval(timer);
   }, [startListening, voiceCallOpen]);
@@ -385,7 +411,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
     setSelectedAttachmentIds([file.name]);
   };
 
-  const copyMessage = async (message: UIMessage) => {
+   const copyMessage = async (message: UIMessage) => {
     const text = getMessageText(message);
     if (!text) return;
     await navigator.clipboard.writeText(text);
@@ -408,53 +434,73 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
     link.click();
     URL.revokeObjectURL(url);
   };
+
   const formatTime = (sec: number) =>
     `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 
-  if (voiceCallOpen) {
+
+ if (voiceCallOpen) {
     return (
       <div
         style={{
-          minHeight: "100vh",
+          minHeight: "100dvh",
           background: "linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%)",
           color: "#ffffff",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: "32px 20px",
+          padding: "28px 20px 84px",
           textAlign: "center",
+          boxSizing: "border-box",
         }}
       >
         <div>
           <div style={{ fontSize: "13px", opacity: 0.7 }}>{formatTime(callSeconds)}</div>
           <h2 style={{ fontSize: "22px", margin: "6px 0" }}>Голосовой диалог</h2>
-          <p style={{ fontSize: "14px", opacity: 0.8, margin: 0 }}>
+          <p style={{ fontSize: "14px", opacity: 0.85, margin: 0 }}>
             {isSpeaking ? "Помощник отвечает…" : isListening ? "Слушаю вас…" : "Нажмите на микрофон"}
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={startListening}
-          style={{
-            width: "120px",
-            height: "120px",
-            borderRadius: "50%",
-            border: "none",
-            background: isListening ? "#2563eb" : "rgba(255,255,255,0.14)",
-            color: "#ffffff",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "pointer",
-            boxShadow: isListening ? "0 0 40px rgba(37,99,235,0.6)" : "none",
-          }}
-        >
-          <Mic size={44} />
-        </button>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "16px" }}>
+          <button
+            type="button"
+            onClick={() => void startListening()}
+            style={{
+              width: "120px",
+              height: "120px",
+              borderRadius: "50%",
+              border: "none",
+              background: isListening ? "#2563eb" : "rgba(255,255,255,0.16)",
+              color: "#ffffff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              boxShadow: isListening ? "0 0 40px rgba(37,99,235,0.65)" : "none",
+            }}
+          >
+            <Mic size={44} />
+          </button>
 
-        <div style={{ display: "flex", gap: "14px" }}>
+          {callBanner && (
+            <div
+              style={{
+                maxWidth: "300px",
+                background: "rgba(255, 255, 255, 0.12)",
+                borderRadius: "12px",
+                padding: "10px 14px",
+                fontSize: "13px",
+                lineHeight: 1.4,
+              }}
+            >
+              {callBanner}
+            </div>
+          )}
+        </div>
+
+        <div style={{ display: "flex", gap: "14px", alignItems: "center" }}>
           <button
             type="button"
             onClick={() => setBookMode((v) => !v)}
@@ -493,8 +539,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
       </div>
     );
   }
-
-  return (
+ return (
     <div
       style={{
         minHeight: "100vh",
