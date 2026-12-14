@@ -2,7 +2,7 @@ import type { Auth } from "./auth";
 
 declare global {
   interface Env {
-    FILES: R2Bucket;
+    FILES?: R2Bucket;
   }
 }
 import type { Organization } from "./db/schema";
