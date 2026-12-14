@@ -28,6 +28,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm cf-typegen
+      - name: Format remaining changed test file
+        run: pnpm exec oxfmt test/direct-qr-coupon.test.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-mir-formatter-output
+          path: test/direct-qr-coupon.test.ts
       - name: Format and commit the remaining test file
         if: github.event_name == 'pull_request'
         run: |
