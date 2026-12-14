@@ -20,7 +20,6 @@ interface MediaStudioPageProps {
 }
 
 export function MediaStudioPage({ mode }: MediaStudioPageProps) {
-  const isPhoto = mode === "photo" || mode === "image";
   const isImage = mode === "image";
   const isVoice = mode === "voice";
   const fileInputRef = useRef<HTMLInputElement | null>(null);
