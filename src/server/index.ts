@@ -166,11 +166,23 @@ app.post("/api/media/generate", async (context) => {
     .json<{ mode?: string; prompt?: string; sourceImage?: string | null }>()
     .catch(() => ({}));
 
-    const mode = body.mode === "video" ? "video" : body.mode === "voice" ? "voice" : "photo";
-
+  const mode = body.mode === "video" ? "video" : body.mode === "voice" ? "voice" : "photo";
   const userPrompt = (body.prompt ?? "").trim();
-  if (!userPrompt && !body.sourceImage) {
-    return context.json({ error: { message: "Введите описание или прикрепите исходное фото." } }, 400);
+  const sourceImageMatch = body.sourceImage?.match(
+    /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/,
+  );
+
+  if (body.sourceImage && !sourceImageMatch) {
+    return context.json(
+      { error: { message: "Для обработки загрузите фото в формате JPG, PNG или WebP." } },
+      400,
+    );
+  }
+  if (sourceImageMatch && sourceImageMatch[2].length > 7_000_000) {
+    return context.json(
+      { error: { message: "Фото слишком большое. Выберите изображение меньшего размера." } },
+      413,
+    );
   }
 
   if (mode === "video") {
@@ -274,7 +286,9 @@ const aiBinding = context.env.AI as unknown as {
     run: (model: string, input: Record<string, unknown>) => Promise<unknown>;
   };
 
-  let englishPrompt = userPrompt || "High quality artistic photo enhancement, vibrant lighting, 4k";
+  let englishPrompt = sourceImageMatch
+    ? userPrompt || "Carefully restore and enhance this photograph. Preserve the person's identity, facial features, age, expression, and natural appearance. Do not invent or replace people."
+    : userPrompt || "High quality artistic image, vibrant lighting, detailed composition";
   if (userPrompt) {
     try {
       const translated = (await aiBinding.run("@cf/meta/llama-3.1-8b-instruct", {
@@ -282,8 +296,7 @@ const aiBinding = context.env.AI as unknown as {
           {
             role: "system",
             content:
-              "Convert the user's Russian image request into a precise, vivid English prompt for Flux image generation. Describe the main subject, appearance, style, and mood clearly (for example, 'баба яга' = 'scary old Slavic folklore witch with crooked nose and wild gray hair in a dark mystical forest'). Focus strictly on what the user asked for. Return ONLY the English prompt.",
-
+              "Translate the user's Russian request into a precise English prompt for image generation or photo editing. If a source photo is provided, explicitly preserve the identity, facial features, age, and expression of people unless the user specifically asks to change them. Do not add unrelated objects or people. Return ONLY the English prompt.",
           },
           { role: "user", content: userPrompt },
         ],
@@ -292,15 +305,44 @@ const aiBinding = context.env.AI as unknown as {
         englishPrompt = translated.response.trim();
       }
     } catch {
-      // Fallback to original prompt if translation step fails
+      // Use the original prompt if translation is unavailable.
     }
   }
 
   try {
-    const rawResult = await aiBinding.run("@cf/black-forest-labs/flux-1-schnell", {
-      prompt: englishPrompt,
-      steps: 4,
-    });
+    let rawResult: unknown;
+    if (sourceImageMatch) {
+      const binary = atob(sourceImageMatch[2]);
+      const imageBytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) {
+        imageBytes[index] = binary.charCodeAt(index);
+      }
+      const imageForm = new FormData();
+      imageForm.append("prompt", englishPrompt);
+      imageForm.append(
+        "input_image_0",
+        new Blob([imageBytes], { type: sourceImageMatch[1] }),
+        "source-photo.jpg",
+      );
+      imageForm.append("width", "1024");
+      imageForm.append("height", "1024");
+      const serializedForm = new Response(imageForm);
+      const contentType = serializedForm.headers.get("content-type");
+      if (!serializedForm.body || !contentType) {
+        throw new Error("Не удалось подготовить фотографию для обработки.");
+      }
+      rawResult = await aiBinding.run("@cf/black-forest-labs/flux-2-klein-4b", {
+        multipart: {
+          body: serializedForm.body,
+          contentType,
+        },
+      });
+    } else {
+      rawResult = await aiBinding.run("@cf/black-forest-labs/flux-1-schnell", {
+        prompt: englishPrompt,
+        steps: 4,
+      });
+    }
 
     let dataUrl = "";
     if (rawResult && typeof rawResult === "object" && "image" in rawResult && typeof (rawResult as { image?: unknown }).image === "string") {
