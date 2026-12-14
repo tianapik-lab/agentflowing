@@ -1159,7 +1159,11 @@ describe("Stripe fulfillment", () => {
     await processStripeEvent(env, renewalEvent, "renewal-payload-hash");
     await processStripeEvent(env, renewalEvent, "renewal-payload-hash");
     const account = await getAccount(workspace.organizationId);
-    expect(account).toEqual({ balance: 10_000, lifetimeGranted: 10_000, lifetimeSpent: 0 });
+    expect(account).toEqual({
+      balance: PRO_CREDITS * 2,
+      lifetimeGranted: PRO_CREDITS * 2,
+      lifetimeSpent: 0,
+    });
 
     const storedSubscription = await env.DB.prepare(
       `SELECT status, current_period_start AS periodStart, current_period_end AS periodEnd
