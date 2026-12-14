@@ -24,8 +24,9 @@ export function App() {
         <div
           className="aim-launcher route-state fullscreen"
           style={{
-            background: "linear-gradient(180deg, #eff8ff 0%, #f5f3ff 100%)",
-            color: "#1e293b",
+            background:
+              "radial-gradient(ellipse at 80% 20%, rgba(125, 84, 218, 0.22), transparent 36%), linear-gradient(135deg, #080b20 0%, #11132f 55%, #0a1026 100%)",
+            color: "#f8f7ff",
           }}
         >
           <span className="route-loader" />
