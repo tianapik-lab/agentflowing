@@ -26,12 +26,5 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm cf-typegen
-      - name: Export formatter result for the remaining changed file
-        run: |
-          pnpm exec oxfmt test/direct-qr-coupon.test.ts
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ai-mir-formatter-output
-          path: test/direct-qr-coupon.test.ts
       - run: pnpm check
       - run: pnpm exec wrangler deploy --dry-run --config dist/agentflowing/wrangler.json
