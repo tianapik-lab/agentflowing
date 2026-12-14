@@ -54,9 +54,9 @@ it("previews and redeems a code into the active workspace, shows balance and ref
       if (init?.method === "POST") writes.push(String(url));
       if (url === "/api/billing/subscription") return Response.json({ data: null });
       if (url === "/api/files") return Response.json({ data: [] });
-      if (url.endsWith("/validate"))
+      if (String(url).endsWith("/validate"))
         return Response.json({ valid: true, credits: 7, expiresAt: "2030-01-01T00:00:00.000Z" });
-      if (url.endsWith("/redeem"))
+      if (String(url).endsWith("/redeem"))
         return Response.json({ data: { credits: 7, balance: 107, ledgerId: "ledger" } });
       return Response.json({ data: [] });
     }),
@@ -97,7 +97,7 @@ it.each(["expired", "revoked", "already_used"])(
         if (init?.method === "POST") writes.push(String(url));
         if (url === "/api/billing/subscription") return Response.json({ data: null });
         if (url === "/api/files") return Response.json({ data: [] });
-        if (url.endsWith("/validate"))
+        if (String(url).endsWith("/validate"))
           return Response.json({
             valid: false,
             reason,
