@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   verify:
@@ -19,8 +19,6 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.head.ref }}
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -28,22 +26,5 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm cf-typegen
-      - name: Format remaining changed test file
-        run: pnpm exec oxfmt test/direct-qr-coupon.test.ts
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ai-mir-formatter-output
-          path: test/direct-qr-coupon.test.ts
-      - name: Format and commit the remaining test file
-        if: github.event_name == 'pull_request'
-        run: |
-          pnpm exec oxfmt test/direct-qr-coupon.test.ts
-          if [ -n "$(git status --porcelain)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add test/direct-qr-coupon.test.ts
-            git commit -m "Format direct QR billing tests"
-            git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
-          fi
       - run: pnpm check
       - run: pnpm exec wrangler deploy --dry-run --config dist/agentflowing/wrangler.json
