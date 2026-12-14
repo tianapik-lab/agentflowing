@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest } from "../lib/api";
+import { DEFAULT_AI_MODEL_ID } from "../../shared/ai-models";
 
 const BIOGRAPHER_PROMPT = [
   "Ты — чуткий, тактичный и душевный семейный биограф.",
@@ -29,34 +30,35 @@ export function AgentLauncherPage() {
 
     void (async () => {
       try {
-        const sessionRes = await apiRequest<{ data: { user?: { id: string } } }>("/api/session");
-        const userId = sessionRes?.data?.user?.id;
-
         const agentsRes = await apiRequest<{
           data: Array<{ id: string; slug?: string; status?: string }>;
         }>("/api/agents");
         const list = Array.isArray(agentsRes?.data) ? agentsRes.data : [];
-        const picked =
-          list.find((a) => a.status === "live" && a.slug === "family-biographer") ??
-          list.find((a) => a.status === "live") ??
-          list.find((a) => a.slug === "family-biographer") ??
-          list[0];
+        let picked = list.find((agent) => agent.slug === "family-biographer");
 
-        const agentId = picked?.id || (userId ? `agent_${userId}_research` : "");
-        if (!agentId) {
-          setErrorMsg("Не удалось определить личного помощника.");
-          return;
+        if (!picked) {
+          const created = await apiRequest<{ data: { id: string } }>("/api/agents", {
+            method: "POST",
+            body: JSON.stringify({
+              slug: "family-biographer",
+              name: "Личный ИИ-Биограф",
+              description:
+                "Бережно расспрошу о важных событиях жизни и превращу воспоминания в красивую главу семейной книги.",
+              systemPrompt: BIOGRAPHER_PROMPT,
+              model: DEFAULT_AI_MODEL_ID,
+              creditCost: 1,
+              status: "live",
+              visibility: "workspace",
+            }),
+          });
+          picked = created.data;
         }
 
-        // Публикуем агента и обновляем его характер на «Личного ИИ-Биографа»
-        await apiRequest(`/api/agents/${encodeURIComponent(agentId)}`, {
-          method: "PATCH",
-          body: JSON.stringify({
-            name: "Личный ИИ-Биограф",
-            status: "live",
-            systemPrompt: BIOGRAPHER_PROMPT,
-          }),
-        }).catch(() => {});
+        if (!picked?.id) {
+          throw new Error("Не удалось подготовить помощника для книги семьи.");
+        }
+
+        const agentId = picked.id;
 
         const { data } = await apiRequest<{ data: { id: string } }>("/api/chats", {
           method: "POST",
