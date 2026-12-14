@@ -8,7 +8,7 @@ import { authClient } from "../auth-client";
 
 const tools = [
   { title: "Книга семьи", text: "Собирайте дорогие сердцу истории в красивую книгу воспоминаний.", icon: BookHeart, href: "/app/new?q=" + encodeURIComponent("Помоги создать книгу семьи"), tag: "Истории и память", tone: "lavender" },
-  { title: "AI-фотостудия", text: "Загружайте фото, получайте описание и готовьте основу для творческой обработки.", icon: Camera, href: "/app/photo", tag: "Фото и образы", tone: "pink" },
+  { title: "AI-фотостудия", text: "Загружайте фотографии и получайте их описание с помощью ИИ.", icon: Camera, href: "/app/photo", tag: "Фото и образы", tone: "pink" },
   { title: "Создание изображений", text: "Превращайте идеи и описания в уникальные изображения.", icon: ImagePlus, href: "/app/image", tag: "Воображение без границ", tone: "blue" },
   { title: "Голосовые истории", text: "Озвучивайте тексты и создавайте аудиоистории.", icon: AudioLines, href: "/app/voice", tag: "Звук и голос", tone: "cyan" },
 ];
@@ -88,7 +88,7 @@ export function LandingPage() {
             <div className="aim-copy">
               <div className="aim-kicker"><Sparkles size={13}/> Пространство ваших идей</div>
               <h1 className="aim-title">Твори. Помни.<br/><span>Вдохновляйся.</span></h1>
-              <p className="aim-lead">AI Мир объединяет творчество и искусственный интеллект. Создавайте изображения, преображайте фотографии и бережно собирайте истории, которые хочется сохранить.</p>
+              <p className="aim-lead">AI Мир объединяет творчество и искусственный интеллект. Создавайте изображения, изучайте фотографии с помощью ИИ и бережно собирайте истории, которые хочется сохранить.</p>
               <div className="aim-hero-buttons">
                 <button className="aim-btn primary" onClick={() => openTool("/app/new")}>Открыть AI Мир <ArrowRight size={16}/></button>
                 <a className="aim-btn" href="#tools"><WandSparkles size={15}/> Все возможности</a>
