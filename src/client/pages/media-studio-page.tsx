@@ -27,6 +27,7 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
   const [prompt, setPrompt] = useState("");
   const [sourcePreview, setSourcePreview] = useState<string | null>(null);
   const [sourceName, setSourceName] = useState("");
+  const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [resultUrl, setResultUrl] = useState<string | null>(null);
   const [audioDownloadUrl, setAudioDownloadUrl] = useState<string | null>(null);
   const [voiceReady, setVoiceReady] = useState(false);
@@ -115,6 +116,7 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
     const file = event.target.files?.[0];
     if (!file) return;
     setSourceName(file.name);
+    setSourceFile(file);
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
@@ -127,7 +129,27 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
   const clearSourceFile = () => {
     setSourcePreview(null);
     setSourceName("");
+    setSourceFile(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleDescribePhoto = async () => {
+    if (!sourceFile) return;
+    setStatusMessage("ИИ изучает фотографию…");
+    const formData = new FormData();
+    formData.append("image", sourceFile);
+    try {
+      const response = await fetch("/api/media/describe", { method: "POST", body: formData });
+      const payload = (await response.json()) as { data?: { description?: string }; error?: { message?: string } };
+      if (!response.ok || !payload.data?.description) {
+        setStatusMessage(payload.error?.message || "Не удалось описать фотографию.");
+        return;
+      }
+      setPrompt(payload.data.description);
+      setStatusMessage("Описание готово. Его можно изменить и использовать для создания новой иллюстрации.");
+    } catch {
+      setStatusMessage("Не удалось связаться с сервером.");
+    }
   };
 
   const handleGenerate = async (event: FormEvent) => {
@@ -152,7 +174,7 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
         body: JSON.stringify({
           mode: "photo",
           prompt: prompt.trim(),
-          sourceImage: sourcePreview,
+
         }),
       });
       const payload = (await response.json()) as {
@@ -180,8 +202,8 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
     : isImage ? "Ваше новое изображение" : "Окно AI-фотостудии";
 
   const emptyHint = isVoice
-    ? "Вставьте текст главы вашей книги ниже — вы сможете бесплатно прослушать её или скачать аудиофайл для подарка родным."
-    : isImage ? "Опишите изображение, которое хотите создать. Можно также прикрепить фото как основу." : "Загрузите фотографию и опишите, как хотите её изменить, или создайте новое изображение по описанию.";
+    ? "Вставьте текст главы вашей книги ниже — вы сможете прослушать её или создать аудиофайл."
+    : isImage ? "Опишите изображение, которое хотите создать. ИИ подготовит новую иллюстрацию по вашему описанию." : "Загрузите фотографию — ИИ сможет составить её описание. По этому описанию можно создать новую иллюстрацию; прямое изменение исходного фото пока не подключено.";
 
   const inputPlaceholder = isVoice
     ? "Вставьте сюда текст главы для озвучки..."
@@ -191,10 +213,10 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
     ? "Создаём..."
     : isVoice
       ? "Прослушать бесплатно"
-      : isImage ? "Создать изображение" : "Обработать фото";
+      : isImage ? "Создать изображение" : "Создать иллюстрацию";
 
   return (
-    <div style={{ maxWidth: "820px", margin: "0 auto", padding: "20px 16px 140px" }}>
+    <div className="aim-studio" style={{ maxWidth: "820px", margin: "0 auto", padding: "20px 16px 140px" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "18px", gap: "12px" }}>
         <Link to="/" className="button button-light" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
           <ArrowLeft size={16} /> На главную
@@ -317,6 +339,7 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <img src={sourcePreview} alt="Предпросмотр" style={{ width: "48px", height: "48px", borderRadius: "8px", objectFit: "cover" }} />
             <span style={{ flex: 1, fontSize: "13px" }}>{sourceName}</span>
+            {mode === "photo" && <button type="button" onClick={() => void handleDescribePhoto()} className="button button-light">Описать фото с ИИ</button>}
             <button type="button" onClick={clearSourceFile} className="icon-button">
               <Trash2 size={15} />
             </button>
@@ -369,44 +392,9 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
         </div>
       </form>
 
-      {/* VIP-БЛОК: ОЗВУЧКА СВОИМ ГОЛОСОМ И ОЖИВЛЕНИЕ СТАРЫХ ФОТО */}
-      <div
-        style={{
-          borderRadius: "20px",
-          background: "#28211d",
-          border: "1px solid rgba(212, 175, 122, 0.3)",
-          padding: "22px",
-          color: "#f7f4ef",
-          display: "flex",
-          flexDirection: "column",
-          gap: "12px",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#d4af7a", fontWeight: 700, fontSize: "15px" }}>
-          <Mic size={18} />
-          <span>VIP-подарок: Озвучка вашим голосом и ожившие фото</span>
-        </div>
-        <p style={{ margin: 0, fontSize: "13.5px", lineHeight: 1.55, color: "#c7b9ae" }}>
-          Готовите трогательный сюрприз на свадьбу, юбилей или годовщину? Мы можем озвучить вашу книгу или поздравление <strong>вашим настоящим голосом</strong> (по 30-секундной записи) и бережно <strong>оживить старые семейные фотографии</strong>, чтобы герои улыбались на экране.
-        </p>
-        <div>
-          <Link
-            to="/app/new?q=%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%20VIP-%D0%BE%D0%B7%D0%B2%D1%83%D1%87%D0%BA%D1%83%20%D1%81%D0%B2%D0%BE%D0%B8%D0%BC%20%D0%B3%D0%BE%D0%BB%D0%BE%D1%81%D0%BE%D0%BC%20%D0%B8%20%D0%BE%D0%B6%D0%B8%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%81%D1%82%D0%B0%D1%80%D1%8B%D1%85%20%D1%84%D0%BE%D1%82%D0%BE%20%D0%B4%D0%BB%D1%8F%20%D0%BF%D0%BE%D0%B4%D0%B0%D1%80%D0%BA%D0%B0"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              padding: "11px 20px",
-              borderRadius: "10px",
-              background: "#e5c185",
-              color: "#2c221e",
-              fontSize: "13.5px",
-              fontWeight: 700,
-            }}
-          >
-            <Heart size={15} /> Заказать озвучку моим голосом
-          </Link>
-        </div>
+      <div className="aim-studio-note">
+        <Sparkles size={17} />
+        <span>Новые инструменты AI Мир будут появляться здесь. Сейчас доступны создание изображений, описание загруженного фото и озвучивание текста.</span>
       </div>
     </div>
   );
