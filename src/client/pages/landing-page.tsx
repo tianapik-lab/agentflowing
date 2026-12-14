@@ -86,14 +86,14 @@ export function LandingPage() {
         <main>
           <section className="aim-hero">
             <div className="aim-copy">
-              <div className="aim-kicker"><Sparkles size={13}/> Пространство ваших идей</div>
-              <h1 className="aim-title">Твори. Помни.<br/><span>Вдохновляйся.</span></h1>
-              <p className="aim-lead">AI Мир объединяет творчество и искусственный интеллект. Создавайте изображения, изучайте фотографии с помощью ИИ и бережно собирайте истории, которые хочется сохранить.</p>
+              <div className="aim-kicker"><Sparkles size={13}/> {user ? "Ваше пространство творчества" : "Пространство ваших идей"}</div>
+              <h1 className="aim-title">{user ? <>С возвращением.<br/><span>Творите в AI Мире.</span></> : <>Твори. Помни.<br/><span>Вдохновляйся.</span></>}</h1>
+              <p className="aim-lead">{user ? "Здесь собраны ваши инструменты для историй, фотографий, изображений и голоса. Выберите, с чего продолжим сегодня." : "AI Мир объединяет творчество и искусственный интеллект. Создавайте изображения, изучайте фотографии с помощью ИИ и бережно собирайте истории, которые хочется сохранить."}</p>
               <div className="aim-hero-buttons">
-                <button className="aim-btn primary" onClick={() => openTool("/app/new")}>Открыть AI Мир <ArrowRight size={16}/></button>
+                <button className="aim-btn primary" onClick={() => openTool("/app/new")}>{user ? "Создать книгу семьи" : "Открыть AI Мир"} <ArrowRight size={16}/></button>
                 <a className="aim-btn" href="#tools"><WandSparkles size={15}/> Все возможности</a>
               </div>
-              <div className="aim-note"><span className="aim-check"><Check size={12}/></span> Начните знакомство бесплатно — без пополнения баланса</div>
+              <div className="aim-note"><span className="aim-check"><Check size={12}/></span> {user ? "Выберите инструмент ниже — каждый откроет своё рабочее окно" : "Начните знакомство бесплатно — без пополнения баланса"}</div>
             </div>
             <div className="aim-art" aria-label="Абстрактная светящаяся композиция AI Мир">
               <div className="aim-glow"/><div className="aim-orbit"/><div className="aim-orbit-label"><strong>AI Мир</strong><small>Идеи обретают форму</small></div>
