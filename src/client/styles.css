@@ -4672,3 +4672,14 @@ button {
 @media (max-width: 600px) {
   .aim-chat header { padding-inline: 10px !important; }
 }
+
+.aim-studio-status {
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid rgba(181,157,255,.22);
+  border-radius: 11px;
+  color: #d6c9ff !important;
+  background: rgba(154,125,255,.08);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
