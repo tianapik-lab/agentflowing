@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 
 import { createDatabase } from "../../db";
-import { member, organization } from "../../db/schema";
+import { creditAccount, member, organization } from "../../db/schema";
 import { readRuntimeNumber } from "../../env";
 import { DEFAULT_AI_MODEL_ID, getAiModelPolicy } from "../../../shared/ai-models";
 
@@ -155,6 +155,11 @@ async function createPersonalWorkspace(params: {
       `INSERT OR IGNORE INTO member (id, organizationId, userId, role, createdAt)
        VALUES (?, ?, ?, 'owner', unixepoch())`,
     ).bind(memberId, organizationId, params.userId),
+    params.env.DB.prepare(
+      `INSERT OR IGNORE INTO credit_account
+       (organization_id, balance, lifetime_granted, lifetime_spent, updated_at)
+       VALUES (?, 0, 0, 0, unixepoch())`,
+    ).bind(organizationId),
     ...starterTools.map((tool) =>
       params.env.DB.prepare(
         `INSERT OR IGNORE INTO agent
