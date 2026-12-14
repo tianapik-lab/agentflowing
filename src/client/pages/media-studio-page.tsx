@@ -154,7 +154,10 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
 
   const handleGenerate = async (event: FormEvent) => {
     event.preventDefault();
-    if (!prompt.trim() && !sourcePreview) return;
+    if (!prompt.trim()) {
+      setStatusMessage(isPhoto ? "Сначала опишите идею или нажмите «Описать фото с ИИ»." : "Введите описание изображения.");
+      return;
+    }
 
     if (isVoice) {
       setVoiceReady(true);
@@ -362,6 +365,7 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
             color: "#3b2f2a",
           }}
         />
+        {statusMessage && <p className="aim-studio-status" role="status">{statusMessage}</p>}
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
           {!isVoice ? (
@@ -382,7 +386,7 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
 
           <button
             type="submit"
-            disabled={generating || (!prompt.trim() && !sourcePreview)}
+            disabled={generating || !prompt.trim()}
             className="button button-dark"
             style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
           >
