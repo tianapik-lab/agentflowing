@@ -1,6 +1,6 @@
 import { ArrowRight, KeyRound, LoaderCircle, LockKeyhole, Mail, Send, Sparkles, UserRound } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { authClient } from "../auth-client";
 import { LanguageSwitcher } from "../components/language-switcher";
 
@@ -220,7 +220,44 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const isSignUp = mode === "sign-up";
   const redirectTo = safeRedirect(location.search);
 
-  if (!isPending && session?.user) return <Navigate to={redirectTo} replace />;
+  if (!isPending && session?.user) {
+    const signOut = async () => {
+      setError("");
+      setSubmitting(true);
+      try {
+        const result = await authClient.signOut();
+        if (result.error) {
+          setError(result.error.message || "Не удалось выйти из аккаунта");
+          return;
+        }
+        navigate(mode === "sign-up" ? "/sign-up" : "/sign-in", { replace: true });
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : "Не удалось выйти из аккаунта");
+      } finally {
+        setSubmitting(false);
+      }
+    };
+
+    return (
+      <AuthLayout>
+        <div className="auth-form-card">
+          <span className="auth-lock"><LockKeyhole size={18} /></span>
+          <span className="eyebrow">АККАУНТ AI МИР</span>
+          <h2>Вы уже вошли</h2>
+          <p>Сейчас открыт аккаунт: <strong>{session.user.email}</strong>.</p>
+          <p>Чтобы зарегистрировать другой аккаунт или войти под другой почтой, сначала выйдите из текущего.</p>
+          {error && <div className="auth-error">{error}</div>}
+          <button className="button button-dark auth-submit" disabled={submitting} onClick={() => void signOut()} type="button">
+            {submitting ? <LoaderCircle className="spin" size={17} /> : <ArrowRight size={17} />}
+            Выйти и продолжить
+          </button>
+          <button className="button auth-submit" onClick={() => navigate("/app/new", { replace: true })} type="button">
+            Открыть книгу семьи
+          </button>
+        </div>
+      </AuthLayout>
+    );
+  }
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
