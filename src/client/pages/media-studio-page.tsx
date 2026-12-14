@@ -25,6 +25,7 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [prompt, setPrompt] = useState("");
   const [sourcePreview, setSourcePreview] = useState<string | null>(null);
+  const [sourceImageData, setSourceImageData] = useState<string | null>(null);
   const [sourceName, setSourceName] = useState("");
   const [resultUrl, setResultUrl] = useState<string | null>(null);
   const [audioDownloadUrl, setAudioDownloadUrl] = useState<string | null>(null);
@@ -113,18 +114,47 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setStatusMessage("Поддерживаются фотографии JPG, PNG и WebP.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setStatusMessage("Фото должно быть меньше 8 МБ.");
+      event.target.value = "";
+      return;
+    }
+    setStatusMessage("");
     setSourceName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setSourcePreview(reader.result);
-      }
+      if (typeof reader.result !== "string") return;
+      setSourcePreview(reader.result);
+      const image = new Image();
+      image.onload = () => {
+        const maxSide = 510;
+        const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        const context = canvas.getContext("2d");
+        if (!context) {
+          setStatusMessage("Не удалось подготовить фотографию. Попробуйте другое фото.");
+          return;
+        }
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        setSourceImageData(canvas.toDataURL("image/jpeg", 0.9));
+      };
+      image.onerror = () => setStatusMessage("Не удалось открыть выбранную фотографию.");
+      image.src = reader.result;
     };
+    reader.onerror = () => setStatusMessage("Не удалось прочитать выбранную фотографию.");
     reader.readAsDataURL(file);
   };
 
   const clearSourceFile = () => {
     setSourcePreview(null);
+    setSourceImageData(null);
     setSourceName("");
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
@@ -151,7 +181,7 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
         body: JSON.stringify({
           mode: "photo",
           prompt: prompt.trim(),
-          sourceImage: sourcePreview,
+          sourceImage: sourceImageData,
         }),
       });
       const payload = (await response.json()) as {
@@ -184,13 +214,15 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
 
   const inputPlaceholder = isVoice
     ? "Вставьте сюда текст главы для озвучки..."
-    : "Опишите иллюстрацию к вашей истории...";
+    : "Например: замени фон на красивый парк, улучши освещение, сохрани моё лицо и естественную внешность...";
 
   const buttonText = generating
     ? "Создаём..."
     : isVoice
       ? "Прослушать бесплатно"
-      : "Создать иллюстрацию";
+      : sourcePreview
+        ? "Изменить фотографию"
+        : "Создать изображение";
 
   return (
     <div style={{ maxWidth: "820px", margin: "0 auto", padding: "20px 16px 140px" }}>
@@ -342,7 +374,7 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
           {!isVoice ? (
             <div>
-              <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} style={{ display: "none" }} />
+              <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFileChange} style={{ display: "none" }} />
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
@@ -358,7 +390,7 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
 
           <button
             type="submit"
-            disabled={generating || (!prompt.trim() && !sourcePreview)}
+            disabled={generating || (!prompt.trim() && !sourcePreview) || (!!sourcePreview && !sourceImageData)}
             className="button button-dark"
             style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
           >
