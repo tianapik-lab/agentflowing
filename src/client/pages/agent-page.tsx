@@ -124,7 +124,7 @@ export function AgentPage() {
 
   if (error) {
     return (
-      <div className="route-state" style={{ background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)", minHeight: "100vh" }}>
+      <div className="aim-launcher route-state" style={{ background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)", minHeight: "100vh" }}>
         <strong>Беседа недоступна</strong>
         <p>{error}</p>
         <Link className="button button-dark" to="/">
@@ -135,7 +135,7 @@ export function AgentPage() {
   }
   if (!chat) {
     return (
-      <div className="route-state" style={{ background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)", minHeight: "100vh" }}>
+      <div className="aim-launcher route-state" style={{ background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)", minHeight: "100vh" }}>
         <span className="route-loader" />
         <strong>Открываем беседу…</strong>
         <p>Подключаем личного помощника</p>
@@ -146,7 +146,7 @@ export function AgentPage() {
   return (
     <Suspense
       fallback={
-        <div className="route-state" style={{ background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)", minHeight: "100vh" }}>
+        <div className="aim-launcher route-state" style={{ background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)", minHeight: "100vh" }}>
           <span className="route-loader" />
           <strong>Открываем беседу…</strong>
         </div>
