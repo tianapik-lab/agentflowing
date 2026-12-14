@@ -62,6 +62,7 @@ function MessagePart({ part, isUser }: { part: UIMessage["parts"][number]; isUse
   if (part.type === "text") {
     return (
       <div
+        className={isUser ? "aim-chat-message aim-chat-message-user" : "aim-chat-message aim-chat-message-assistant"}
         style={
           isUser
             ? {
@@ -92,7 +93,7 @@ function MessagePart({ part, isUser }: { part: UIMessage["parts"][number]; isUse
   }
   if (isToolUIPart(part)) {
     return (
-      <div className="tool-card">
+      <div className="tool-card aim-chat-tool-card">
         <span>
           <Wrench size={14} /> {getToolName(part)}
         </span>
@@ -1074,6 +1075,7 @@ useEffect(() => {
       </header>
 
       <main
+        className="aim-chat-conversation"
         style={{ 
           flex: 1,
           overflowY: "auto",
@@ -1229,6 +1231,7 @@ useEffect(() => {
             return (
               <div
                 key={message.id}
+                className={`aim-chat-message-group ${isUser ? "is-user" : "is-assistant"}`}
                 style={{
                   display: "flex",
                   flexDirection: "column",
@@ -1304,6 +1307,7 @@ useEffect(() => {
       </main>
 
       <footer
+        className="aim-chat-composer-footer"
         style={{
           position: "sticky",
           bottom: 0,
@@ -1432,6 +1436,7 @@ useEffect(() => {
           )}
 
           <form
+            className="aim-chat-composer"
             onSubmit={(e) => void submit(e)}
             style={{
               display: "flex",
