@@ -1,16 +1,54 @@
 import {
-  ArrowRight, AudioLines, BookHeart, Camera, Check, ChevronRight,
-  ImagePlus, Menu, Sparkles, WandSparkles, X, UserRound,
+  ArrowRight,
+  AudioLines,
+  BookHeart,
+  Camera,
+  Check,
+  ChevronRight,
+  ImagePlus,
+  Menu,
+  Sparkles,
+  WandSparkles,
+  X,
+  UserRound,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { authClient } from "../auth-client";
 
 const tools = [
-  { title: "Книга семьи", text: "Собирайте дорогие сердцу истории в красивую книгу воспоминаний.", icon: BookHeart, href: "/app/new?q=" + encodeURIComponent("Помоги создать книгу семьи"), tag: "Истории и память", tone: "lavender" },
-  { title: "AI-фотостудия", text: "Загружайте фотографии и получайте их описание с помощью ИИ.", icon: Camera, href: "/app/photo", tag: "Фото и образы", tone: "pink" },
-  { title: "Создание изображений", text: "Превращайте идеи и описания в уникальные изображения.", icon: ImagePlus, href: "/app/image", tag: "Воображение без границ", tone: "blue" },
-  { title: "Голосовые истории", text: "Озвучивайте тексты и создавайте аудиоистории.", icon: AudioLines, href: "/app/voice", tag: "Звук и голос", tone: "cyan" },
+  {
+    title: "Книга семьи",
+    text: "Собирайте дорогие сердцу истории в красивую книгу воспоминаний.",
+    icon: BookHeart,
+    href: "/app/new?q=" + encodeURIComponent("Помоги создать книгу семьи"),
+    tag: "Истории и память",
+    tone: "lavender",
+  },
+  {
+    title: "AI-фотостудия",
+    text: "Загружайте фотографии и получайте их описание с помощью ИИ.",
+    icon: Camera,
+    href: "/app/photo",
+    tag: "Фото и образы",
+    tone: "pink",
+  },
+  {
+    title: "Создание изображений",
+    text: "Превращайте идеи и описания в уникальные изображения.",
+    icon: ImagePlus,
+    href: "/app/image",
+    tag: "Воображение без границ",
+    tone: "blue",
+  },
+  {
+    title: "Голосовые истории",
+    text: "Озвучивайте тексты и создавайте аудиоистории.",
+    icon: AudioLines,
+    href: "/app/voice",
+    tag: "Звук и голос",
+    tone: "cyan",
+  },
 ];
 
 export function LandingPage() {
@@ -21,17 +59,31 @@ export function LandingPage() {
 
   useEffect(() => {
     let active = true;
-    void authClient.getSession().then((res: any) => {
-      if (!active) return;
-      setUser(res?.data?.user ?? null);
-      setLoading(false);
-    }).catch(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    void authClient
+      .getSession()
+      .then((res: any) => {
+        if (!active) return;
+        setUser(res?.data?.user ?? null);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const openTool = (href: string) => navigate(user ? href : `/sign-in?redirect=${encodeURIComponent(href)}`);
+  const openTool = (href: string) =>
+    navigate(user ? href : `/sign-in?redirect=${encodeURIComponent(href)}`);
 
-  if (loading) return <div className="aim-loading"><span />Открываем AI Мир…</div>;
+  if (loading)
+    return (
+      <div className="aim-loading">
+        <span />
+        Открываем AI Мир…
+      </div>
+    );
 
   return (
     <div className="aim-home">
@@ -70,49 +122,199 @@ export function LandingPage() {
 
       <div className="aim-wrap">
         <header className="aim-header">
-          <Link to="/" className="aim-brand"><span className="aim-logo"><Sparkles size={21}/></span>AI Мир</Link>
+          <Link to="/" className="aim-brand">
+            <span className="aim-logo">
+              <Sparkles size={21} />
+            </span>
+            AI Мир
+          </Link>
           <nav className="aim-nav" aria-label="Главное меню">
-            <a href="#tools">Возможности</a><a href="#about">О платформе</a><Link to="/pricing">Тарифы</Link>
+            <a href="#tools">Возможности</a>
+            <a href="#about">О платформе</a>
+            <Link to="/pricing">Тарифы</Link>
           </nav>
           <div className="aim-actions">
-            {user ? <Link className="aim-btn secondary" to="/app/new"><UserRound size={15}/> Мой кабинет</Link> : <Link className="aim-btn secondary" to="/sign-in">Войти</Link>}
-            <Link className="aim-btn primary" to={user ? "/app/new" : "/sign-up"}>{user ? "Начать" : "Регистрация"} <ArrowRight size={15}/></Link>
-            <button className="aim-btn aim-mobile-menu" aria-label="Открыть меню" onClick={() => setMenuOpen(true)}><Menu size={18}/></button>
+            {user ? (
+              <Link className="aim-btn secondary" to="/app/new">
+                <UserRound size={15} /> Мой кабинет
+              </Link>
+            ) : (
+              <Link className="aim-btn secondary" to="/sign-in">
+                Войти
+              </Link>
+            )}
+            <Link className="aim-btn primary" to={user ? "/app/new" : "/sign-up"}>
+              {user ? "Начать" : "Регистрация"} <ArrowRight size={15} />
+            </Link>
+            <button
+              className="aim-btn aim-mobile-menu"
+              aria-label="Открыть меню"
+              onClick={() => setMenuOpen(true)}
+            >
+              <Menu size={18} />
+            </button>
           </div>
         </header>
 
-        {menuOpen && <div className="aim-drawer" onClick={() => setMenuOpen(false)}><div className="aim-drawer-panel" onClick={e => e.stopPropagation()}><div className="aim-drawer-top"><b>Меню AI Мир</b><button aria-label="Закрыть меню" onClick={() => setMenuOpen(false)}><X/></button></div><a href="#tools" onClick={() => setMenuOpen(false)}>Возможности</a><a href="#about" onClick={() => setMenuOpen(false)}>О платформе</a><Link to="/pricing" onClick={() => setMenuOpen(false)}>Тарифы</Link><Link to={user ? "/app/new" : "/sign-in"} onClick={() => setMenuOpen(false)}>{user ? "Мой кабинет" : "Войти"}</Link><Link to="/sign-up" onClick={() => setMenuOpen(false)}>Создать аккаунт</Link></div></div>}
+        {menuOpen && (
+          <div className="aim-drawer" onClick={() => setMenuOpen(false)}>
+            <div className="aim-drawer-panel" onClick={(e) => e.stopPropagation()}>
+              <div className="aim-drawer-top">
+                <b>Меню AI Мир</b>
+                <button aria-label="Закрыть меню" onClick={() => setMenuOpen(false)}>
+                  <X />
+                </button>
+              </div>
+              <a href="#tools" onClick={() => setMenuOpen(false)}>
+                Возможности
+              </a>
+              <a href="#about" onClick={() => setMenuOpen(false)}>
+                О платформе
+              </a>
+              <Link to="/pricing" onClick={() => setMenuOpen(false)}>
+                Тарифы
+              </Link>
+              <Link to={user ? "/app/new" : "/sign-in"} onClick={() => setMenuOpen(false)}>
+                {user ? "Мой кабинет" : "Войти"}
+              </Link>
+              <Link to="/sign-up" onClick={() => setMenuOpen(false)}>
+                Создать аккаунт
+              </Link>
+            </div>
+          </div>
+        )}
 
         <main>
           <section className="aim-hero">
             <div className="aim-copy">
-              <div className="aim-kicker"><Sparkles size={13}/> {user ? "Ваше пространство творчества" : "Пространство ваших идей"}</div>
-              <h1 className="aim-title">{user ? <>С возвращением.<br/><span>Творите в AI Мире.</span></> : <>Твори. Помни.<br/><span>Вдохновляйся.</span></>}</h1>
-              <p className="aim-lead">{user ? "Здесь собраны ваши инструменты для историй, фотографий, изображений и голоса. Выберите, с чего продолжим сегодня." : "AI Мир объединяет творчество и искусственный интеллект. Создавайте изображения, изучайте фотографии с помощью ИИ и бережно собирайте истории, которые хочется сохранить."}</p>
-              <div className="aim-hero-buttons">
-                <button className="aim-btn primary" onClick={() => openTool("/app/new")}>{user ? "Создать книгу семьи" : "Открыть AI Мир"} <ArrowRight size={16}/></button>
-                <a className="aim-btn" href="#tools"><WandSparkles size={15}/> Все возможности</a>
+              <div className="aim-kicker">
+                <Sparkles size={13} />{" "}
+                {user ? "Ваше пространство творчества" : "Пространство ваших идей"}
               </div>
-              <div className="aim-note"><span className="aim-check"><Check size={12}/></span> {user ? "Выберите инструмент ниже — каждый откроет своё рабочее окно" : "Начните знакомство бесплатно — без пополнения баланса"}</div>
+              <h1 className="aim-title">
+                {user ? (
+                  <>
+                    С возвращением.
+                    <br />
+                    <span>Творите в AI Мире.</span>
+                  </>
+                ) : (
+                  <>
+                    Твори. Помни.
+                    <br />
+                    <span>Вдохновляйся.</span>
+                  </>
+                )}
+              </h1>
+              <p className="aim-lead">
+                {user
+                  ? "Здесь собраны ваши инструменты для историй, фотографий, изображений и голоса. Выберите, с чего продолжим сегодня."
+                  : "AI Мир объединяет творчество и искусственный интеллект. Создавайте изображения, изучайте фотографии с помощью ИИ и бережно собирайте истории, которые хочется сохранить."}
+              </p>
+              <div className="aim-hero-buttons">
+                <button className="aim-btn primary" onClick={() => openTool("/app/new")}>
+                  {user ? "Создать книгу семьи" : "Открыть AI Мир"} <ArrowRight size={16} />
+                </button>
+                <a className="aim-btn" href="#tools">
+                  <WandSparkles size={15} /> Все возможности
+                </a>
+              </div>
+              <div className="aim-note">
+                <span className="aim-check">
+                  <Check size={12} />
+                </span>{" "}
+                {user
+                  ? "Выберите инструмент ниже — каждый откроет своё рабочее окно"
+                  : "Начните знакомство бесплатно — без пополнения баланса"}
+              </div>
             </div>
             <div className="aim-art" aria-label="Абстрактная светящаяся композиция AI Мир">
-              <div className="aim-glow"/><div className="aim-orbit"/><div className="aim-orbit-label"><strong>AI Мир</strong><small>Идеи обретают форму</small></div>
-              <div className="aim-float one"><span className="aim-float-icon"><BookHeart size={19}/></span><span><b>Книга семьи</b><small>Истории, которые остаются</small></span></div>
-              <div className="aim-float two"><span className="aim-float-icon"><Camera size={19}/></span><span><b>AI-фотостудия</b><small>Новые образы и моменты</small></span></div>
-              <div className="aim-float three"><span className="aim-float-icon"><AudioLines size={19}/></span><span><b>Голосовые истории</b><small>Ваши слова звучат по-новому</small></span></div>
+              <div className="aim-glow" />
+              <div className="aim-orbit" />
+              <div className="aim-orbit-label">
+                <strong>AI Мир</strong>
+                <small>Идеи обретают форму</small>
+              </div>
+              <div className="aim-float one">
+                <span className="aim-float-icon">
+                  <BookHeart size={19} />
+                </span>
+                <span>
+                  <b>Книга семьи</b>
+                  <small>Истории, которые остаются</small>
+                </span>
+              </div>
+              <div className="aim-float two">
+                <span className="aim-float-icon">
+                  <Camera size={19} />
+                </span>
+                <span>
+                  <b>AI-фотостудия</b>
+                  <small>Новые образы и моменты</small>
+                </span>
+              </div>
+              <div className="aim-float three">
+                <span className="aim-float-icon">
+                  <AudioLines size={19} />
+                </span>
+                <span>
+                  <b>Голосовые истории</b>
+                  <small>Ваши слова звучат по-новому</small>
+                </span>
+              </div>
             </div>
           </section>
 
           <section className="aim-section" id="tools">
-            <div className="aim-section-head"><div><div className="aim-eyebrow">Ваше пространство творчества</div><h2>Возможности AI Мира</h2></div><p>Выберите направление — и воплотите свою идею в жизнь.</p></div>
+            <div className="aim-section-head">
+              <div>
+                <div className="aim-eyebrow">Ваше пространство творчества</div>
+                <h2>Возможности AI Мира</h2>
+              </div>
+              <p>Выберите направление — и воплотите свою идею в жизнь.</p>
+            </div>
             <div className="aim-grid">
-              {tools.map(({title,text,icon:Icon,href,tag}) => <button className="aim-card" key={title} onClick={() => openTool(href)}><span className="aim-card-icon"><Icon size={22}/></span><span><h3>{title}</h3><p>{text}</p></span><span className="aim-card-foot">{tag}<ChevronRight size={15}/></span></button>)}
+              {tools.map(({ title, text, icon: Icon, href, tag }) => (
+                <button className="aim-card" key={title} onClick={() => openTool(href)}>
+                  <span className="aim-card-icon">
+                    <Icon size={22} />
+                  </span>
+                  <span>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                  </span>
+                  <span className="aim-card-foot">
+                    {tag}
+                    <ChevronRight size={15} />
+                  </span>
+                </button>
+              ))}
             </div>
           </section>
 
-          <section className="aim-bottom" id="about"><div><strong>AI Мир — там, где рождаются мечты</strong><span>Одно пространство для ваших идей, фотографий и самых важных воспоминаний.</span></div><button className="aim-btn primary" onClick={() => openTool("/app/new")}>Попробовать <ArrowRight size={15}/></button></section>
+          <section className="aim-bottom" id="about">
+            <div>
+              <strong>AI Мир — там, где рождаются мечты</strong>
+              <span>Одно пространство для ваших идей, фотографий и самых важных воспоминаний.</span>
+            </div>
+            <button className="aim-btn primary" onClick={() => openTool("/app/new")}>
+              Попробовать <ArrowRight size={15} />
+            </button>
+          </section>
         </main>
-        <footer className="aim-footer"><span>© {new Date().getFullYear()} AI Мир</span><span>Творчество начинается с вашей идеи</span><span><Link to="/sign-in" style={{color:"inherit",textDecoration:"none"}}>Войти</Link> · <Link to="/pricing" style={{color:"inherit",textDecoration:"none"}}>Возможности</Link></span></footer>
+        <footer className="aim-footer">
+          <span>© {new Date().getFullYear()} AI Мир</span>
+          <span>Творчество начинается с вашей идеи</span>
+          <span>
+            <Link to="/sign-in" style={{ color: "inherit", textDecoration: "none" }}>
+              Войти
+            </Link>{" "}
+            ·{" "}
+            <Link to="/pricing" style={{ color: "inherit", textDecoration: "none" }}>
+              Возможности
+            </Link>
+          </span>
+        </footer>
       </div>
     </div>
   );

@@ -4157,7 +4157,9 @@ button {
   font-size: 14px;
   font-weight: 650;
   box-shadow: 0 8px 20px rgba(91, 33, 182, 0.28);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 .mir-login-pill:hover {
   transform: translateY(-1px);
@@ -4203,7 +4205,9 @@ button {
   font-size: 17px;
   font-weight: 700;
   box-shadow: 0 12px 30px rgba(109, 40, 217, 0.35);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 .mir-primary-btn:hover {
   transform: translateY(-2px);
@@ -4230,7 +4234,13 @@ button {
   width: 210px;
   height: 210px;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 30%, #f5d0fe 0%, #a855f7 38%, #5b21b6 78%, #2e1065 100%);
+  background: radial-gradient(
+    circle at 32% 30%,
+    #f5d0fe 0%,
+    #a855f7 38%,
+    #5b21b6 78%,
+    #2e1065 100%
+  );
   box-shadow:
     0 0 60px rgba(168, 85, 247, 0.65),
     inset -18px -18px 40px rgba(30, 10, 75, 0.65),
@@ -4274,7 +4284,8 @@ button {
   height: 120px;
   transform: rotate(-18deg);
   border-width: 4px;
-  border-color: rgba(255, 255, 255, 0.85) rgba(168, 85, 247, 0.6) rgba(139, 92, 246, 0.85) rgba(255, 255, 255, 0.5);
+  border-color: rgba(255, 255, 255, 0.85) rgba(168, 85, 247, 0.6) rgba(139, 92, 246, 0.85)
+    rgba(255, 255, 255, 0.5);
   z-index: 3;
 }
 
@@ -4293,14 +4304,24 @@ button {
   width: 270px;
   height: 46px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(168, 85, 247, 0.45) 0%, rgba(139, 92, 246, 0.12) 65%, transparent 100%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(168, 85, 247, 0.45) 0%,
+    rgba(139, 92, 246, 0.12) 65%,
+    transparent 100%
+  );
   border: 1px solid rgba(255, 255, 255, 0.55);
   box-shadow: 0 12px 30px rgba(91, 33, 182, 0.25);
 }
 
 .floating-crystal {
   position: absolute;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(192, 132, 252, 0.45) 55%, rgba(124, 58, 237, 0.65) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(192, 132, 252, 0.45) 55%,
+    rgba(124, 58, 237, 0.65) 100%
+  );
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 10px;
   backdrop-filter: blur(8px);
@@ -4341,20 +4362,40 @@ button {
   height: 6px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 0 12px #ffffff, 0 0 20px #c084fc;
+  box-shadow:
+    0 0 12px #ffffff,
+    0 0 20px #c084fc;
 }
-.dot-1 { top: 45px; right: 65px; }
-.dot-2 { top: 150px; left: 16px; }
-.dot-3 { bottom: 95px; right: 55px; }
+.dot-1 {
+  top: 45px;
+  right: 65px;
+}
+.dot-2 {
+  top: 150px;
+  left: 16px;
+}
+.dot-3 {
+  bottom: 95px;
+  right: 55px;
+}
 
 @keyframes orbFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 @keyframes spinSlow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .mir-cards-dock {
@@ -4375,7 +4416,10 @@ button {
   border: 1px solid rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(18px);
   box-shadow: 0 14px 34px rgba(76, 29, 149, 0.08);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
 }
 .mir-glass-card:hover {
   transform: translateY(-4px);
@@ -4422,7 +4466,10 @@ button {
   background: rgba(255, 255, 255, 0.85);
   color: #6d28d9;
   box-shadow: 0 4px 10px rgba(76, 29, 149, 0.08);
-  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease,
+    color 0.18s ease;
 }
 .mir-glass-card:hover .mir-card-arrow {
   background: #6d28d9;
@@ -4481,7 +4528,6 @@ button {
   color: #fdfbf7 !important;
   box-shadow: 0 8px 20px rgba(59, 47, 42, 0.18) !important;
 }
-
 
 /* === Светлый стиль страницы входа в духе Книги Семьи === */
 .auth-page {
@@ -4542,7 +4588,6 @@ button {
   color: #2563eb !important;
 }
 
-
 /* AI Мир — shared visual language for media tools */
 .aim-studio {
   width: 100%;
@@ -4552,177 +4597,248 @@ button {
   padding: 24px max(16px, calc((100% - 820px) / 2)) 72px !important;
   color: #f8f7ff;
   background:
-    radial-gradient(ellipse at 82% 12%, rgba(125, 84, 218, .22), transparent 34%),
-    radial-gradient(ellipse at 12% 78%, rgba(54, 108, 190, .16), transparent 36%),
+    radial-gradient(ellipse at 82% 12%, rgba(125, 84, 218, 0.22), transparent 34%),
+    radial-gradient(ellipse at 12% 78%, rgba(54, 108, 190, 0.16), transparent 36%),
     linear-gradient(135deg, #080b20 0%, #11132f 55%, #0a1026 100%);
   font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif;
 }
-.aim-studio .eyebrow { color: #c8b8ff !important; }
+.aim-studio .eyebrow {
+  color: #c8b8ff !important;
+}
 .aim-studio .mir-glass-card {
   color: #f8f7ff !important;
-  background: linear-gradient(145deg, rgba(255,255,255,.095), rgba(255,255,255,.035)) !important;
-  border: 1px solid rgba(205,196,255,.2) !important;
-  box-shadow: 0 18px 50px rgba(3,6,21,.3), inset 0 1px 0 rgba(255,255,255,.08) !important;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.095),
+    rgba(255, 255, 255, 0.035)
+  ) !important;
+  border: 1px solid rgba(205, 196, 255, 0.2) !important;
+  box-shadow:
+    0 18px 50px rgba(3, 6, 21, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   backdrop-filter: blur(18px);
 }
 .aim-studio .mir-glass-card:hover {
-  background: linear-gradient(145deg, rgba(153,126,255,.15), rgba(255,255,255,.045)) !important;
+  background: linear-gradient(
+    145deg,
+    rgba(153, 126, 255, 0.15),
+    rgba(255, 255, 255, 0.045)
+  ) !important;
 }
 .aim-studio .mir-card-icon-box {
   background: linear-gradient(145deg, #9778f4, #527edb) !important;
   color: #fff !important;
-  box-shadow: 0 0 28px rgba(138,104,255,.28) !important;
+  box-shadow: 0 0 28px rgba(138, 104, 255, 0.28) !important;
 }
-.aim-studio h2, .aim-studio strong, .aim-studio p, .aim-studio span { color: inherit; }
-.aim-studio p { color: #b9bad0 !important; }
+.aim-studio h2,
+.aim-studio strong,
+.aim-studio p,
+.aim-studio span {
+  color: inherit;
+}
+.aim-studio p {
+  color: #b9bad0 !important;
+}
 .aim-studio textarea {
   color: #f8f7ff !important;
   caret-color: #c5aaff;
 }
-.aim-studio textarea::placeholder { color: #9698b3 !important; }
+.aim-studio textarea::placeholder {
+  color: #9698b3 !important;
+}
 .aim-studio .button-dark {
   color: #fff !important;
   background: linear-gradient(105deg, #8c69f5, #6487ff 55%, #cb78db) !important;
   border: 0 !important;
-  box-shadow: 0 8px 30px rgba(134,102,239,.28) !important;
+  box-shadow: 0 8px 30px rgba(134, 102, 239, 0.28) !important;
 }
 .aim-studio .button-light {
   color: #f8f7ff !important;
-  background: rgba(255,255,255,.07) !important;
-  border: 1px solid rgba(211,202,255,.2) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(211, 202, 255, 0.2) !important;
 }
 .aim-studio .icon-button {
   color: #e8e1ff !important;
-  background: rgba(255,255,255,.08) !important;
-  border: 1px solid rgba(211,202,255,.18) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(211, 202, 255, 0.18) !important;
 }
 .aim-studio-note {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   padding: 16px 18px;
-  border: 1px solid rgba(194,176,255,.18);
+  border: 1px solid rgba(194, 176, 255, 0.18);
   border-radius: 16px;
   color: #c8c6dc;
-  background: rgba(255,255,255,.045);
+  background: rgba(255, 255, 255, 0.045);
   font-size: 13px;
   line-height: 1.65;
 }
-.aim-studio-note svg { flex: 0 0 auto; color: #bba7ff; margin-top: 2px; }
-@media (max-width: 560px) {
-  .aim-studio { padding: 16px 14px 48px !important; }
-  .aim-studio .eyebrow { font-size: 9px; }
-  .aim-studio .mir-glass-card { padding: 16px !important; border-radius: 18px !important; }
+.aim-studio-note svg {
+  flex: 0 0 auto;
+  color: #bba7ff;
+  margin-top: 2px;
 }
-
+@media (max-width: 560px) {
+  .aim-studio {
+    padding: 16px 14px 48px !important;
+  }
+  .aim-studio .eyebrow {
+    font-size: 9px;
+  }
+  .aim-studio .mir-glass-card {
+    padding: 16px !important;
+    border-radius: 18px !important;
+  }
+}
 
 /* Shared AI Мир shell for book/chat routes */
 .aim-launcher.route-state {
   background:
-    radial-gradient(ellipse at 80% 20%, rgba(125,84,218,.22), transparent 36%),
+    radial-gradient(ellipse at 80% 20%, rgba(125, 84, 218, 0.22), transparent 36%),
     linear-gradient(135deg, #080b20 0%, #11132f 55%, #0a1026 100%) !important;
   color: #f8f7ff !important;
 }
-.aim-launcher.route-state p { color: #b9bad0 !important; }
+.aim-launcher.route-state p {
+  color: #b9bad0 !important;
+}
 .aim-launcher.route-state .button-dark {
   color: #fff !important;
   background: linear-gradient(105deg, #8c69f5, #6487ff 55%, #cb78db) !important;
 }
 .aim-chat {
   background:
-    radial-gradient(ellipse at 80% 15%, rgba(125,84,218,.2), transparent 35%),
+    radial-gradient(ellipse at 80% 15%, rgba(125, 84, 218, 0.2), transparent 35%),
     linear-gradient(135deg, #080b20 0%, #11132f 55%, #0a1026 100%) !important;
   color: #f8f7ff !important;
 }
 .aim-chat header {
-  background: rgba(14,17,45,.9) !important;
-  border-bottom: 1px solid rgba(205,196,255,.16) !important;
+  background: rgba(14, 17, 45, 0.9) !important;
+  border-bottom: 1px solid rgba(205, 196, 255, 0.16) !important;
   color: #f8f7ff !important;
 }
-.aim-chat main { color: #f8f7ff !important; }
+.aim-chat main {
+  color: #f8f7ff !important;
+}
 .aim-chat footer {
-  background: linear-gradient(180deg, rgba(8,11,32,0) 0%, #0a0e25 38%) !important;
+  background: linear-gradient(180deg, rgba(8, 11, 32, 0) 0%, #0a0e25 38%) !important;
 }
 .aim-chat aside {
   background: #141735 !important;
   color: #f8f7ff !important;
-  border-right: 1px solid rgba(205,196,255,.16);
+  border-right: 1px solid rgba(205, 196, 255, 0.16);
 }
-.aim-chat input, .aim-chat textarea {
+.aim-chat input,
+.aim-chat textarea {
   color: #f8f7ff !important;
   caret-color: #c5aaff;
 }
-.aim-chat input::placeholder, .aim-chat textarea::placeholder { color: #9698b3 !important; }
-.aim-chat button { -webkit-tap-highlight-color: transparent; }
+.aim-chat input::placeholder,
+.aim-chat textarea::placeholder {
+  color: #9698b3 !important;
+}
+.aim-chat button {
+  -webkit-tap-highlight-color: transparent;
+}
 .aim-chat [style*="#ffffff"],
 .aim-chat [style*="rgb(255, 255, 255)"],
 .aim-chat [style*="#f8fafc"],
 .aim-chat [style*="#f1f5f9"] {
-  background: rgba(255,255,255,.075) !important;
+  background: rgba(255, 255, 255, 0.075) !important;
   color: #f8f7ff !important;
-  border-color: rgba(205,196,255,.18) !important;
+  border-color: rgba(205, 196, 255, 0.18) !important;
 }
 .aim-chat [style*="#111827"],
 .aim-chat [style*="#1e293b"],
 .aim-chat [style*="#475569"],
-.aim-chat [style*="#64748b"] { color: #c8c6dc !important; }
+.aim-chat [style*="#64748b"] {
+  color: #c8c6dc !important;
+}
 .aim-chat [style*="linear-gradient(135deg, #2563eb"] {
   background: linear-gradient(105deg, #8c69f5, #6487ff 55%, #cb78db) !important;
 }
 @media (max-width: 600px) {
-  .aim-chat header { padding-inline: 10px !important; }
+  .aim-chat header {
+    padding-inline: 10px !important;
+  }
 }
 
 .aim-studio-status {
   margin: 0;
   padding: 9px 11px;
-  border: 1px solid rgba(181,157,255,.22);
+  border: 1px solid rgba(181, 157, 255, 0.22);
   border-radius: 11px;
   color: #d6c9ff !important;
-  background: rgba(154,125,255,.08);
+  background: rgba(154, 125, 255, 0.08);
   font-size: 12.5px;
   line-height: 1.5;
 }
-
 
 /* AI Мир pricing window */
 .aim-pricing {
   color: #f8f7ff !important;
   background:
-    radial-gradient(ellipse at 78% 15%, rgba(125,84,218,.22), transparent 36%),
+    radial-gradient(ellipse at 78% 15%, rgba(125, 84, 218, 0.22), transparent 36%),
     linear-gradient(135deg, #080b20 0%, #11132f 55%, #0a1026 100%) !important;
 }
-.aim-pricing header { border-color: rgba(205,196,255,.16) !important; }
-.aim-pricing header a { color: #f8f7ff !important; }
-.aim-pricing header svg { color: #bba7ff !important; }
-.aim-pricing h1, .aim-pricing h2, .aim-pricing h3 { color: #f8f7ff !important; }
-.aim-pricing p { color: #b9bad0 !important; }
-.aim-pricing .eyebrow { color: #c5aaff !important; }
+.aim-pricing header {
+  border-color: rgba(205, 196, 255, 0.16) !important;
+}
+.aim-pricing header a {
+  color: #f8f7ff !important;
+}
+.aim-pricing header svg {
+  color: #bba7ff !important;
+}
+.aim-pricing h1,
+.aim-pricing h2,
+.aim-pricing h3 {
+  color: #f8f7ff !important;
+}
+.aim-pricing p {
+  color: #b9bad0 !important;
+}
+.aim-pricing .eyebrow {
+  color: #c5aaff !important;
+}
 .aim-pricing article,
 .aim-pricing main > div:last-child {
   color: #f8f7ff !important;
-  background: linear-gradient(145deg, rgba(255,255,255,.095), rgba(255,255,255,.035)) !important;
-  border: 1px solid rgba(205,196,255,.2) !important;
-  box-shadow: 0 18px 50px rgba(3,6,21,.28) !important;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.095),
+    rgba(255, 255, 255, 0.035)
+  ) !important;
+  border: 1px solid rgba(205, 196, 255, 0.2) !important;
+  box-shadow: 0 18px 50px rgba(3, 6, 21, 0.28) !important;
 }
-.aim-pricing article strong { color: #d6c9ff !important; }
+.aim-pricing article strong {
+  color: #d6c9ff !important;
+}
 .aim-pricing article button,
 .aim-pricing a[style*="#e5c185"] {
   color: #fff !important;
   background: linear-gradient(105deg, #8c69f5, #6487ff 55%, #cb78db) !important;
 }
-.aim-pricing article span { color: inherit; }
-.aim-pricing article li svg { color: #bba7ff !important; }
+.aim-pricing article span {
+  color: inherit;
+}
+.aim-pricing article li svg {
+  color: #bba7ff !important;
+}
 .aim-pricing main > div[style*="#28211d"] {
   color: #f8f7ff !important;
-  background: rgba(255,255,255,.07) !important;
-  border-color: rgba(205,196,255,.2) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(205, 196, 255, 0.2) !important;
 }
 @media (max-width: 560px) {
-  .aim-pricing header { width: calc(100% - 28px) !important; }
-  .aim-pricing main { width: calc(100% - 28px) !important; }
+  .aim-pricing header {
+    width: calc(100% - 28px) !important;
+  }
+  .aim-pricing main {
+    width: calc(100% - 28px) !important;
+  }
 }
-
 
 /* Current AI Мир testing / pricing page */
 .aim-pricing {
@@ -4730,7 +4846,7 @@ button {
   padding: 0 18px 64px;
   color: #f8f7ff;
   background:
-    radial-gradient(ellipse at 78% 15%, rgba(125,84,218,.22), transparent 36%),
+    radial-gradient(ellipse at 78% 15%, rgba(125, 84, 218, 0.22), transparent 36%),
     linear-gradient(135deg, #080b20 0%, #11132f 55%, #0a1026 100%);
   font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif;
 }
@@ -4742,9 +4858,10 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-bottom: 1px solid rgba(205,196,255,.16);
+  border-bottom: 1px solid rgba(205, 196, 255, 0.16);
 }
-.aim-pricing-brand, .aim-pricing-back {
+.aim-pricing-brand,
+.aim-pricing-back {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -4752,13 +4869,15 @@ button {
   text-decoration: none;
   font-weight: 750;
 }
-.aim-pricing-brand svg { color: #bba7ff; }
+.aim-pricing-brand svg {
+  color: #bba7ff;
+}
 .aim-pricing-back {
   padding: 10px 13px;
-  border: 1px solid rgba(211,202,255,.2);
+  border: 1px solid rgba(211, 202, 255, 0.2);
   border-radius: 12px;
   color: #e8e1ff;
-  background: rgba(255,255,255,.055);
+  background: rgba(255, 255, 255, 0.055);
   font-size: 13px;
 }
 .aim-pricing-main {
@@ -4779,7 +4898,8 @@ button {
   line-height: 1.12;
   letter-spacing: -1.5px;
 }
-.aim-pricing-intro, .aim-pricing-note {
+.aim-pricing-intro,
+.aim-pricing-note {
   color: #b9bad0;
   font-size: 14px;
   line-height: 1.75;
@@ -4788,10 +4908,12 @@ button {
   margin: 32px auto 18px;
   padding: 30px;
   text-align: left;
-  border: 1px solid rgba(205,196,255,.22);
+  border: 1px solid rgba(205, 196, 255, 0.22);
   border-radius: 24px;
-  background: linear-gradient(145deg, rgba(255,255,255,.095), rgba(255,255,255,.035));
-  box-shadow: 0 18px 50px rgba(3,6,21,.3), inset 0 1px 0 rgba(255,255,255,.08);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.095), rgba(255, 255, 255, 0.035));
+  box-shadow:
+    0 18px 50px rgba(3, 6, 21, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(18px);
 }
 .aim-pricing-icon {
@@ -4802,14 +4924,42 @@ button {
   border-radius: 15px;
   color: #fff;
   background: linear-gradient(145deg, #9778f4, #527edb);
-  box-shadow: 0 0 28px rgba(138,104,255,.28);
+  box-shadow: 0 0 28px rgba(138, 104, 255, 0.28);
 }
-.aim-pricing-card h2 { margin: 20px 0 6px; color: #f8f7ff; font-size: 22px; }
-.aim-pricing-price { margin: 0; color: #d6c9ff; font-size: 28px; font-weight: 800; }
-.aim-pricing-description { color: #b9bad0; font-size: 13px; line-height: 1.7; }
-.aim-pricing-card ul { display: grid; gap: 12px; padding: 0; margin: 22px 0 26px; list-style: none; }
-.aim-pricing-card li { color: #e6e2f4; font-size: 13px; line-height: 1.5; }
-.aim-pricing-card li::before { content: "✓"; margin-right: 10px; color: #bba7ff; font-weight: 800; }
+.aim-pricing-card h2 {
+  margin: 20px 0 6px;
+  color: #f8f7ff;
+  font-size: 22px;
+}
+.aim-pricing-price {
+  margin: 0;
+  color: #d6c9ff;
+  font-size: 28px;
+  font-weight: 800;
+}
+.aim-pricing-description {
+  color: #b9bad0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.aim-pricing-card ul {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 22px 0 26px;
+  list-style: none;
+}
+.aim-pricing-card li {
+  color: #e6e2f4;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.aim-pricing-card li::before {
+  content: "✓";
+  margin-right: 10px;
+  color: #bba7ff;
+  font-weight: 800;
+}
 .aim-pricing-cta {
   display: inline-flex;
   align-items: center;
@@ -4823,15 +4973,25 @@ button {
   font-size: 14px;
   font-weight: 800;
   background: linear-gradient(105deg, #8c69f5, #6487ff 55%, #cb78db);
-  box-shadow: 0 8px 30px rgba(134,102,239,.28);
+  box-shadow: 0 8px 30px rgba(134, 102, 239, 0.28);
 }
-.aim-pricing-note { max-width: 570px; margin: 18px auto 0; font-size: 12px; }
+.aim-pricing-note {
+  max-width: 570px;
+  margin: 18px auto 0;
+  font-size: 12px;
+}
 @media (max-width: 560px) {
-  .aim-pricing { padding-inline: 14px; }
-  .aim-pricing-header { min-height: 66px; margin-bottom: 34px; }
-  .aim-pricing-card { padding: 22px 18px; }
+  .aim-pricing {
+    padding-inline: 14px;
+  }
+  .aim-pricing-header {
+    min-height: 66px;
+    margin-bottom: 34px;
+  }
+  .aim-pricing-card {
+    padding: 22px 18px;
+  }
 }
-
 
 /* AI Мир: keep every voice-studio control in the same glass / violet palette */
 .aim-studio textarea[style*="#3b2f2a"] {
@@ -4839,53 +4999,65 @@ button {
 }
 .aim-studio button[style*="#e5c185"] {
   color: #fff !important;
-  border: 1px solid rgba(205,196,255,.22) !important;
+  border: 1px solid rgba(205, 196, 255, 0.22) !important;
   background: linear-gradient(105deg, #8c69f5, #6487ff 55%, #cb78db) !important;
-  box-shadow: 0 8px 26px rgba(134,102,239,.24) !important;
+  box-shadow: 0 8px 26px rgba(134, 102, 239, 0.24) !important;
 }
 .aim-studio button:disabled {
   cursor: not-allowed;
-  opacity: .58;
+  opacity: 0.58;
 }
-
 
 /* AI Мир — polished chat navigation and modal surfaces */
 .aim-chat .aim-chat-overlay {
-  background: rgba(4, 6, 24, .76) !important;
+  background: rgba(4, 6, 24, 0.76) !important;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 .aim-chat .aim-chat-sidebar {
-  background: linear-gradient(180deg, rgba(25,27,63,.98), rgba(13,17,43,.99)) !important;
+  background: linear-gradient(180deg, rgba(25, 27, 63, 0.98), rgba(13, 17, 43, 0.99)) !important;
   color: #f8f7ff !important;
-  border-right: 1px solid rgba(190,171,255,.2) !important;
-  box-shadow: 18px 0 55px rgba(0,0,0,.32) !important;
+  border-right: 1px solid rgba(190, 171, 255, 0.2) !important;
+  box-shadow: 18px 0 55px rgba(0, 0, 0, 0.32) !important;
 }
-.aim-chat .aim-chat-sidebar strong { color: #fff !important; }
+.aim-chat .aim-chat-sidebar strong {
+  color: #fff !important;
+}
 .aim-chat .aim-chat-sidebar button,
-.aim-chat .aim-chat-sidebar a { transition: background .18s ease, border-color .18s ease, color .18s ease; }
+.aim-chat .aim-chat-sidebar a {
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
 .aim-chat .aim-chat-sidebar button:hover,
 .aim-chat .aim-chat-sidebar a:hover {
-  background: rgba(160,135,255,.13) !important;
-  border-color: rgba(190,171,255,.28) !important;
+  background: rgba(160, 135, 255, 0.13) !important;
+  border-color: rgba(190, 171, 255, 0.28) !important;
 }
 .aim-chat .aim-chat-dialog {
-  background: linear-gradient(155deg, rgba(31,34,76,.99), rgba(15,19,49,.99)) !important;
+  background: linear-gradient(155deg, rgba(31, 34, 76, 0.99), rgba(15, 19, 49, 0.99)) !important;
   color: #f8f7ff !important;
-  border: 1px solid rgba(198,181,255,.24) !important;
+  border: 1px solid rgba(198, 181, 255, 0.24) !important;
   border-radius: 22px !important;
-  box-shadow: 0 28px 90px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.08) !important;
+  box-shadow:
+    0 28px 90px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   overflow: hidden;
 }
-.aim-chat .aim-chat-dialog strong { color: #fff !important; }
-.aim-chat .aim-chat-dialog p { color: #c8c6dc !important; }
+.aim-chat .aim-chat-dialog strong {
+  color: #fff !important;
+}
+.aim-chat .aim-chat-dialog p {
+  color: #c8c6dc !important;
+}
 .aim-chat .aim-chat-dialog [style*="#f8fafc"] {
-  background: rgba(255,255,255,.07) !important;
-  border: 1px solid rgba(205,196,255,.14);
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(205, 196, 255, 0.14);
   color: #f5f2ff !important;
 }
 .aim-chat .aim-chat-dialog button {
-  border-color: rgba(205,196,255,.2) !important;
+  border-color: rgba(205, 196, 255, 0.2) !important;
 }
 .aim-chat .aim-chat-dialog button:focus-visible,
 .aim-chat .aim-chat-sidebar button:focus-visible {
@@ -4893,10 +5065,15 @@ button {
   outline-offset: 3px;
 }
 @media (max-width: 600px) {
-  .aim-chat .aim-chat-dialog { max-height: 88dvh !important; padding: 17px !important; border-radius: 18px !important; }
-  .aim-chat .aim-chat-sidebar { max-width: 88vw !important; }
+  .aim-chat .aim-chat-dialog {
+    max-height: 88dvh !important;
+    padding: 17px !important;
+    border-radius: 18px !important;
+  }
+  .aim-chat .aim-chat-sidebar {
+    max-width: 88vw !important;
+  }
 }
-
 
 /* AI Мир — conversation canvas and message composer */
 .aim-chat .aim-chat-conversation {
@@ -4904,26 +5081,31 @@ button {
   padding: clamp(18px, 3vw, 30px) clamp(14px, 3vw, 24px) 34px !important;
   gap: 22px !important;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(127, 100, 235, .09), transparent 48%),
-    transparent !important;
-  scrollbar-color: rgba(169, 150, 235, .35) transparent;
+    radial-gradient(ellipse at 50% 0%, rgba(127, 100, 235, 0.09), transparent 48%), transparent !important;
+  scrollbar-color: rgba(169, 150, 235, 0.35) transparent;
 }
 .aim-chat .aim-chat-message-group {
   width: 100%;
   gap: 9px !important;
 }
 .aim-chat .aim-chat-message {
-  max-width: min( min(82%, 680px), 100%) !important;
+  max-width: min(min(82%, 680px), 100%) !important;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
 .aim-chat .aim-chat-message-user {
   padding: 13px 17px !important;
   color: #fff !important;
-  background: linear-gradient(135deg, rgba(126, 99, 230, .96), rgba(83, 112, 220, .96)) !important;
-  border: 1px solid rgba(218, 208, 255, .25);
+  background: linear-gradient(
+    135deg,
+    rgba(126, 99, 230, 0.96),
+    rgba(83, 112, 220, 0.96)
+  ) !important;
+  border: 1px solid rgba(218, 208, 255, 0.25);
   border-radius: 20px 20px 5px 20px !important;
-  box-shadow: 0 10px 28px rgba(64, 63, 150, .22), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  box-shadow:
+    0 10px 28px rgba(64, 63, 150, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
   font-size: 15px !important;
   line-height: 1.65 !important;
 }
@@ -4933,34 +5115,49 @@ button {
   color: #f1efff !important;
   font-size: 15.5px !important;
   line-height: 1.78 !important;
-  letter-spacing: .005em;
+  letter-spacing: 0.005em;
 }
 .aim-chat .aim-chat-tool-card {
   width: min(100%, 460px);
   padding: 12px 15px !important;
-  border: 1px solid rgba(190, 171, 255, .2) !important;
+  border: 1px solid rgba(190, 171, 255, 0.2) !important;
   border-radius: 15px !important;
   color: #e9e3ff !important;
-  background: linear-gradient(145deg, rgba(146, 119, 239, .13), rgba(255,255,255,.045)) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+  background: linear-gradient(
+    145deg,
+    rgba(146, 119, 239, 0.13),
+    rgba(255, 255, 255, 0.045)
+  ) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 .aim-chat .aim-chat-composer-footer {
   padding: 16px 14px max(18px, env(safe-area-inset-bottom)) !important;
-  background: linear-gradient(180deg, rgba(8,11,32,0), rgba(8,11,32,.9) 28%, #080b20 100%) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 11, 32, 0),
+    rgba(8, 11, 32, 0.9) 28%,
+    #080b20 100%
+  ) !important;
 }
 .aim-chat .aim-chat-composer {
   gap: 9px !important;
   padding: 8px 9px !important;
-  border: 1px solid rgba(192, 176, 255, .26);
+  border: 1px solid rgba(192, 176, 255, 0.26);
   border-radius: 25px !important;
-  background: linear-gradient(145deg, rgba(34, 36, 79, .96), rgba(17, 22, 55, .98)) !important;
-  box-shadow: 0 14px 42px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08) !important;
+  background: linear-gradient(145deg, rgba(34, 36, 79, 0.96), rgba(17, 22, 55, 0.98)) !important;
+  box-shadow:
+    0 14px 42px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   backdrop-filter: blur(20px);
-  transition: border-color .18s ease, box-shadow .18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 .aim-chat .aim-chat-composer:focus-within {
-  border-color: rgba(174, 151, 255, .68);
-  box-shadow: 0 0 0 3px rgba(145, 116, 255, .1), 0 16px 44px rgba(0,0,0,.3) !important;
+  border-color: rgba(174, 151, 255, 0.68);
+  box-shadow:
+    0 0 0 3px rgba(145, 116, 255, 0.1),
+    0 16px 44px rgba(0, 0, 0, 0.3) !important;
 }
 .aim-chat .aim-chat-composer input {
   min-height: 40px;
@@ -4971,7 +5168,10 @@ button {
   color: #a6a4c2 !important;
 }
 .aim-chat .aim-chat-composer > button {
-  transition: transform .16s ease, filter .16s ease, background .16s ease;
+  transition:
+    transform 0.16s ease,
+    filter 0.16s ease,
+    background 0.16s ease;
 }
 .aim-chat .aim-chat-composer > button:hover {
   filter: brightness(1.12);
@@ -4979,13 +5179,13 @@ button {
 }
 .aim-chat .aim-chat-composer > button:first-child {
   color: #ded6ff !important;
-  background: rgba(174, 154, 255, .13) !important;
-  border: 1px solid rgba(190, 171, 255, .16) !important;
+  background: rgba(174, 154, 255, 0.13) !important;
+  border: 1px solid rgba(190, 171, 255, 0.16) !important;
 }
 .aim-chat .aim-chat-composer > button:last-child {
   color: #fff !important;
   background: linear-gradient(135deg, #9878f6, #6288f4 58%, #c078df) !important;
-  box-shadow: 0 5px 18px rgba(126, 99, 230, .3);
+  box-shadow: 0 5px 18px rgba(126, 99, 230, 0.3);
 }
 .aim-chat .aim-chat-composer > button:focus-visible {
   outline: 2px solid #c6b5ff;

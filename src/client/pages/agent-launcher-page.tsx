@@ -32,7 +32,9 @@ export function AgentLauncherPage() {
         const sessionRes = await apiRequest<{ data: { user?: { id: string } } }>("/api/session");
         const userId = sessionRes?.data?.user?.id;
 
-        const agentsRes = await apiRequest<{ data: Array<{ id: string; slug?: string; status?: string }> }>("/api/agents");
+        const agentsRes = await apiRequest<{
+          data: Array<{ id: string; slug?: string; status?: string }>;
+        }>("/api/agents");
         const list = Array.isArray(agentsRes?.data) ? agentsRes.data : [];
         const picked =
           list.find((a) => a.status === "live" && a.slug === "family-biographer") ??

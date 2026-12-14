@@ -139,13 +139,18 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
     formData.append("image", sourceFile);
     try {
       const response = await fetch("/api/media/describe", { method: "POST", body: formData });
-      const payload = (await response.json()) as { data?: { description?: string }; error?: { message?: string } };
+      const payload = (await response.json()) as {
+        data?: { description?: string };
+        error?: { message?: string };
+      };
       if (!response.ok || !payload.data?.description) {
         setStatusMessage(payload.error?.message || "Не удалось описать фотографию.");
         return;
       }
       setPrompt(payload.data.description);
-      setStatusMessage("Описание готово. Его можно изменить и использовать для создания новой иллюстрации.");
+      setStatusMessage(
+        "Описание готово. Его можно изменить и использовать для создания новой иллюстрации.",
+      );
     } catch {
       setStatusMessage("Не удалось связаться с сервером.");
     }
@@ -154,7 +159,11 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
   const handleGenerate = async (event: FormEvent) => {
     event.preventDefault();
     if (!prompt.trim()) {
-      setStatusMessage(mode === "photo" ? "Сначала опишите идею или нажмите «Описать фото с ИИ»." : "Введите описание изображения.");
+      setStatusMessage(
+        mode === "photo"
+          ? "Сначала опишите идею или нажмите «Описать фото с ИИ»."
+          : "Введите описание изображения.",
+      );
       return;
     }
 
@@ -176,7 +185,6 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
         body: JSON.stringify({
           mode: "photo",
           prompt: prompt.trim(),
-
         }),
       });
       const payload = (await response.json()) as {
@@ -197,33 +205,61 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
   };
   const studioTitle = isVoice
     ? "СТУДИЯ АУДИОКНИГ • ОЗВУЧКА ГЛАВ"
-    : isImage ? "ГЕНЕРАЦИЯ ИЗОБРАЖЕНИЙ" : "AI-ФОТОСТУДИЯ";
+    : isImage
+      ? "ГЕНЕРАЦИЯ ИЗОБРАЖЕНИЙ"
+      : "AI-ФОТОСТУДИЯ";
 
   const emptyTitle = isVoice
     ? "Окно готовой аудиоглавы"
-    : isImage ? "Ваше новое изображение" : "Окно AI-фотостудии";
+    : isImage
+      ? "Ваше новое изображение"
+      : "Окно AI-фотостудии";
 
   const emptyHint = isVoice
     ? "Вставьте текст главы вашей книги ниже — вы сможете прослушать её или создать аудиофайл."
-    : isImage ? "Опишите изображение, которое хотите создать. ИИ подготовит новую иллюстрацию по вашему описанию." : "Загрузите фотографию — ИИ сможет составить её описание. По этому описанию можно создать новую иллюстрацию; прямое изменение исходного фото пока не подключено.";
+    : isImage
+      ? "Опишите изображение, которое хотите создать. ИИ подготовит новую иллюстрацию по вашему описанию."
+      : "Загрузите фотографию — ИИ сможет составить её описание. По этому описанию можно создать новую иллюстрацию; прямое изменение исходного фото пока не подключено.";
 
   const inputPlaceholder = isVoice
     ? "Вставьте сюда текст главы для озвучки..."
-    : isImage ? "Например: кинематографичный пейзаж горного озера на рассвете..." : "Опишите, как изменить фотографию или какое изображение создать...";
+    : isImage
+      ? "Например: кинематографичный пейзаж горного озера на рассвете..."
+      : "Опишите, как изменить фотографию или какое изображение создать...";
 
   const buttonText = generating
     ? "Создаём..."
     : isVoice
       ? "Прослушать бесплатно"
-      : isImage ? "Создать изображение" : "Создать иллюстрацию";
+      : isImage
+        ? "Создать изображение"
+        : "Создать иллюстрацию";
 
   return (
-    <div className="aim-studio" style={{ maxWidth: "820px", margin: "0 auto", padding: "20px 16px 140px" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "18px", gap: "12px" }}>
-        <Link to="/" className="button button-light" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+    <div
+      className="aim-studio"
+      style={{ maxWidth: "820px", margin: "0 auto", padding: "20px 16px 140px" }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          marginBottom: "18px",
+          gap: "12px",
+        }}
+      >
+        <Link
+          to="/"
+          className="button button-light"
+          style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+        >
           <ArrowLeft size={16} /> На главную
         </Link>
-        <span className="eyebrow" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+        <span
+          className="eyebrow"
+          style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+        >
           {isVoice ? <Volume2 size={15} /> : <Camera size={15} />}
           {studioTitle}
         </span>
@@ -245,18 +281,36 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
         }}
       >
         {generating ? (
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
+          <div
+            style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}
+          >
             <LoaderCircle className="spin" size={34} />
             <strong>Создаём результат...</strong>
           </div>
         ) : isVoice && (voiceReady || prompt.trim()) ? (
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", width: "100%" }}>
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "10px" }}>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "12px",
+              width: "100%",
+            }}
+          >
+            <div
+              style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "10px" }}
+            >
               <button
                 type="button"
                 onClick={toggleRussianSpeech}
                 className="button button-dark"
-                style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "12px 22px", fontSize: "15px" }}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  padding: "12px 22px",
+                  fontSize: "15px",
+                }}
               >
                 {isPlaying ? <Pause size={18} /> : <Play size={18} />}
                 {isPlaying ? "Остановить" : "Слушать с паузами (Бесплатно)"}
@@ -286,8 +340,21 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
             </div>
 
             {audioDownloadUrl && (
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px", marginTop: "8px", width: "100%" }}>
-                <audio src={audioDownloadUrl} controls style={{ width: "100%", maxWidth: "420px" }} />
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "10px",
+                  marginTop: "8px",
+                  width: "100%",
+                }}
+              >
+                <audio
+                  src={audioDownloadUrl}
+                  controls
+                  style={{ width: "100%", maxWidth: "420px" }}
+                />
                 <a
                   href={audioDownloadUrl}
                   download="kniga-semi-audio.wav"
@@ -299,11 +366,25 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
               </div>
             )}
 
-            {statusMessage && <span style={{ fontSize: "13.5px", opacity: 0.8 }}>{statusMessage}</span>}
+            {statusMessage && (
+              <span style={{ fontSize: "13.5px", opacity: 0.8 }}>{statusMessage}</span>
+            )}
           </div>
         ) : resultUrl ? (
-          <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: "14px" }}>
-            <img src={resultUrl} alt="Иллюстрация к книге" style={{ maxWidth: "100%", maxHeight: "420px", borderRadius: "16px" }} />
+          <div
+            style={{
+              width: "100%",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "14px",
+            }}
+          >
+            <img
+              src={resultUrl}
+              alt="Иллюстрация к книге"
+              style={{ maxWidth: "100%", maxHeight: "420px", borderRadius: "16px" }}
+            />
             <a
               href={resultUrl}
               download="kniga-semi-illustration.jpg"
@@ -314,12 +395,22 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
             </a>
           </div>
         ) : (
-          <div style={{ maxWidth: "440px", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
+          <div
+            style={{
+              maxWidth: "440px",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "10px",
+            }}
+          >
             <div className="mir-card-icon-box" style={{ width: "54px", height: "54px" }}>
               {isVoice ? <Volume2 size={26} /> : <Camera size={26} />}
             </div>
             <h2 style={{ margin: "4px 0 0", fontSize: "20px" }}>{emptyTitle}</h2>
-            <p style={{ margin: 0, opacity: 0.75, fontSize: "14.5px", lineHeight: 1.5 }}>{emptyHint}</p>
+            <p style={{ margin: 0, opacity: 0.75, fontSize: "14.5px", lineHeight: 1.5 }}>
+              {emptyHint}
+            </p>
           </div>
         )}
       </div>
@@ -339,9 +430,21 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
       >
         {!isVoice && sourcePreview && (
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <img src={sourcePreview} alt="Предпросмотр" style={{ width: "48px", height: "48px", borderRadius: "8px", objectFit: "cover" }} />
+            <img
+              src={sourcePreview}
+              alt="Предпросмотр"
+              style={{ width: "48px", height: "48px", borderRadius: "8px", objectFit: "cover" }}
+            />
             <span style={{ flex: 1, fontSize: "13px" }}>{sourceName}</span>
-            {mode === "photo" && <button type="button" onClick={() => void handleDescribePhoto()} className="button button-light">Описать фото с ИИ</button>}
+            {mode === "photo" && (
+              <button
+                type="button"
+                onClick={() => void handleDescribePhoto()}
+                className="button button-light"
+              >
+                Описать фото с ИИ
+              </button>
+            )}
             <button type="button" onClick={clearSourceFile} className="icon-button">
               <Trash2 size={15} />
             </button>
@@ -364,12 +467,29 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
             color: "#3b2f2a",
           }}
         />
-        {statusMessage && <p className="aim-studio-status" role="status">{statusMessage}</p>}
+        {statusMessage && (
+          <p className="aim-studio-status" role="status">
+            {statusMessage}
+          </p>
+        )}
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "10px",
+          }}
+        >
           {!isVoice ? (
             <div>
-              <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} style={{ display: "none" }} />
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                style={{ display: "none" }}
+              />
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
@@ -380,7 +500,9 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
               </button>
             </div>
           ) : (
-            <span style={{ fontSize: "12.5px", opacity: 0.7 }}>Совет: ставьте точки и многоточия для тёплых пауз</span>
+            <span style={{ fontSize: "12.5px", opacity: 0.7 }}>
+              Совет: ставьте точки и многоточия для тёплых пауз
+            </span>
           )}
 
           <button
@@ -397,7 +519,10 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
 
       <div className="aim-studio-note">
         <Sparkles size={17} />
-        <span>Новые инструменты AI Мир будут появляться здесь. Сейчас доступны создание изображений, описание загруженного фото и озвучивание текста.</span>
+        <span>
+          Новые инструменты AI Мир будут появляться здесь. Сейчас доступны создание изображений,
+          описание загруженного фото и озвучивание текста.
+        </span>
       </div>
     </div>
   );

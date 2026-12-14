@@ -17,7 +17,10 @@ export function App() {
       fallback={
         <div
           className="aim-launcher route-state fullscreen"
-          style={{ background: "linear-gradient(180deg, #eff8ff 0%, #f5f3ff 100%)", color: "#1e293b" }}
+          style={{
+            background: "linear-gradient(180deg, #eff8ff 0%, #f5f3ff 100%)",
+            color: "#1e293b",
+          }}
         >
           <span className="route-loader" />
           <strong>Загружаем помощника…</strong>

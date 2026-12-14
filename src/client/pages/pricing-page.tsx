@@ -27,11 +27,14 @@ export function PricingPage() {
         </p>
 
         <section className="aim-pricing-card">
-          <div className="aim-pricing-icon"><Sparkles size={24} /></div>
+          <div className="aim-pricing-icon">
+            <Sparkles size={24} />
+          </div>
           <h2>Тестовый доступ</h2>
           <p className="aim-pricing-price">Бесплатно</p>
           <p className="aim-pricing-description">
-            Познакомьтесь с AI Мир, откройте доступные инструменты и помогите нам проверить работу платформы.
+            Познакомьтесь с AI Мир, откройте доступные инструменты и помогите нам проверить работу
+            платформы.
           </p>
           <ul>
             <li>Создание книги семейных воспоминаний</li>
@@ -45,8 +48,8 @@ export function PricingPage() {
         </section>
 
         <p className="aim-pricing-note">
-          Платные тарифы и цены появятся здесь после подключения и проверки безопасной оплаты.
-          Мы не принимаем оплату через эту страницу.
+          Платные тарифы и цены появятся здесь после подключения и проверки безопасной оплаты. Мы не
+          принимаем оплату через эту страницу.
         </p>
       </main>
     </div>

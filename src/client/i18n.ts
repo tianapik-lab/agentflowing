@@ -759,7 +759,8 @@ const ruTranslation: Record<string, string> = {
   "Agent is working": "ИИ готовит ответ...",
   Message: "Сообщение",
   "Ask the agent to research, compare, or model...": "Напишите ваш запрос или вопрос для ИИ...",
-  "AgentFlowing can make mistakes. Review important actions.": "AI Мир может допускать неточности. Проверяйте важную информацию.",
+  "AgentFlowing can make mistakes. Review important actions.":
+    "AI Мир может допускать неточности. Проверяйте важную информацию.",
   Completed: "Готово",
   Running: "Выполняется",
   Connected: "Подключено",
