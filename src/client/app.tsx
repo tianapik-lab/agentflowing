@@ -35,6 +35,7 @@ export function App() {
         <Route path="/app/new" element={<AgentLauncherPage />} />
         <Route path="/app/chats/:chatId" element={<AgentPage />} />
         <Route path="/app/photo" element={<MediaStudioPage mode="photo" />} />
+        <Route path="/app/image" element={<MediaStudioPage mode="image" />} />
         <Route path="/app/voice" element={<MediaStudioPage mode="voice" />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

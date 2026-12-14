@@ -16,11 +16,12 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "r
 import { Link } from "react-router-dom";
 
 interface MediaStudioPageProps {
-  mode: "photo" | "video" | "voice";
+  mode: "photo" | "image" | "video" | "voice";
 }
 
 export function MediaStudioPage({ mode }: MediaStudioPageProps) {
-  const isPhoto = mode === "photo";
+  const isPhoto = mode === "photo" || mode === "image";
+  const isImage = mode === "image";
   const isVoice = mode === "voice";
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [prompt, setPrompt] = useState("");
@@ -172,25 +173,25 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
   };
   const studioTitle = isVoice
     ? "СТУДИЯ АУДИОКНИГ • ОЗВУЧКА ГЛАВ"
-    : "ИЛЛЮСТРАЦИИ ДЛЯ СЕМЕЙНОЙ КНИГИ";
+    : isImage ? "ГЕНЕРАЦИЯ ИЗОБРАЖЕНИЙ" : "AI-ФОТОСТУДИЯ";
 
   const emptyTitle = isVoice
     ? "Окно готовой аудиоглавы"
-    : "Окно книжной иллюстрации";
+    : isImage ? "Ваше новое изображение" : "Окно AI-фотостудии";
 
   const emptyHint = isVoice
     ? "Вставьте текст главы вашей книги ниже — вы сможете бесплатно прослушать её или скачать аудиофайл для подарка родным."
-    : "Прикрепите старое семейное фото или опишите сцену, чтобы создать тёплую иллюстрацию к главе.";
+    : isImage ? "Опишите изображение, которое хотите создать. Можно также прикрепить фото как основу." : "Загрузите фотографию и опишите, как хотите её изменить, или создайте новое изображение по описанию.";
 
   const inputPlaceholder = isVoice
     ? "Вставьте сюда текст главы для озвучки..."
-    : "Опишите иллюстрацию к вашей истории...";
+    : isImage ? "Например: кинематографичный пейзаж горного озера на рассвете..." : "Опишите, как изменить фотографию или какое изображение создать...";
 
   const buttonText = generating
     ? "Создаём..."
     : isVoice
       ? "Прослушать бесплатно"
-      : "Создать иллюстрацию";
+      : isImage ? "Создать изображение" : "Обработать фото";
 
   return (
     <div style={{ maxWidth: "820px", margin: "0 auto", padding: "20px 16px 140px" }}>
