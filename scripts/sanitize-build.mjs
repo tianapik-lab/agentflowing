@@ -40,5 +40,5 @@ generatedConfig.previews = {
 
 writeFileSync(
   generatedConfigPath,
-  `${JSON.stringify(generatedConfig, null, 2)}\\n`,
+  JSON.stringify(generatedConfig, null, 2),
 );
