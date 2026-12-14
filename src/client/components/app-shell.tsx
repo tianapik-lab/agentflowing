@@ -249,10 +249,6 @@ export function AppShell() {
                 </div>
                 <NavLink to="/pricing">{t("Upgrade plan")}</NavLink>
               </div>
-              <NavLink to="/app/settings" className="sidebar-link">
-                <Settings2 size={18} strokeWidth={1.8} />
-                <span>{t("Settings")}</span>
-              </NavLink>
               <button
                 className="user-chip"
                 onClick={() => {
