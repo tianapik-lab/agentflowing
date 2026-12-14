@@ -1,6 +1,6 @@
 import {
   ArrowRight, AudioLines, BookHeart, Camera, Check, ChevronRight,
-  ImagePlus, Menu, Mic2, Sparkles, WandSparkles, X, UserRound,
+  ImagePlus, Menu, Sparkles, WandSparkles, X, UserRound,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
