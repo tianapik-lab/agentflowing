@@ -474,6 +474,13 @@ useEffect(() => {
   }, [connected, handleVoiceOrTextCommand, sendMessage]);
 
     const [photoDescription, setPhotoDescription] = useState("");
+    const [photoPreviewUrl, setPhotoPreviewUrl] = useState("");
+
+    useEffect(() => {
+      return () => {
+        if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+      };
+    }, [photoPreviewUrl]);
     const submit = async (event: FormEvent) => {
     event.preventDefault();
     const text = input.trim();
@@ -481,6 +488,8 @@ useEffect(() => {
     setInput("");
     setUploadedPhotoName("");
     setSelectedAttachmentIds([]);
+    setPhotoPreviewUrl("");
+    if (photoInputRef.current) photoInputRef.current.value = "";
     const desc = photoDescription;
     setPhotoDescription("");
     if (text) handleVoiceOrTextCommand(text);
@@ -498,6 +507,8 @@ useEffect(() => {
     if (!file) return;
     setUploadedPhotoName(`Анализирую фото: ${file.name}…`);
     setSelectedAttachmentIds([file.name]);
+    setPhotoDescription("");
+    setPhotoPreviewUrl(file.type.startsWith("image/") ? URL.createObjectURL(file) : "");
 
     if (file.type.startsWith("image/")) {
       try {
@@ -872,9 +883,10 @@ useEffect(() => {
             </div>
 
             <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: "12px", paddingRight: "4px" }}>
+              <p style={{ margin: 0, color: "#64748b", fontSize: "12px", lineHeight: 1.45 }}>Сейчас книга хранит текст на этом устройстве. Фотографии не сохраняются в книге и не синхронизируются между устройствами.</p>
               {bookChapters.length === 0 ? (
                 <p style={{ color: "#64748b", fontSize: "14px", lineHeight: 1.5 }}>
-                  Здесь будут собираться главы вашей книги. Нажмите «В книгу» под любым ответом помощника или скажите голосом: «Сохрани это в книгу».
+                  Здесь будут собираться текстовые главы. Кнопка под ответом сохраняет текст, а не фотографию. Фото пока можно только просмотреть и передать на анализ в открытой беседе.
                 </p>
               ) : (
                 bookChapters.map((chapter, idx) => (
@@ -1276,7 +1288,7 @@ useEffect(() => {
                       }}
                     >
                       <BookOpen size={14} />
-                      {savedMessageId === message.id ? "В книге" : "В книгу"}
+                      {savedMessageId === message.id ? "Текст сохранён" : "Сохранить текст в книгу"}
                     </button>
                   </div>
                 )}
@@ -1407,11 +1419,21 @@ useEffect(() => {
                 onClick={() => {
                   setUploadedPhotoName("");
                   setSelectedAttachmentIds([]);
+                  setPhotoDescription("");
+                  setPhotoPreviewUrl("");
+                  if (photoInputRef.current) photoInputRef.current.value = "";
                 }}
                 style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer" }}
               >
                 <X size={14} />
               </button>
+            </div>
+          )}
+
+          {photoPreviewUrl && (
+            <div style={{ marginBottom: "10px", background: "#ffffff", borderRadius: "14px", padding: "8px", boxShadow: "0 2px 10px rgba(30, 58, 138, 0.06)" }}>
+              <img src={photoPreviewUrl} alt="Предпросмотр выбранного фото" style={{ display: "block", width: "100%", maxHeight: "220px", objectFit: "contain", borderRadius: "10px" }} />
+              <div style={{ marginTop: "6px", fontSize: "11px", color: "#64748b", lineHeight: 1.4 }}>Предпросмотр доступен только пока эта страница открыта. Фото пока не сохраняется в книге.</div>
             </div>
           )}
 
