@@ -53,7 +53,15 @@ export const SIGNUP_FUNNEL_SQL = `
     SUM(EXISTS (SELECT 1 FROM agent_run r WHERE r.user_id = u.id)) AS ranAgent,
     SUM(EXISTS (
       SELECT 1 FROM agent a
-      WHERE a.created_by = u.id AND a.id <> 'agent_' || u.id || '_research'
+      WHERE a.created_by = u.id
+        AND a.slug NOT IN (
+          'family-biographer',
+          'parents-book',
+          'love-story-book',
+          'baby-diary',
+          'family-song',
+          'chapter-editor'
+        )
     )) AS createdAgent,
     SUM(EXISTS (SELECT 1 FROM api_key k WHERE k.created_by = u.id)) AS createdApiKey,
     SUM(EXISTS (

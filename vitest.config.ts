@@ -11,6 +11,7 @@ export default defineConfig({
             remoteBindings: false,
             wrangler: { configPath: "./wrangler.jsonc" },
             miniflare: {
+              r2Buckets: ["FILES"],
               bindings: {
                 APP_URL: "http://localhost:5173",
                 PLATFORM_ADMIN_USER_IDS: "",

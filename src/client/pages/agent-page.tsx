@@ -45,13 +45,6 @@ type ChatSummary = {
   updatedAt?: string;
 };
 
-type Attachment = {
-  id: string;
-  name: string;
-  contentType: string;
-  size: number;
-};
-
 const suggestions = [
   "Вспомним тёплую историю из детства",
   "Запишем рассказ о родителях или бабушке",
@@ -62,6 +55,11 @@ function MessagePart({ part, isUser }: { part: UIMessage["parts"][number]; isUse
   if (part.type === "text") {
     return (
       <div
+        className={
+          isUser
+            ? "aim-chat-message aim-chat-message-user"
+            : "aim-chat-message aim-chat-message-assistant"
+        }
         style={
           isUser
             ? {
@@ -92,7 +90,7 @@ function MessagePart({ part, isUser }: { part: UIMessage["parts"][number]; isUse
   }
   if (isToolUIPart(part)) {
     return (
-      <div className="tool-card">
+      <div className="tool-card aim-chat-tool-card">
         <span>
           <Wrench size={14} /> {getToolName(part)}
         </span>
@@ -115,7 +113,8 @@ export function AgentPage() {
         if (active) setChat(data);
       })
       .catch((caught) => {
-        if (active) setError(caught instanceof Error ? caught.message : "Не удалось открыть беседу");
+        if (active)
+          setError(caught instanceof Error ? caught.message : "Не удалось открыть беседу");
       });
     return () => {
       active = false;
@@ -124,7 +123,13 @@ export function AgentPage() {
 
   if (error) {
     return (
-      <div className="route-state" style={{ background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)", minHeight: "100vh" }}>
+      <div
+        className="aim-launcher route-state"
+        style={{
+          background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)",
+          minHeight: "100vh",
+        }}
+      >
         <strong>Беседа недоступна</strong>
         <p>{error}</p>
         <Link className="button button-dark" to="/">
@@ -135,7 +140,13 @@ export function AgentPage() {
   }
   if (!chat) {
     return (
-      <div className="route-state" style={{ background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)", minHeight: "100vh" }}>
+      <div
+        className="aim-launcher route-state"
+        style={{
+          background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)",
+          minHeight: "100vh",
+        }}
+      >
         <span className="route-loader" />
         <strong>Открываем беседу…</strong>
         <p>Подключаем личного помощника</p>
@@ -146,7 +157,13 @@ export function AgentPage() {
   return (
     <Suspense
       fallback={
-        <div className="route-state" style={{ background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)", minHeight: "100vh" }}>
+        <div
+          className="aim-launcher route-state"
+          style={{
+            background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)",
+            minHeight: "100vh",
+          }}
+        >
           <span className="route-loader" />
           <strong>Открываем беседу…</strong>
         </div>
@@ -163,7 +180,10 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
 
   const [user, setUser] = useState<{ name?: string; email?: string } | null>(null);
   useEffect(() => {
-    void authClient.getSession().then((res: any) => setUser(res?.data?.user ?? null)).catch(() => {});
+    void authClient
+      .getSession()
+      .then((res: any) => setUser(res?.data?.user ?? null))
+      .catch(() => {});
   }, []);
 
   const signOut = async () => {
@@ -180,7 +200,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
   const [connected, setConnected] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState("");
   const [savedMessageId, setSavedMessageId] = useState("");
-  const [selectedAttachmentIds, setSelectedAttachmentIds] = useState<string[]>([]);
   const [uploadedPhotoName, setUploadedPhotoName] = useState("");
   const [showPlusMenu, setShowPlusMenu] = useState(false);
 
@@ -261,11 +280,19 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
   const handleVoiceOrTextCommand = useCallback(
     (spokenText: string) => {
       const lower = spokenText.toLowerCase();
-      if (lower.includes("выключи режим книги") || lower.includes("останови запись") || lower.includes("хватит записывать")) {
+      if (
+        lower.includes("выключи режим книги") ||
+        lower.includes("останови запись") ||
+        lower.includes("хватит записывать")
+      ) {
         setBookMode(false);
         return;
       }
-      if (lower.includes("включи режим книги") || lower.includes("записывай в книгу") || lower.includes("начни книгу")) {
+      if (
+        lower.includes("включи режим книги") ||
+        lower.includes("записывай в книгу") ||
+        lower.includes("начни книгу")
+      ) {
         setBookMode(true);
       }
       if (lower.includes("сохрани это в книгу") || lower.includes("запиши это в книгу")) {
@@ -275,7 +302,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
     },
     [addToBook, messages],
   );
-       const speakText = useCallback((text: string, resumeAfter = false) => {
+  const speakText = useCallback((text: string, resumeAfter = false) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const chunks = text
@@ -288,168 +315,170 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
     const speakNext = () => {
       if (idx >= chunks.length) {
         setIsSpeaking(false);
-        
-      if (resumeAfter && voiceCallRef.current) {
-        window.setTimeout(() => {
-          startListeningRef.current();
-        }, 250);
-      }
-      return;
-    }
-    const utterance = new SpeechSynthesisUtterance(chunks[idx]);
-    utterance.lang = "ru-RU";
-    const voices = window.speechSynthesis.getVoices();
-    const ruVoice = voices.find((v) => v.lang.toLowerCase().startsWith("ru"));
-    if (ruVoice) utterance.voice = ruVoice;
-    utterance.rate = 1.0;
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => {
-      idx += 1;
-      speakNext();
-    };
-    utterance.onerror = () => {
-      setIsSpeaking(false);
-      if (resumeAfter && voiceCallRef.current) {
-        window.setTimeout(() => startListeningRef.current(), 250);
-      }
-    };
-    window.speechSynthesis.speak(utterance);
-  };
 
-  window.setTimeout(speakNext, 60);
-}, []);
-
-const startListeningRef = useRef<() => void>(() => {});
-
-const startListening = useCallback(async () => {
-  if (typeof window === "undefined") return;
-
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-    setIsSpeaking(false);
-    const unlock = new SpeechSynthesisUtterance(" ");
-    unlock.volume = 0;
-    window.speechSynthesis.speak(unlock);
-  }
-
-  if (recognitionRef.current) {
-    try {
-      recognitionRef.current.stop();
-    } catch {}
-    recognitionRef.current = null;
-    setIsListening(false);
-    return;
-  }
-
-  // Принудительно вызываем системный запрос Chrome на доступ к микрофону
-  try {
-    if (navigator.mediaDevices?.getUserMedia) {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stream.getTracks().forEach((track) => track.stop());
-    }
-  } catch {
-    setCallBanner("Нажмите на значок замка в адресной строке -> Разрешения -> Включите Микрофон.");
-    return;
-  }
-
-  const SpeechRecognitionAPI =
-    (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-
-  if (!SpeechRecognitionAPI) {
-    setCallBanner("Голосовой ввод не поддерживается. Откройте сайт в Google Chrome.");
-    return;
-  }
-
-  try {
-    setCallBanner("");
-    const recognition = new SpeechRecognitionAPI();
-    recognition.lang = "ru-RU";
-    recognition.interimResults = true;
-    recognition.continuous = false;
-
-    let finalTranscript = "";
-
-    recognition.onstart = () => {
-      setIsListening(true);
-      setCallBanner("Слушаю вас... Говорите");
-    };
-
-    recognition.onresult = (event: any) => {
-      let interim = "";
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const piece = event.results[i][0].transcript;
-        if (event.results[i].isFinal) {
-          finalTranscript += piece;
-        } else {
-          interim += piece;
+        if (resumeAfter && voiceCallRef.current) {
+          window.setTimeout(() => {
+            startListeningRef.current();
+          }, 250);
         }
+        return;
       }
-      const preview = (finalTranscript || interim).trim();
-      if (preview) {
-        setCallBanner(`Вы говорите: «${preview}»`);
-      }
+      const utterance = new SpeechSynthesisUtterance(chunks[idx]);
+      utterance.lang = "ru-RU";
+      const voices = window.speechSynthesis.getVoices();
+      const ruVoice = voices.find((v) => v.lang.toLowerCase().startsWith("ru"));
+      if (ruVoice) utterance.voice = ruVoice;
+      utterance.rate = 1.0;
+      utterance.onstart = () => setIsSpeaking(true);
+      utterance.onend = () => {
+        idx += 1;
+        speakNext();
+      };
+      utterance.onerror = () => {
+        setIsSpeaking(false);
+        if (resumeAfter && voiceCallRef.current) {
+          window.setTimeout(() => startListeningRef.current(), 250);
+        }
+      };
+      window.speechSynthesis.speak(utterance);
     };
 
-    recognition.onerror = (event: any) => {
-      setIsListening(false);
-      recognitionRef.current = null;
-      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-        setCallBanner("Разрешите доступ к микрофону в браузере (значок замка вверху).");
-      } else if (event.error === "no-speech") {
-        setCallBanner("Вас не было слышно. Нажмите на микрофон ещё раз.");
-      } else {
-        setCallBanner("Не удалось распознать речь. Нажмите на микрофон снова.");
-      }
-    };
+    window.setTimeout(speakNext, 60);
+  }, []);
 
-    recognition.onend = () => {
-      setIsListening(false);
-      recognitionRef.current = null;
-      const text = finalTranscript.trim();
-      if (!text) return;
+  const startListeningRef = useRef<() => void>(() => {});
 
-      setCallBanner(`Вы сказали: «${text}»`);
-      handleVoiceOrTextCommand(text);
-      if (voiceCallRef.current) {
-        void sendMessage({ role: "user", parts: [{ type: "text", text }] });
-      } else {
-        setInput((prev) => (prev ? `${prev} ${text}` : text));
-      }
-    };
+  const startListening = useCallback(async () => {
+    if (typeof window === "undefined") return;
 
-    recognitionRef.current = recognition;
-    recognition.start();
-  } catch {
-    setIsListening(false);
-    setCallBanner("Не удалось запустить микрофон. Попробуйте обновить страницу.");
-  }
-}, [handleVoiceOrTextCommand, sendMessage]);
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      const unlock = new SpeechSynthesisUtterance(" ");
+      unlock.volume = 0;
+      window.speechSynthesis.speak(unlock);
+    }
 
-useEffect(() => {
-  startListeningRef.current = startListening;
-}, [startListening]);
-
-useEffect(() => {
-  if (!voiceCallOpen) {
-    setCallSeconds(0);
-    setCallBanner("");
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
       } catch {}
       recognitionRef.current = null;
+      setIsListening(false);
+      return;
     }
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
+
+    // Принудительно вызываем системный запрос Chrome на доступ к микрофону
+    try {
+      if (navigator.mediaDevices?.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((track) => track.stop());
+      }
+    } catch {
+      setCallBanner(
+        "Нажмите на значок замка в адресной строке -> Разрешения -> Включите Микрофон.",
+      );
+      return;
     }
-    return;
-  }
+
+    const SpeechRecognitionAPI =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
+    if (!SpeechRecognitionAPI) {
+      setCallBanner("Голосовой ввод не поддерживается. Откройте сайт в Google Chrome.");
+      return;
+    }
+
+    try {
+      setCallBanner("");
+      const recognition = new SpeechRecognitionAPI();
+      recognition.lang = "ru-RU";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      let finalTranscript = "";
+
+      recognition.onstart = () => {
+        setIsListening(true);
+        setCallBanner("Слушаю вас... Говорите");
+      };
+
+      recognition.onresult = (event: any) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += piece;
+          } else {
+            interim += piece;
+          }
+        }
+        const preview = (finalTranscript || interim).trim();
+        if (preview) {
+          setCallBanner(`Вы говорите: «${preview}»`);
+        }
+      };
+
+      recognition.onerror = (event: any) => {
+        setIsListening(false);
+        recognitionRef.current = null;
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          setCallBanner("Разрешите доступ к микрофону в браузере (значок замка вверху).");
+        } else if (event.error === "no-speech") {
+          setCallBanner("Вас не было слышно. Нажмите на микрофон ещё раз.");
+        } else {
+          setCallBanner("Не удалось распознать речь. Нажмите на микрофон снова.");
+        }
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+        recognitionRef.current = null;
+        const text = finalTranscript.trim();
+        if (!text) return;
+
+        setCallBanner(`Вы сказали: «${text}»`);
+        handleVoiceOrTextCommand(text);
+        if (voiceCallRef.current) {
+          void sendMessage({ role: "user", parts: [{ type: "text", text }] });
+        } else {
+          setInput((prev) => (prev ? `${prev} ${text}` : text));
+        }
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch {
+      setIsListening(false);
+      setCallBanner("Не удалось запустить микрофон. Попробуйте обновить страницу.");
+    }
+  }, [handleVoiceOrTextCommand, sendMessage]);
+
+  useEffect(() => {
+    startListeningRef.current = startListening;
+  }, [startListening]);
+
+  useEffect(() => {
+    if (!voiceCallOpen) {
+      setCallSeconds(0);
+      setCallBanner("");
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {}
+        recognitionRef.current = null;
+      }
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      return;
+    }
 
     const timer = window.setInterval(() => setCallSeconds((s) => s + 1), 1000);
     return () => window.clearInterval(timer);
   }, [voiceCallOpen]);
 
-    useEffect(() => {
+  useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
     if (previousStatus.current !== "ready" && status === "ready") {
       const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
@@ -480,16 +509,22 @@ useEffect(() => {
       handleVoiceOrTextCommand(initialText);
       void sendMessage({ role: "user", parts: [{ type: "text", text: initialText }] });
     }
-  }, [connected, handleVoiceOrTextCommand, location.pathname, location.search, navigate, sendMessage]);
+  }, [
+    connected,
+    handleVoiceOrTextCommand,
+    location.pathname,
+    location.search,
+    navigate,
+    sendMessage,
+  ]);
 
-    const [photoDescription, setPhotoDescription] = useState("");
-    const submit = async (event: FormEvent) => {
+  const [photoDescription, setPhotoDescription] = useState("");
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     const text = input.trim();
-    if ((!text && selectedAttachmentIds.length === 0) || isStreaming) return;
+    if ((!text && !photoDescription.trim()) || isStreaming) return;
     setInput("");
     setUploadedPhotoName("");
-    setSelectedAttachmentIds([]);
     const desc = photoDescription;
     setPhotoDescription("");
     if (text) handleVoiceOrTextCommand(text);
@@ -506,7 +541,6 @@ useEffect(() => {
     setShowPlusMenu(false);
     if (!file) return;
     setUploadedPhotoName(`Анализирую фото: ${file.name}…`);
-    setSelectedAttachmentIds([file.name]);
 
     if (file.type.startsWith("image/")) {
       try {
@@ -526,9 +560,9 @@ useEffect(() => {
         }
       } catch {}
     }
-    setUploadedPhotoName(file.name);
+    setUploadedPhotoName("Не удалось распознать фото. Попробуйте другое изображение.");
   };
-    const copyMessage = async (message: UIMessage) => {
+  const copyMessage = async (message: UIMessage) => {
     const text = getMessageText(message);
     if (!text) return;
     await navigator.clipboard.writeText(text);
@@ -555,8 +589,7 @@ useEffect(() => {
   const formatTime = (sec: number) =>
     `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 
-
- if (voiceCallOpen) {
+  if (voiceCallOpen) {
     return (
       <div
         style={{
@@ -576,11 +609,17 @@ useEffect(() => {
           <div style={{ fontSize: "13px", opacity: 0.7 }}>{formatTime(callSeconds)}</div>
           <h2 style={{ fontSize: "22px", margin: "6px 0" }}>Голосовой диалог</h2>
           <p style={{ fontSize: "14px", opacity: 0.85, margin: 0 }}>
-            {isSpeaking ? "Помощник отвечает…" : isListening ? "Слушаю вас…" : "Нажмите на микрофон"}
+            {isSpeaking
+              ? "Помощник отвечает…"
+              : isListening
+                ? "Слушаю вас…"
+                : "Нажмите на микрофон"}
           </p>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "16px" }}>
+        <div
+          style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "16px" }}
+        >
           <button
             type="button"
             onClick={() => void startListening()}
@@ -656,8 +695,9 @@ useEffect(() => {
       </div>
     );
   }
- return (
+  return (
     <div
+      className="aim-chat"
       style={{
         height: "100dvh",
         background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)",
@@ -670,6 +710,7 @@ useEffect(() => {
     >
       {menuOpen && (
         <div
+          className="aim-chat-overlay aim-menu-overlay"
           onClick={() => setMenuOpen(false)}
           style={{
             position: "fixed",
@@ -680,6 +721,7 @@ useEffect(() => {
           }}
         >
           <aside
+            className="aim-chat-sidebar"
             onClick={(e) => e.stopPropagation()}
             style={{
               width: "290px",
@@ -693,13 +735,22 @@ useEffect(() => {
               boxShadow: "4px 0 24px rgba(15, 23, 42, 0.12)",
             }}
           >
-            <div style={{ display: "flex", flexDirection: "column", gap: "18px", overflowY: "auto" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div
+              style={{ display: "flex", flexDirection: "column", gap: "18px", overflowY: "auto" }}
+            >
+              <div
+                style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
+              >
                 <strong style={{ fontSize: "17px" }}>Меню</strong>
                 <button
                   type="button"
                   onClick={() => setMenuOpen(false)}
-                  style={{ border: "none", background: "transparent", cursor: "pointer", padding: "4px" }}
+                  style={{
+                    border: "none",
+                    background: "transparent",
+                    cursor: "pointer",
+                    padding: "4px",
+                  }}
                 >
                   <X size={20} />
                 </button>
@@ -717,7 +768,14 @@ useEffect(() => {
                 }}
               >
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 600, fontSize: "14px", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  <div
+                    style={{
+                      fontWeight: 600,
+                      fontSize: "14px",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                    }}
+                  >
                     {user?.name || user?.email || "Гость"}
                   </div>
                   <div style={{ fontSize: "12px", color: "#64748b" }}>Личный кабинет</div>
@@ -742,7 +800,12 @@ useEffect(() => {
                 ) : (
                   <Link
                     to="/sign-in"
-                    style={{ fontSize: "13px", fontWeight: 600, color: "#2563eb", textDecoration: "none" }}
+                    style={{
+                      fontSize: "13px",
+                      fontWeight: 600,
+                      color: "#2563eb",
+                      textDecoration: "none",
+                    }}
                   >
                     Войти
                   </Link>
@@ -776,7 +839,14 @@ useEffect(() => {
               </button>
 
               <div>
-                <div style={{ fontSize: "12px", fontWeight: 600, color: "#64748b", marginBottom: "8px" }}>
+                <div
+                  style={{
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    color: "#64748b",
+                    marginBottom: "8px",
+                  }}
+                >
                   История бесед
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
@@ -808,7 +878,13 @@ useEffect(() => {
                       }}
                     >
                       <MessageSquare size={15} style={{ flexShrink: 0 }} />
-                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      <span
+                        style={{
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
                         {item.title || "Новая беседа"}
                       </span>
                     </button>
@@ -841,6 +917,7 @@ useEffect(() => {
       )}
       {bookOpen && (
         <div
+          className="aim-chat-overlay aim-dialog-overlay"
           onClick={() => setBookOpen(false)}
           style={{
             position: "fixed",
@@ -854,6 +931,7 @@ useEffect(() => {
           }}
         >
           <div
+            className="aim-chat-dialog"
             onClick={(e) => e.stopPropagation()}
             style={{
               background: "#ffffff",
@@ -867,8 +945,17 @@ useEffect(() => {
               boxShadow: "0 20px 50px rgba(15, 23, 42, 0.18)",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "14px" }}>
-              <strong style={{ fontSize: "18px", display: "flex", alignItems: "center", gap: "8px" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "14px",
+              }}
+            >
+              <strong
+                style={{ fontSize: "18px", display: "flex", alignItems: "center", gap: "8px" }}
+              >
                 <BookOpen size={20} color="#2563eb" /> Книга воспоминаний
               </strong>
               <button
@@ -880,10 +967,20 @@ useEffect(() => {
               </button>
             </div>
 
-            <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: "12px", paddingRight: "4px" }}>
+            <div
+              style={{
+                flex: 1,
+                overflowY: "auto",
+                display: "flex",
+                flexDirection: "column",
+                gap: "12px",
+                paddingRight: "4px",
+              }}
+            >
               {bookChapters.length === 0 ? (
                 <p style={{ color: "#64748b", fontSize: "14px", lineHeight: 1.5 }}>
-                  Здесь будут собираться главы вашей книги. Нажмите «В книгу» под любым ответом помощника или скажите голосом: «Сохрани это в книгу».
+                  Здесь будут собираться главы вашей книги. Нажмите «В книгу» под любым ответом
+                  помощника или скажите голосом: «Сохрани это в книгу».
                 </p>
               ) : (
                 bookChapters.map((chapter, idx) => (
@@ -950,6 +1047,7 @@ useEffect(() => {
 
       {aboutOpen && (
         <div
+          className="aim-chat-overlay aim-dialog-overlay"
           onClick={() => setAboutOpen(false)}
           style={{
             position: "fixed",
@@ -963,6 +1061,7 @@ useEffect(() => {
           }}
         >
           <div
+            className="aim-chat-dialog"
             onClick={(e) => e.stopPropagation()}
             style={{
               background: "#ffffff",
@@ -972,7 +1071,14 @@ useEffect(() => {
               padding: "22px",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "10px",
+              }}
+            >
               <strong style={{ fontSize: "17px" }}>Что умеет помощник</strong>
               <button
                 type="button"
@@ -983,7 +1089,8 @@ useEffect(() => {
               </button>
             </div>
             <p style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.55, color: "#475569" }}>
-              Помощник бережно расспросит о важных событиях жизни, превратит ваши голосовые или текстовые рассказы в связные главы и соберёт их в единую семейную книгу воспоминаний.
+              Помощник бережно расспросит о важных событиях жизни, превратит ваши голосовые или
+              текстовые рассказы в связные главы и соберёт их в единую семейную книгу воспоминаний.
             </p>
           </div>
         </div>
@@ -999,9 +1106,8 @@ useEffect(() => {
           justifyContent: "space-between",
           padding: "12px 16px",
           backdropFilter: "blur(10px)",
-          background:"rgba(232, 244, 255, 0.85)",
-         flexShrink: 0,
-
+          background: "rgba(232, 244, 255, 0.85)",
+          flexShrink: 0,
         }}
       >
         <button
@@ -1027,7 +1133,6 @@ useEffect(() => {
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <span style={{ fontWeight: 600, fontSize: "15.5px", color: "#1e293b" }}>
             {chat.title && chat.title !== "New conversation" ? chat.title : "Книга Семьи"}
-
           </span>
           {bookMode && (
             <span
@@ -1067,7 +1172,8 @@ useEffect(() => {
       </header>
 
       <main
-        style={{ 
+        className="aim-chat-conversation"
+        style={{
           flex: 1,
           overflowY: "auto",
           width: "100%",
@@ -1121,8 +1227,15 @@ useEffect(() => {
               gap: "16px",
             }}
           >
-           <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: "4px" }}>
-                <style>{`
+            <div
+              style={{
+                display: "inline-flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "4px",
+              }}
+            >
+              <style>{`
                   @keyframes chatBotLook {
                     0%, 40%, 100% { transform: translate(0, 0); }
                     45%, 65% { transform: translate(-3px, -1px); }
@@ -1133,58 +1246,58 @@ useEffect(() => {
                     97% { transform: scaleY(0.1); }
                   }
                 `}</style>
-                <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-                  {[0, 1].map((eye) => (
+              <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+                {[0, 1].map((eye) => (
+                  <div
+                    key={eye}
+                    style={{
+                      width: "34px",
+                      height: "34px",
+                      borderRadius: "50%",
+                      background: "#ffffff",
+                      border: "3px solid #2563eb",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      boxShadow: "0 4px 12px rgba(37, 99, 235, 0.16)",
+                      animation: "chatBotBlink 4.5s infinite",
+                    }}
+                  >
                     <div
-                      key={eye}
                       style={{
-                        width: "34px",
-                        height: "34px",
+                        width: "14px",
+                        height: "14px",
                         borderRadius: "50%",
-                        background: "#ffffff",
-                        border: "3px solid #2563eb",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        boxShadow: "0 4px 12px rgba(37, 99, 235, 0.16)",
-                        animation: "chatBotBlink 4.5s infinite",
+                        background: "#1d4ed8",
+                        position: "relative",
+                        animation: "chatBotLook 6s infinite ease-in-out",
                       }}
                     >
                       <div
                         style={{
-                          width: "14px",
-                          height: "14px",
+                          width: "5px",
+                          height: "5px",
                           borderRadius: "50%",
-                          background: "#1d4ed8",
-                          position: "relative",
-                          animation: "chatBotLook 6s infinite ease-in-out",
+                          background: "#ffffff",
+                          position: "absolute",
+                          top: "2px",
+                          left: "3px",
                         }}
-                      >
-                        <div
-                          style={{
-                            width: "5px",
-                            height: "5px",
-                            borderRadius: "50%",
-                            background: "#ffffff",
-                            position: "absolute",
-                            top: "2px",
-                            left: "3px",
-                          }}
-                        />
-                      </div>
+                      />
                     </div>
-                  ))}
-                </div>
-                <div
-                  style={{
-                    width: "22px",
-                    height: "10px",
-                    borderBottom: "3px solid #2563eb",
-                    borderRadius: "0 0 14px 14px",
-                    marginTop: "-2px",
-                  }}
-                />
+                  </div>
+                ))}
               </div>
+              <div
+                style={{
+                  width: "22px",
+                  height: "10px",
+                  borderBottom: "3px solid #2563eb",
+                  borderRadius: "0 0 14px 14px",
+                  marginTop: "-2px",
+                }}
+              />
+            </div>
             <div>
               <h1 style={{ fontSize: "21px", fontWeight: 700, margin: "0 0 6px" }}>
                 О чём расскажете сегодня?
@@ -1193,12 +1306,23 @@ useEffect(() => {
                 Напишите сообщение или нажмите «Голос», чтобы диктовать без рук
               </p>
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "8px", width: "100%", maxWidth: "420px", marginTop: "8px" }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "8px",
+                width: "100%",
+                maxWidth: "420px",
+                marginTop: "8px",
+              }}
+            >
               {suggestions.map((text) => (
                 <button
                   key={text}
                   type="button"
-                  onClick={() => void sendMessage({ role: "user", parts: [{ type: "text", text }] })}
+                  onClick={() =>
+                    void sendMessage({ role: "user", parts: [{ type: "text", text }] })
+                  }
                   style={{
                     border: "1px solid rgba(255, 255, 255, 0.9)",
                     background: "rgba(255, 255, 255, 0.72)",
@@ -1222,6 +1346,7 @@ useEffect(() => {
             return (
               <div
                 key={message.id}
+                className={`aim-chat-message-group ${isUser ? "is-user" : "is-assistant"}`}
                 style={{
                   display: "flex",
                   flexDirection: "column",
@@ -1233,7 +1358,14 @@ useEffect(() => {
                   <MessagePart key={index} part={part} isUser={isUser} />
                 ))}
                 {!isUser && fullText && (
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px", paddingLeft: "2px" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      paddingLeft: "2px",
+                    }}
+                  >
                     <button
                       type="button"
                       onClick={() => void copyMessage(message)}
@@ -1297,6 +1429,7 @@ useEffect(() => {
       </main>
 
       <footer
+        className="aim-chat-composer-footer"
         style={{
           position: "sticky",
           bottom: 0,
@@ -1391,7 +1524,7 @@ useEffect(() => {
           <input
             ref={photoInputRef}
             type="file"
-            accept="image/*,.pdf,.txt,.doc,.docx"
+            accept="image/*"
             style={{ display: "none" }}
             onChange={(e) => void handlePhotoPick(e.target.files)}
           />
@@ -1415,7 +1548,6 @@ useEffect(() => {
                 type="button"
                 onClick={() => {
                   setUploadedPhotoName("");
-                  setSelectedAttachmentIds([]);
                 }}
                 style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer" }}
               >
@@ -1425,6 +1557,7 @@ useEffect(() => {
           )}
 
           <form
+            className="aim-chat-composer"
             onSubmit={(e) => void submit(e)}
             style={{
               display: "flex",
@@ -1514,7 +1647,7 @@ useEffect(() => {
               >
                 <CircleStop size={20} />
               </button>
-            ) : input.trim() || selectedAttachmentIds.length > 0 ? (
+            ) : input.trim() || photoDescription.trim() ? (
               <button
                 type="submit"
                 title="Отправить"

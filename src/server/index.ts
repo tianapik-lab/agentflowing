@@ -131,18 +131,26 @@ app.post("/api/media/describe", async (context) => {
     const buffer = await imageFile.arrayBuffer();
     const imageBytes = [...new Uint8Array(buffer)];
     const aiBinding = context.env.AI as unknown as {
-      run: (model: string, input: Record<string, unknown>) => Promise<{ description?: string; response?: string }>;
+      run: (
+        model: string,
+        input: Record<string, unknown>,
+      ) => Promise<{ description?: string; response?: string }>;
     };
     const res = await aiBinding.run("@cf/llava-hf/llava-1.5-7b-hf", {
       image: imageBytes,
-      prompt: "Describe this photo in Russian in 2-3 warm, detailed sentences: who is in the photo, what they are doing, the setting and mood.",
+      prompt:
+        "Describe this photo in Russian in 2-3 warm, detailed sentences: who is in the photo, what they are doing, the setting and mood.",
       max_tokens: 220,
     });
     const description = (res?.description || res?.response || "").trim();
     return context.json({ data: { description } });
   } catch (err) {
     return context.json(
-      { error: { message: err instanceof Error ? err.message : "Не удалось проанализировать фото." } },
+      {
+        error: {
+          message: err instanceof Error ? err.message : "Не удалось проанализировать фото.",
+        },
+      },
       500,
     );
   }
@@ -159,18 +167,24 @@ app.post("/api/media/generate", async (context) => {
   const auth = createAuth(context.env);
   const sessionResult = await auth.api.getSession({ headers: context.req.raw.headers });
   if (!sessionResult) {
-    return context.json({ error: { message: "Войдите в аккаунт, чтобы создавать изображения." } }, 401);
+    return context.json(
+      { error: { message: "Войдите в аккаунт, чтобы создавать изображения." } },
+      401,
+    );
   }
 
   const body = await context.req
     .json<{ mode?: string; prompt?: string; sourceImage?: string | null }>()
-    .catch(() => ({}));
+    .catch((): { mode?: string; prompt?: string; sourceImage?: string | null } => ({}));
 
-    const mode = body.mode === "video" ? "video" : body.mode === "voice" ? "voice" : "photo";
+  const mode = body.mode === "video" ? "video" : body.mode === "voice" ? "voice" : "photo";
 
   const userPrompt = (body.prompt ?? "").trim();
   if (!userPrompt && !body.sourceImage) {
-    return context.json({ error: { message: "Введите описание или прикрепите исходное фото." } }, 400);
+    return context.json(
+      { error: { message: "Введите описание или прикрепите исходное фото." } },
+      400,
+    );
   }
 
   if (mode === "video") {
@@ -189,7 +203,7 @@ app.post("/api/media/generate", async (context) => {
     activeOrganizationId: sessionResult.session.activeOrganizationId,
   });
 
-    const cost = mode === "voice" ? 3 : 5;
+  const cost = mode === "voice" ? 3 : 5;
 
   const balanceRow = await context.env.DB.prepare(
     `SELECT COALESCE(SUM(delta), 0) AS balance FROM credit_ledger WHERE organization_id = ?`,
@@ -209,20 +223,28 @@ app.post("/api/media/generate", async (context) => {
     );
   }
 
-    if (mode === "voice") {
+  if (mode === "voice") {
     try {
       const ttsBinding = context.env.AI as unknown as {
         run: (model: string, input: Record<string, unknown>) => Promise<unknown>;
       };
-       const audioRes = (await ttsBinding.run("@cf/deepgram/aura-1", {
+      const audioRes = (await ttsBinding.run("@cf/deepgram/aura-1", {
         text: userPrompt,
       })) as { audio?: string } | ReadableStream | ArrayBuffer | Uint8Array;
-   let audioUrl = "";
+      let audioUrl = "";
 
-  if (audioRes && typeof audioRes === "object" && "audio" in audioRes && typeof audioRes.audio === "string") {
-     audioUrl = `data:audio/wav;base64,${audioRes.audio}`;
-  
-      } else if (audioRes instanceof ReadableStream || audioRes instanceof Uint8Array || audioRes instanceof ArrayBuffer) {
+      if (
+        audioRes &&
+        typeof audioRes === "object" &&
+        "audio" in audioRes &&
+        typeof audioRes.audio === "string"
+      ) {
+        audioUrl = `data:audio/wav;base64,${audioRes.audio}`;
+      } else if (
+        audioRes instanceof ReadableStream ||
+        audioRes instanceof Uint8Array ||
+        audioRes instanceof ArrayBuffer
+      ) {
         const buffer =
           audioRes instanceof ReadableStream
             ? await new Response(audioRes).arrayBuffer()
@@ -232,14 +254,16 @@ app.post("/api/media/generate", async (context) => {
         const bytes = new Uint8Array(buffer);
         let binary = "";
         for (let i = 0; i < bytes.byteLength; i += 1) {
-          binary += String.fromCharCode(bytes[i]);
+          binary += String.fromCharCode(bytes[i] ?? 0);
         }
-         audioUrl = `data:audio/wav;base64,${btoa(binary)}`;
-
+        audioUrl = `data:audio/wav;base64,${btoa(binary)}`;
       }
 
       if (!audioUrl) {
-        return context.json({ error: { message: "Не удалось озвучить текст. Попробуйте сократить фразу." } }, 502);
+        return context.json(
+          { error: { message: "Не удалось озвучить текст. Попробуйте сократить фразу." } },
+          502,
+        );
       }
 
       const ledgerId = `ledger_voice_${crypto.randomUUID()}`;
@@ -262,7 +286,10 @@ app.post("/api/media/generate", async (context) => {
       return context.json(
         {
           error: {
-            message: err instanceof Error ? `Ошибка озвучки: ${err.message}` : "Не удалось озвучить текст.",
+            message:
+              err instanceof Error
+                ? `Ошибка озвучки: ${err.message}`
+                : "Не удалось озвучить текст.",
           },
         },
         500,
@@ -270,7 +297,7 @@ app.post("/api/media/generate", async (context) => {
     }
   }
 
-const aiBinding = context.env.AI as unknown as {
+  const aiBinding = context.env.AI as unknown as {
     run: (model: string, input: Record<string, unknown>) => Promise<unknown>;
   };
 
@@ -283,7 +310,6 @@ const aiBinding = context.env.AI as unknown as {
             role: "system",
             content:
               "Convert the user's Russian image request into a precise, vivid English prompt for Flux image generation. Describe the main subject, appearance, style, and mood clearly (for example, 'баба яга' = 'scary old Slavic folklore witch with crooked nose and wild gray hair in a dark mystical forest'). Focus strictly on what the user asked for. Return ONLY the English prompt.",
-
           },
           { role: "user", content: userPrompt },
         ],
@@ -303,9 +329,18 @@ const aiBinding = context.env.AI as unknown as {
     });
 
     let dataUrl = "";
-    if (rawResult && typeof rawResult === "object" && "image" in rawResult && typeof (rawResult as { image?: unknown }).image === "string") {
+    if (
+      rawResult &&
+      typeof rawResult === "object" &&
+      "image" in rawResult &&
+      typeof (rawResult as { image?: unknown }).image === "string"
+    ) {
       dataUrl = `data:image/jpeg;base64,${(rawResult as { image: string }).image}`;
-    } else if (rawResult instanceof ReadableStream || rawResult instanceof Uint8Array || rawResult instanceof ArrayBuffer) {
+    } else if (
+      rawResult instanceof ReadableStream ||
+      rawResult instanceof Uint8Array ||
+      rawResult instanceof ArrayBuffer
+    ) {
       const buffer =
         rawResult instanceof ReadableStream
           ? await new Response(rawResult).arrayBuffer()
@@ -315,13 +350,16 @@ const aiBinding = context.env.AI as unknown as {
       const bytes = new Uint8Array(buffer);
       let binary = "";
       for (let i = 0; i < bytes.byteLength; i += 1) {
-        binary += String.fromCharCode(bytes[i]);
+        binary += String.fromCharCode(bytes[i] ?? 0);
       }
       dataUrl = `data:image/png;base64,${btoa(binary)}`;
     }
 
     if (!dataUrl) {
-      return context.json({ error: { message: "Нейросеть не вернула изображение. Попробуйте изменить описание." } }, 502);
+      return context.json(
+        { error: { message: "Нейросеть не вернула изображение. Попробуйте изменить описание." } },
+        502,
+      );
     }
 
     const ledgerId = `ledger_photo_${crypto.randomUUID()}`;

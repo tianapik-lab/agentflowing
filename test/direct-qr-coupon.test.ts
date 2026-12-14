@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { app } from "../src/server";
+import { DEFAULT_PLANS } from "../src/shared/config";
 import {
   getCouponByCode,
   getCouponState,
@@ -18,6 +19,11 @@ import {
   selectMaximumDiscountRateBps,
 } from "../src/server/modules/billing/direct-qr-service";
 import { processStripeEvent } from "../src/server/modules/billing/stripe";
+
+const PRO_PLAN = DEFAULT_PLANS.find((plan) => plan.id === "pro")!;
+const PRO_CREDITS = PRO_PLAN.credits;
+const PRO_PRICE_MINOR = Math.round(PRO_PLAN.monthlyPrice * 100);
+const PRO_DISCOUNTED_MINOR = calculateDiscountedMinorAmount(PRO_PRICE_MINOR, 2_500);
 
 const migrationFiles = import.meta.glob("../migrations/*.sql", {
   eager: true,
@@ -346,7 +352,7 @@ describe("direct QR coupon checkout", () => {
     });
 
     const request = stripe.created[0]!;
-    expect(Number(request.body.get("amount"))).toBe(2_175);
+    expect(Number(request.body.get("amount"))).toBe(PRO_DISCOUNTED_MINOR);
     expect(request.body.has("coupon")).toBe(false);
     expect(request.body.has("promotion_code")).toBe(false);
     expect(
@@ -358,9 +364,9 @@ describe("direct QR coupon checkout", () => {
     ).toBe(true);
 
     expect(await orderRow(checkout.orderId)).toMatchObject({
-      amount: 2_175,
-      baseAmount: 2_900,
-      discountAmount: 725,
+      amount: PRO_DISCOUNTED_MINOR,
+      baseAmount: PRO_PRICE_MINOR,
+      discountAmount: PRO_PRICE_MINOR - PRO_DISCOUNTED_MINOR,
       discountRateBps: 2_500,
     });
   });
@@ -401,7 +407,7 @@ describe("direct QR coupon checkout", () => {
       redeemedAt: expect.any(Number),
     });
     expect(await orderRow(checkout.orderId)).toMatchObject({ status: "paid" });
-    expect(await balance(workspace.organizationId)).toBe(5_000);
+    expect(await balance(workspace.organizationId)).toBe(PRO_CREDITS);
     expect(
       await env.DB.prepare(
         `SELECT COUNT(*) AS count FROM credit_ledger
@@ -443,7 +449,7 @@ describe("direct QR coupon checkout", () => {
     );
     expect(await couponRow(coupon.id)).toMatchObject({ status: "used" });
     expect(await orderRow(checkout.orderId)).toMatchObject({ status: "paid" });
-    expect(await balance(workspace.organizationId)).toBe(5_000);
+    expect(await balance(workspace.organizationId)).toBe(PRO_CREDITS);
   });
 
   it("releases reservations for failed and canceled payment intents", async () => {
@@ -580,7 +586,7 @@ describe("direct QR coupon checkout", () => {
       redeemedByUserId: paidWorkspace.userId,
     });
     expect(await orderRow(paidCheckout.orderId)).toMatchObject({ status: "paid" });
-    expect(await balance(paidWorkspace.organizationId)).toBe(5_000);
+    expect(await balance(paidWorkspace.organizationId)).toBe(PRO_CREDITS);
 
     // A late failure/release signal must not reopen a coupon after payment won.
     await failDirectQrOrder(env, paidCheckout.orderId);
@@ -613,7 +619,7 @@ describe("direct QR coupon checkout", () => {
       redeemedByUserId: workspace.userId,
     });
     expect(await orderRow(checkout.orderId)).toMatchObject({ status: "paid" });
-    expect(await balance(workspace.organizationId)).toBe(5_000);
+    expect(await balance(workspace.organizationId)).toBe(PRO_CREDITS);
     expect(
       await env.DB.prepare(
         `SELECT COUNT(*) AS count FROM credit_ledger
@@ -833,7 +839,9 @@ describe("direct QR coupon checkout", () => {
       expect(await orderRow(order!.id)).toMatchObject({
         status: status === "succeeded" ? "paid" : "failed",
       });
-      expect(await balance(workspace.organizationId)).toBe(status === "succeeded" ? 5000 : 0);
+      expect(await balance(workspace.organizationId)).toBe(
+        status === "succeeded" ? PRO_CREDITS : 0,
+      );
       expect(cancel).toHaveBeenCalledTimes(status === "succeeded" ? 0 : 1);
     },
   );
@@ -904,7 +912,7 @@ describe("direct QR coupon checkout", () => {
       redeemedByUserId: workspace.userId,
     });
     expect(await orderRow(checkout.orderId)).toMatchObject({ status: "paid" });
-    expect(await balance(workspace.organizationId)).toBe(5_000);
+    expect(await balance(workspace.organizationId)).toBe(PRO_CREDITS);
   });
 
   it("persists a recovered payable intent and retries cancellation on the next sweep", async () => {
@@ -1075,7 +1083,7 @@ describe("direct QR coupon checkout", () => {
           reservationId: checkout.orderId,
         });
         expect(await orderRow(checkout.orderId)).toMatchObject({ status: "paid" });
-        expect(await balance(organization.id)).toBe(startingBalance + 5000);
+        expect(await balance(organization.id)).toBe(startingBalance + PRO_CREDITS);
         expect(await (await read(`/api/external/coupons/${coupon.code}`)).json()).toMatchObject({
           status: "used",
           usageState: "redeemed",
@@ -1140,11 +1148,11 @@ describe("direct QR coupon checkout", () => {
       .bind(workspace.organizationId, `stripe:direct_qr:${paid.id}`)
       .all<{ delta: number }>();
     expect(ledgerRows.results).toHaveLength(1);
-    expect(ledgerRows.results[0]?.delta).toBe(5_000);
+    expect(ledgerRows.results[0]?.delta).toBe(PRO_CREDITS);
     expect(await couponRow(coupon.id)).toMatchObject({
       status: "used",
       reservationId: checkout.orderId,
     });
-    expect(await balance(workspace.organizationId)).toBe(5_000);
+    expect(await balance(workspace.organizationId)).toBe(PRO_CREDITS);
   });
 });

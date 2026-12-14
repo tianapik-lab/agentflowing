@@ -199,26 +199,6 @@ export function SettingsPage() {
     }
   };
 
-  const uploadFile = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const fileInput = form.elements.namedItem("file");
-    if (!(fileInput instanceof HTMLInputElement) || !fileInput.files?.[0]) return;
-    const body = new FormData();
-    body.set("file", fileInput.files[0]);
-    setBusy("upload");
-    setError("");
-    try {
-      await apiRequest("/api/files", { method: "POST", body });
-      form.reset();
-      await load();
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t("Could not upload file"));
-    } finally {
-      setBusy("");
-    }
-  };
-
   const deleteFile = async (fileId: string) => {
     if (!window.confirm(t("Delete this file from the workspace?"))) return;
     setBusy(fileId);
@@ -426,18 +406,9 @@ export function SettingsPage() {
               <p>{t("R2-backed assets, isolated by workspace")}</p>
             </div>
           </div>
-          <form className="upload-form" onSubmit={uploadFile}>
-            <input
-              accept=".txt,.md,.csv,.json,.pdf,image/png,image/jpeg,image/webp"
-              name="file"
-              required
-              type="file"
-            />
-            <button className="button button-dark" disabled={busy === "upload"} type="submit">
-              {busy === "upload" ? <LoaderCircle className="spin" size={14} /> : <Plus size={14} />}
-              {t("Upload")}
-            </button>
-          </form>
+          <p className="resource-empty">
+            Файловое хранилище пока не подключено. Основные инструменты AI Мир работают без него.
+          </p>
           <div className="resource-list file-list">
             {files.map((item) => (
               <div key={item.id}>

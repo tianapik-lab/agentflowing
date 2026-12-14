@@ -36,7 +36,10 @@ fileRoutes.post("/", async (context) => {
     return context.json({ data: created }, 201);
   } catch (error) {
     if (error instanceof FileValidationError) {
-      return context.json({ error: error.code, message: error.message }, 400);
+      return context.json(
+        { error: error.code, message: error.message },
+        error.code === "storage_unavailable" ? 503 : 400,
+      );
     }
     throw error;
   }
