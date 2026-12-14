@@ -4847,3 +4847,52 @@ button {
   cursor: not-allowed;
   opacity: .58;
 }
+
+
+/* AI Мир — polished chat navigation and modal surfaces */
+.aim-chat .aim-chat-overlay {
+  background: rgba(4, 6, 24, .76) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.aim-chat .aim-chat-sidebar {
+  background: linear-gradient(180deg, rgba(25,27,63,.98), rgba(13,17,43,.99)) !important;
+  color: #f8f7ff !important;
+  border-right: 1px solid rgba(190,171,255,.2) !important;
+  box-shadow: 18px 0 55px rgba(0,0,0,.32) !important;
+}
+.aim-chat .aim-chat-sidebar strong { color: #fff !important; }
+.aim-chat .aim-chat-sidebar button,
+.aim-chat .aim-chat-sidebar a { transition: background .18s ease, border-color .18s ease, color .18s ease; }
+.aim-chat .aim-chat-sidebar button:hover,
+.aim-chat .aim-chat-sidebar a:hover {
+  background: rgba(160,135,255,.13) !important;
+  border-color: rgba(190,171,255,.28) !important;
+}
+.aim-chat .aim-chat-dialog {
+  background: linear-gradient(155deg, rgba(31,34,76,.99), rgba(15,19,49,.99)) !important;
+  color: #f8f7ff !important;
+  border: 1px solid rgba(198,181,255,.24) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 28px 90px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.08) !important;
+  overflow: hidden;
+}
+.aim-chat .aim-chat-dialog strong { color: #fff !important; }
+.aim-chat .aim-chat-dialog p { color: #c8c6dc !important; }
+.aim-chat .aim-chat-dialog [style*="#f8fafc"] {
+  background: rgba(255,255,255,.07) !important;
+  border: 1px solid rgba(205,196,255,.14);
+  color: #f5f2ff !important;
+}
+.aim-chat .aim-chat-dialog button {
+  border-color: rgba(205,196,255,.2) !important;
+}
+.aim-chat .aim-chat-dialog button:focus-visible,
+.aim-chat .aim-chat-sidebar button:focus-visible {
+  outline: 2px solid #bba7ff;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .aim-chat .aim-chat-dialog { max-height: 88dvh !important; padding: 17px !important; border-radius: 18px !important; }
+  .aim-chat .aim-chat-sidebar { max-width: 88vw !important; }
+}
