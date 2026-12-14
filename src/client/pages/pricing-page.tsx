@@ -1,10 +1,31 @@
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { authClient } from "../auth-client";
+import { DirectQrReturn } from "../components/direct-qr-return";
 
 export function PricingPage() {
   const { data: session } = authClient.useSession();
   const startHref = session?.user ? "/app/new" : "/sign-up?redirect=%2Fapp%2Fnew";
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  if (params.get("checkout") === "qr-return") {
+    return (
+      <div className="aim-pricing">
+        <header className="aim-pricing-header">
+          <Link to="/" className="aim-pricing-brand">
+            <Sparkles size={19} />
+            <span>AI Мир</span>
+          </Link>
+          <Link to="/" className="aim-pricing-back">
+            <ArrowLeft size={15} /> На главную
+          </Link>
+        </header>
+        <main className="aim-pricing-main">
+          <DirectQrReturn paymentIntentId={params.get("payment_intent") ?? ""} />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="aim-pricing">
