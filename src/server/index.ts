@@ -175,7 +175,7 @@ app.post("/api/media/generate", async (context) => {
 
   const body = await context.req
     .json<{ mode?: string; prompt?: string; sourceImage?: string | null }>()
-    .catch(() => ({}));
+    .catch((): { mode?: string; prompt?: string; sourceImage?: string | null } => ({}));
 
   const mode = body.mode === "video" ? "video" : body.mode === "voice" ? "voice" : "photo";
 
@@ -254,7 +254,7 @@ app.post("/api/media/generate", async (context) => {
         const bytes = new Uint8Array(buffer);
         let binary = "";
         for (let i = 0; i < bytes.byteLength; i += 1) {
-          binary += String.fromCharCode(bytes[i]);
+          binary += String.fromCharCode(bytes[i] ?? 0);
         }
         audioUrl = `data:audio/wav;base64,${btoa(binary)}`;
       }
