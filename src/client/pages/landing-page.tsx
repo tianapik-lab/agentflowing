@@ -8,7 +8,7 @@ import { authClient } from "../auth-client";
 
 const tools = [
   { title: "Книга семьи", text: "Собирайте дорогие сердцу истории в красивую книгу воспоминаний.", icon: BookHeart, href: "/app/new?q=" + encodeURIComponent("Помоги создать книгу семьи"), tag: "Истории и память", tone: "lavender" },
-  { title: "AI-фотостудия", text: "Меняйте фотографии, пробуйте новые образы и создавайте особенные кадры.", icon: Camera, href: "/app/photo", tag: "Фото и образы", tone: "pink" },
+  { title: "AI-фотостудия", text: "Меняйте фотографии, пробуйте новые образы и создавайте особенные кадры.", icon: Camera, href: "/app/image", tag: "Фото и образы", tone: "pink" },
   { title: "Создание изображений", text: "Превращайте идеи и описания в уникальные изображения.", icon: ImagePlus, href: "/app/photo", tag: "Воображение без границ", tone: "blue" },
   { title: "Голосовые истории", text: "Озвучивайте тексты и создавайте аудиоистории.", icon: AudioLines, href: "/app/voice", tag: "Звук и голос", tone: "cyan" },
 ];
