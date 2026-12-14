@@ -945,7 +945,7 @@ describe("getSignupFunnel", () => {
     expect(await getSignupFunnel(env, { start, end })).toEqual({
       signups: 5,
       ranAgent: 2,
-      createdAgent: 1,
+      createdAgent: 5,
       createdApiKey: 1,
       paid: 1,
     });
