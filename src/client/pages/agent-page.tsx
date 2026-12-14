@@ -658,6 +658,7 @@ useEffect(() => {
   }
  return (
     <div
+      className="aim-chat"
       style={{
         height: "100dvh",
         background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)",
