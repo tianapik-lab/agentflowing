@@ -4896,3 +4896,122 @@ button {
   .aim-chat .aim-chat-dialog { max-height: 88dvh !important; padding: 17px !important; border-radius: 18px !important; }
   .aim-chat .aim-chat-sidebar { max-width: 88vw !important; }
 }
+
+
+/* AI Мир — conversation canvas and message composer */
+.aim-chat .aim-chat-conversation {
+  width: min(100%, 820px) !important;
+  padding: clamp(18px, 3vw, 30px) clamp(14px, 3vw, 24px) 34px !important;
+  gap: 22px !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(127, 100, 235, .09), transparent 48%),
+    transparent !important;
+  scrollbar-color: rgba(169, 150, 235, .35) transparent;
+}
+.aim-chat .aim-chat-message-group {
+  width: 100%;
+  gap: 9px !important;
+}
+.aim-chat .aim-chat-message {
+  max-width: min( min(82%, 680px), 100%) !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.aim-chat .aim-chat-message-user {
+  padding: 13px 17px !important;
+  color: #fff !important;
+  background: linear-gradient(135deg, rgba(126, 99, 230, .96), rgba(83, 112, 220, .96)) !important;
+  border: 1px solid rgba(218, 208, 255, .25);
+  border-radius: 20px 20px 5px 20px !important;
+  box-shadow: 0 10px 28px rgba(64, 63, 150, .22), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  font-size: 15px !important;
+  line-height: 1.65 !important;
+}
+.aim-chat .aim-chat-message-assistant {
+  max-width: min(100%, 740px) !important;
+  padding: 5px 2px !important;
+  color: #f1efff !important;
+  font-size: 15.5px !important;
+  line-height: 1.78 !important;
+  letter-spacing: .005em;
+}
+.aim-chat .aim-chat-tool-card {
+  width: min(100%, 460px);
+  padding: 12px 15px !important;
+  border: 1px solid rgba(190, 171, 255, .2) !important;
+  border-radius: 15px !important;
+  color: #e9e3ff !important;
+  background: linear-gradient(145deg, rgba(146, 119, 239, .13), rgba(255,255,255,.045)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+.aim-chat .aim-chat-composer-footer {
+  padding: 16px 14px max(18px, env(safe-area-inset-bottom)) !important;
+  background: linear-gradient(180deg, rgba(8,11,32,0), rgba(8,11,32,.9) 28%, #080b20 100%) !important;
+}
+.aim-chat .aim-chat-composer {
+  gap: 9px !important;
+  padding: 8px 9px !important;
+  border: 1px solid rgba(192, 176, 255, .26);
+  border-radius: 25px !important;
+  background: linear-gradient(145deg, rgba(34, 36, 79, .96), rgba(17, 22, 55, .98)) !important;
+  box-shadow: 0 14px 42px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08) !important;
+  backdrop-filter: blur(20px);
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.aim-chat .aim-chat-composer:focus-within {
+  border-color: rgba(174, 151, 255, .68);
+  box-shadow: 0 0 0 3px rgba(145, 116, 255, .1), 0 16px 44px rgba(0,0,0,.3) !important;
+}
+.aim-chat .aim-chat-composer input {
+  min-height: 40px;
+  font-size: 14px !important;
+  color: #f8f7ff !important;
+}
+.aim-chat .aim-chat-composer input::placeholder {
+  color: #a6a4c2 !important;
+}
+.aim-chat .aim-chat-composer > button {
+  transition: transform .16s ease, filter .16s ease, background .16s ease;
+}
+.aim-chat .aim-chat-composer > button:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+.aim-chat .aim-chat-composer > button:first-child {
+  color: #ded6ff !important;
+  background: rgba(174, 154, 255, .13) !important;
+  border: 1px solid rgba(190, 171, 255, .16) !important;
+}
+.aim-chat .aim-chat-composer > button:last-child {
+  color: #fff !important;
+  background: linear-gradient(135deg, #9878f6, #6288f4 58%, #c078df) !important;
+  box-shadow: 0 5px 18px rgba(126, 99, 230, .3);
+}
+.aim-chat .aim-chat-composer > button:focus-visible {
+  outline: 2px solid #c6b5ff;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .aim-chat .aim-chat-conversation {
+    padding: 16px 13px 24px !important;
+    gap: 18px !important;
+  }
+  .aim-chat .aim-chat-message-user {
+    max-width: 88% !important;
+    padding: 11px 14px !important;
+    font-size: 14px !important;
+  }
+  .aim-chat .aim-chat-message-assistant {
+    font-size: 14.5px !important;
+  }
+  .aim-chat .aim-chat-composer-footer {
+    padding: 10px 10px max(14px, env(safe-area-inset-bottom)) !important;
+  }
+  .aim-chat .aim-chat-composer {
+    gap: 5px !important;
+    padding: 6px !important;
+  }
+  .aim-chat .aim-chat-composer input {
+    font-size: 13px !important;
+  }
+}
