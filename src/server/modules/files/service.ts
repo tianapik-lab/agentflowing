@@ -38,6 +38,10 @@ export class AttachmentValidationError extends Error {
 
 const TEXT_CONTEXT_TYPES = new Set(["application/json", "text/csv", "text/markdown", "text/plain"]);
 
+function getFileBucket(env: Env): R2Bucket | undefined {
+  return Reflect.get(env, "FILES") as R2Bucket | undefined;
+}
+
 export async function loadAttachmentContext(params: {
   env: Env;
   organizationId: string;
@@ -89,9 +93,14 @@ export async function loadAttachmentContext(params: {
     );
   }
 
+  const bucket = getFileBucket(params.env);
+  if (!bucket) {
+    throw new AttachmentValidationError("File attachments are not enabled on this site yet", "attachment_not_found");
+  }
+
   const documents = await Promise.all(
     orderedAssets.map(async (asset) => {
-      const object = await params.env.FILES.get(asset.key);
+      const object = await bucket.get(asset.key);
       if (!object) {
         throw new AttachmentValidationError("An attachment is missing", "attachment_not_found");
       }
@@ -131,10 +140,15 @@ export async function uploadAsset(params: {
     );
   }
 
+  const bucket = getFileBucket(params.env);
+  if (!bucket) {
+    throw new FileValidationError("Загрузка файлов пока не подключена на сайте.", "unsupported_file_type");
+  }
+
   const id = crypto.randomUUID();
   const name = safeFilename(params.file.name);
   const key = `${params.organizationId}/${new Date().toISOString().slice(0, 10)}/${id}-${name}`;
-  await params.env.FILES.put(key, params.file, {
+  await bucket.put(key, params.file, {
     httpMetadata: { contentType },
     customMetadata: {
       assetId: id,
@@ -160,12 +174,13 @@ export async function uploadAsset(params: {
     if (!created) throw new Error("File metadata was not created");
     return created;
   } catch (error) {
-    await params.env.FILES.delete(key);
+    await bucket.delete(key);
     throw error;
   }
 }
 
 export function listAssets(env: Env, organizationId: string) {
+  if (!getFileBucket(env)) return Promise.resolve([]);
   return createDatabase(env)
     .select()
     .from(fileAsset)
@@ -187,7 +202,9 @@ export async function getAsset(env: Env, organizationId: string, assetId: string
     )
     .limit(1);
   if (!asset) return null;
-  const object = await env.FILES.get(asset.key);
+  const bucket = getFileBucket(env);
+  if (!bucket) return null;
+  const object = await bucket.get(asset.key);
   return object ? { asset, object } : null;
 }
 
@@ -204,10 +221,12 @@ export async function deleteAsset(env: Env, organizationId: string, assetId: str
     )
     .limit(1);
   if (!asset) return false;
+  const bucket = getFileBucket(env);
+  if (!bucket) return false;
   await createDatabase(env)
     .update(fileAsset)
     .set({ status: "deleted", deletedAt: new Date() })
     .where(eq(fileAsset.id, asset.id));
-  await env.FILES.delete(asset.key);
+  await bucket.delete(asset.key);
   return true;
 }
