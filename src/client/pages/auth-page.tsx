@@ -20,13 +20,13 @@ function AuthLayout({ children }: { children: ReactNode }) {
     <>   <style>{`
         .auth-page {
           min-height: 100dvh;
-          background: linear-gradient(180deg, #f4f9fc 0%, #ffffff 55%, #e5f6f0 100%) !important;
-          color: #111827 !important;
+          background: radial-gradient(ellipse at 80% 20%, rgba(125,84,218,.22), transparent 36%), linear-gradient(135deg, #080b20 0%, #11132f 55%, #0a1026 100%) !important;
+          color: #f8f7ff !important;
         }
          .auth-story {
-          background: linear-gradient(180deg, #b8ecfa 0%, #e7ddf7 100%) !important;
-          color: #111827 !important;
-          border-bottom: 1px solid rgba(17, 24, 39, 0.06) !important;
+          background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.025)) !important;
+          color: #f8f7ff !important;
+          border-bottom: 1px solid rgba(205,196,255,.16) !important;
           padding: 20px 20px 24px !important;
           min-height: auto !important;
         }
@@ -34,54 +34,54 @@ function AuthLayout({ children }: { children: ReactNode }) {
         .auth-story h1,
         .auth-story p,
         .auth-story .mir-brand-name {
-          color: #111827 !important;
+          color: #f8f7ff !important;
         }
         .auth-story .eyebrow,
         .auth-form-card .eyebrow {
-          color: #2563eb !important;
+          color: #c5aaff !important;
         }
        .auth-story select,
         .auth-story button {
-          color: #111827 !important;
-          background: rgba(255, 255, 255, 0.78) !important;
-          border: 1px solid rgba(17, 24, 39, 0.12) !important;
+          color: #f8f7ff !important;
+          background: rgba(255, 255, 255, 0.07) !important;
+          border: 1px solid rgba(211,202,255,.2) !important;
         }
 
          .auth-proof span {
-          background: rgba(255, 255, 255, 0.8) !important;
-          color: #1e293b !important;
-          border: 1px solid #ffffff !important;
+          background: rgba(255, 255, 255, 0.06) !important;
+          color: #e8e1ff !important;
+          border: 1px solid rgba(205,196,255,.18) !important;
         }
           .auth-proof span {
-          background: rgba(255, 255, 255, 0.8) !important;
-          color: #1e293b !important;
-          border: 1px solid #ffffff !important;
+          background: rgba(255, 255, 255, 0.06) !important;
+          color: #e8e1ff !important;
+          border: 1px solid rgba(205,196,255,.18) !important;
         }
         .auth-form-panel {
           background: transparent !important;
           padding: 16px 16px 28px !important;
-          align-items: flex-start !important;
+          align-items: center !important;
         }
 
 
         .auth-form-card {
-          background: rgba(255, 255, 255, 0.95) !important;
-          border: 1px solid rgba(226, 232, 240, 0.9) !important;
-          box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06) !important;
-          color: #111827 !important;
+          background: linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.035)) !important;
+          border: 1px solid rgba(205,196,255,.2) !important;
+          box-shadow: 0 18px 50px rgba(3,6,21,.3), inset 0 1px 0 rgba(255,255,255,.08) !important;
+          color: #f8f7ff !important;
         }
         .auth-lock {
-          background: #e0f2fe !important;
-          color: #2563eb !important;
+          background: linear-gradient(145deg, #9778f4, #527edb) !important;
+          color: #c5aaff !important;
         }
         .auth-form-card .button {
-          background: #1d4ed8 !important;
+          background: linear-gradient(105deg, #8c69f5, #6487ff 55%, #cb78db) !important;
           color: #ffffff !important;
           border: none !important;
         }
         .auth-switch a,
         .auth-label-row a {
-          color: #2563eb !important;
+          color: #c5aaff !important;
         }
       `}</style>
 
