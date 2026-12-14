@@ -671,6 +671,7 @@ useEffect(() => {
     >
       {menuOpen && (
         <div
+          className="aim-chat-overlay aim-menu-overlay"
           onClick={() => setMenuOpen(false)}
           style={{
             position: "fixed",
@@ -681,6 +682,7 @@ useEffect(() => {
           }}
         >
           <aside
+            className="aim-chat-sidebar"
             onClick={(e) => e.stopPropagation()}
             style={{
               width: "290px",
@@ -842,6 +844,7 @@ useEffect(() => {
       )}
       {bookOpen && (
         <div
+          className="aim-chat-overlay aim-dialog-overlay"
           onClick={() => setBookOpen(false)}
           style={{
             position: "fixed",
@@ -855,6 +858,7 @@ useEffect(() => {
           }}
         >
           <div
+            className="aim-chat-dialog"
             onClick={(e) => e.stopPropagation()}
             style={{
               background: "#ffffff",
@@ -951,6 +955,7 @@ useEffect(() => {
 
       {aboutOpen && (
         <div
+          className="aim-chat-overlay aim-dialog-overlay"
           onClick={() => setAboutOpen(false)}
           style={{
             position: "fixed",
@@ -964,6 +969,7 @@ useEffect(() => {
           }}
         >
           <div
+            className="aim-chat-dialog"
             onClick={(e) => e.stopPropagation()}
             style={{
               background: "#ffffff",
