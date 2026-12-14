@@ -207,7 +207,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
   const [connected, setConnected] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState("");
   const [savedMessageId, setSavedMessageId] = useState("");
-  const [selectedAttachmentIds, setSelectedAttachmentIds] = useState<string[]>([]);
   const [uploadedPhotoName, setUploadedPhotoName] = useState("");
   const [showPlusMenu, setShowPlusMenu] = useState(false);
 
@@ -530,10 +529,9 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const text = input.trim();
-    if ((!text && selectedAttachmentIds.length === 0) || isStreaming) return;
+    if ((!text && !photoDescription.trim()) || isStreaming) return;
     setInput("");
     setUploadedPhotoName("");
-    setSelectedAttachmentIds([]);
     const desc = photoDescription;
     setPhotoDescription("");
     if (text) handleVoiceOrTextCommand(text);
@@ -550,7 +548,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
     setShowPlusMenu(false);
     if (!file) return;
     setUploadedPhotoName(`Анализирую фото: ${file.name}…`);
-    setSelectedAttachmentIds([file.name]);
 
     if (file.type.startsWith("image/")) {
       try {
@@ -1534,7 +1531,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
           <input
             ref={photoInputRef}
             type="file"
-            accept="image/*,.pdf,.txt,.doc,.docx"
+            accept="image/*"
             style={{ display: "none" }}
             onChange={(e) => void handlePhotoPick(e.target.files)}
           />
@@ -1658,7 +1655,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
               >
                 <CircleStop size={20} />
               </button>
-            ) : input.trim() || selectedAttachmentIds.length > 0 ? (
+            ) : input.trim() || photoDescription.trim() ? (
               <button
                 type="submit"
                 title="Отправить"
