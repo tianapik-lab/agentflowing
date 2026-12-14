@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-world-creator-preview-migrations",
+  "d1_databases": [
+    {
+      "binding": "PREVIEW_DB",
+      "database_name": "ai-world-preview-db",
+      "database_id": "6d4159b4-8aac-4ca7-9ed2-a62d81540e82",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
