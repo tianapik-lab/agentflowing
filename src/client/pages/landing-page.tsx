@@ -138,6 +138,9 @@ export function LandingPage() {
               <Link className="aim-btn secondary" to="/app/new">
                 <UserRound size={15} /> Мой кабинет
               </Link>
+              <Link className="aim-btn secondary" to="/app/settings">
+                Настройки
+              </Link>
             ) : (
               <Link className="aim-btn secondary" to="/sign-in">
                 Войти
@@ -177,6 +180,11 @@ export function LandingPage() {
               <Link to={user ? "/app/new" : "/sign-in"} onClick={() => setMenuOpen(false)}>
                 {user ? "Мой кабинет" : "Войти"}
               </Link>
+              {user && (
+                <Link to="/app/settings" onClick={() => setMenuOpen(false)}>
+                  Настройки профиля
+                </Link>
+              )}
               <Link to="/sign-up" onClick={() => setMenuOpen(false)}>
                 Создать аккаунт
               </Link>
