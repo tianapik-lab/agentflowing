@@ -26,15 +26,5 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm cf-typegen
-      - name: Generate formatter patch for review
-        run: |
-          pnpm exec oxfmt .
-          git diff --binary > formatting.patch
-      - name: Upload formatter patch
-        uses: actions/upload-artifact@v4
-        with:
-          name: ai-mir-formatting-patch
-          path: formatting.patch
-          if-no-files-found: error
       - run: pnpm check
       - run: pnpm exec wrangler deploy --dry-run --config dist/agentflowing/wrangler.json
