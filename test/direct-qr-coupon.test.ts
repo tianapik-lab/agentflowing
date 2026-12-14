@@ -839,7 +839,9 @@ describe("direct QR coupon checkout", () => {
       expect(await orderRow(order!.id)).toMatchObject({
         status: status === "succeeded" ? "paid" : "failed",
       });
-      expect(await balance(workspace.organizationId)).toBe(status === "succeeded" ? PRO_CREDITS : 0);
+      expect(await balance(workspace.organizationId)).toBe(
+        status === "succeeded" ? PRO_CREDITS : 0,
+      );
       expect(cancel).toHaveBeenCalledTimes(status === "succeeded" ? 0 : 1);
     },
   );
