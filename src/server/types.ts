@@ -4,6 +4,12 @@ declare global {
   interface Env {
     FILES?: R2Bucket;
   }
+
+  namespace Cloudflare {
+    interface Env {
+      FILES?: R2Bucket;
+    }
+  }
 }
 import type { Organization } from "./db/schema";
 
