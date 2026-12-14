@@ -76,7 +76,7 @@ export function PricingPage() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f7f4ef", color: "#3b2f2a", paddingBottom: "80px" }}>
+    <div className="aim-pricing" style={{ minHeight: "100vh", background: "#f7f4ef", color: "#3b2f2a", paddingBottom: "80px" }}>
       <header className="shell-width" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 0", borderBottom: "1px solid rgba(59, 47, 42, 0.1)", marginBottom: "32px" }}>
         <Link to="/" style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: 800, fontSize: "17px" }}>
           <Crown size={18} style={{ color: "#9c7a54" }} />
