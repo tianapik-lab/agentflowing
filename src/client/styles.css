@@ -4683,3 +4683,42 @@ button {
   font-size: 12.5px;
   line-height: 1.5;
 }
+
+
+/* AI Мир pricing window */
+.aim-pricing {
+  color: #f8f7ff !important;
+  background:
+    radial-gradient(ellipse at 78% 15%, rgba(125,84,218,.22), transparent 36%),
+    linear-gradient(135deg, #080b20 0%, #11132f 55%, #0a1026 100%) !important;
+}
+.aim-pricing header { border-color: rgba(205,196,255,.16) !important; }
+.aim-pricing header a { color: #f8f7ff !important; }
+.aim-pricing header svg { color: #bba7ff !important; }
+.aim-pricing h1, .aim-pricing h2, .aim-pricing h3 { color: #f8f7ff !important; }
+.aim-pricing p { color: #b9bad0 !important; }
+.aim-pricing .eyebrow { color: #c5aaff !important; }
+.aim-pricing article,
+.aim-pricing main > div:last-child {
+  color: #f8f7ff !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.095), rgba(255,255,255,.035)) !important;
+  border: 1px solid rgba(205,196,255,.2) !important;
+  box-shadow: 0 18px 50px rgba(3,6,21,.28) !important;
+}
+.aim-pricing article strong { color: #d6c9ff !important; }
+.aim-pricing article button,
+.aim-pricing a[style*="#e5c185"] {
+  color: #fff !important;
+  background: linear-gradient(105deg, #8c69f5, #6487ff 55%, #cb78db) !important;
+}
+.aim-pricing article span { color: inherit; }
+.aim-pricing article li svg { color: #bba7ff !important; }
+.aim-pricing main > div[style*="#28211d"] {
+  color: #f8f7ff !important;
+  background: rgba(255,255,255,.07) !important;
+  border-color: rgba(205,196,255,.2) !important;
+}
+@media (max-width: 560px) {
+  .aim-pricing header { width: calc(100% - 28px) !important; }
+  .aim-pricing main { width: calc(100% - 28px) !important; }
+}
