@@ -1233,7 +1233,7 @@ describe("workspace file assets", () => {
       size: file.size,
       status: "active",
     });
-    const stored = await env.FILES.get(asset.key);
+    const stored = await env.FILES!.get(asset.key);
     expect(await stored?.text()).toBe("# Agent knowledge");
     expect(stored?.httpMetadata?.contentType).toBe("text/markdown");
     expect(stored?.customMetadata).toMatchObject({
@@ -1273,11 +1273,11 @@ describe("workspace file assets", () => {
 
     await expect(getAsset(env, outsider.organizationId, asset.id)).resolves.toBeNull();
     await expect(deleteAsset(env, outsider.organizationId, asset.id)).resolves.toBe(false);
-    expect(await env.FILES.head(asset.key)).not.toBeNull();
+    expect(await env.FILES!.head(asset.key)).not.toBeNull();
 
     await expect(deleteAsset(env, owner.organizationId, asset.id)).resolves.toBe(true);
     await expect(getAsset(env, owner.organizationId, asset.id)).resolves.toBeNull();
-    expect(await env.FILES.head(asset.key)).toBeNull();
+    expect(await env.FILES!.head(asset.key)).toBeNull();
   });
 
   it("loads only text context from the owning workspace", async () => {
