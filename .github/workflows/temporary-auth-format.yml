@@ -1,0 +1,29 @@
+name: Temporary auth formatter
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/client/pages/auth-page.tsx"
+      - ".github/workflows/temporary-auth-format.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  format-auth:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec oxfmt --write src/client/pages/auth-page.tsx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatted-auth-page
+          path: src/client/pages/auth-page.tsx
+          if-no-files-found: error
