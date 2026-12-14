@@ -135,12 +135,14 @@ export function LandingPage() {
           </nav>
           <div className="aim-actions">
             {user ? (
-              <Link className="aim-btn secondary" to="/app/new">
-                <UserRound size={15} /> Мой кабинет
-              </Link>
-              <Link className="aim-btn secondary" to="/app/settings">
-                Настройки
-              </Link>
+              <>
+                <Link className="aim-btn secondary" to="/app/new">
+                  <UserRound size={15} /> Мой кабинет
+                </Link>
+                <Link className="aim-btn secondary" to="/app/settings">
+                  Настройки
+                </Link>
+              </>
             ) : (
               <Link className="aim-btn secondary" to="/sign-in">
                 Войти
