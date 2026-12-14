@@ -8,7 +8,7 @@ type AuthMode = "sign-in" | "sign-up";
 
 function safeRedirect(search: string) {
   const candidate = new URLSearchParams(search).get("redirect");
-  return candidate?.startsWith("/") && !candidate.startsWith("//") ? candidate : "/app";
+  return candidate?.startsWith("/") && !candidate.startsWith("//") ? candidate : "/app/new";
 }
 
 function authRoute(path: string, redirectTo: string) {
