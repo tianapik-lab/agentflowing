@@ -46,20 +46,6 @@ async function input(label: string, value: string) {
   });
 }
 
-function settingsFetch(
-  validate: () => Response,
-  redeem: () => Response = () =>
-    Response.json({ data: { credits: 7, balance: 107, ledgerId: "ledger" } }),
-) {
-  return vi.fn<typeof fetch>(async (url, init) => {
-    if (url === "/api/billing/subscription") return Response.json({ data: null });
-    if (url === "/api/files") return Response.json({ data: [] });
-    if (url.endsWith("/validate")) return validate();
-    if (url.endsWith("/redeem")) return redeem();
-    return Response.json({ data: [] });
-  });
-}
-
 it("previews and redeems a code into the active workspace, shows balance and refreshes workspace state", async () => {
   const writes: string[] = [];
   vi.stubGlobal(
