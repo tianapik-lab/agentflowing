@@ -1,4 +1,4 @@
-import { ArrowLeft, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { authClient } from "../auth-client";
 
@@ -40,7 +40,7 @@ export function PricingPage() {
             <li>Прослушивание текста в браузере</li>
           </ul>
           <Link to={startHref} className="aim-pricing-cta">
-            Начать бесплатно <ArrowLeft size={16} />
+            Начать бесплатно <ArrowRight size={16} />
           </Link>
         </section>
 
