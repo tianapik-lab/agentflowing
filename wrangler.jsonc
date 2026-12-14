@@ -25,14 +25,7 @@
       "migrations_dir": "migrations"
     }
   ],
-  "previews": {
-    "d1_databases": [
-      {
-        "binding": "DB",
-        "database_id": "d15c61d4-f794-4f3d-9fd1-079a45bf0b13"
-      }
-    ]
-  },
+  "previews": {},
   "send_email": [
     {
       "name": "EMAIL"
