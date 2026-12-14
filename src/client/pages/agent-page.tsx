@@ -467,11 +467,20 @@ useEffect(() => {
     if (!connected || autoSentRef.current) return;
     const initialText = initialQueryRef.current.trim();
     if (initialText) {
+      // Помечаем запрос использованным и удаляем его из URL до отправки.
+      // Иначе после обновления страницы параметр q снова запускает то же сообщение.
       autoSentRef.current = true;
+      const params = new URLSearchParams(location.search);
+      params.delete("q");
+      const remainingQuery = params.toString();
+      navigate(
+        { pathname: location.pathname, search: remainingQuery ? `?${remainingQuery}` : "" },
+        { replace: true },
+      );
       handleVoiceOrTextCommand(initialText);
       void sendMessage({ role: "user", parts: [{ type: "text", text: initialText }] });
     }
-  }, [connected, handleVoiceOrTextCommand, sendMessage]);
+  }, [connected, handleVoiceOrTextCommand, location.pathname, location.search, navigate, sendMessage]);
 
     const [photoDescription, setPhotoDescription] = useState("");
     const submit = async (event: FormEvent) => {
