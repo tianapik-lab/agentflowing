@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 
 import { createDatabase } from "../../db";
-import { creditAccount, member, organization } from "../../db/schema";
+import { member, organization } from "../../db/schema";
 import { readRuntimeNumber } from "../../env";
 import { DEFAULT_AI_MODEL_ID, getAiModelPolicy } from "../../../shared/ai-models";
 
