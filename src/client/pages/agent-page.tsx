@@ -1548,7 +1548,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                 type="button"
                 onClick={() => {
                   setUploadedPhotoName("");
-                  setSelectedAttachmentIds([]);
                 }}
                 style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer" }}
               >
