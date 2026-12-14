@@ -5,6 +5,7 @@ import type Stripe from "stripe";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createAuth, getAuthCapabilities } from "../src/server/auth";
+import { DEFAULT_PLANS } from "../src/shared/config";
 import {
   createApiKey,
   listApiKeys,
@@ -55,6 +56,8 @@ import {
 } from "../src/server/modules/external-api/service";
 import { enforceRateLimit, RateLimitExceededError } from "../src/server/middleware/rate-limit";
 import { listWorkspaces, resolveWorkspace } from "../src/server/modules/workspaces/service";
+
+const PRO_CREDITS = DEFAULT_PLANS.find((plan) => plan.id === "pro")!.credits;
 
 const migrationFiles = import.meta.glob("../migrations/*.sql", {
   eager: true,
@@ -180,7 +183,7 @@ describe("Worker API", () => {
     expect(response.headers.get("x-request-id")).toMatch(/^[a-f0-9-]{36}$/);
     await expect(response.json()).resolves.toMatchObject({
       ok: true,
-      service: "AgentFlowing",
+      service: "AI Мир",
     });
   });
 
@@ -261,7 +264,7 @@ describe("Worker API", () => {
     expect(send).toHaveBeenCalledTimes(1);
     expect(send.mock.calls[0]?.[0]).toMatchObject({
       from: { email: "login@example.com", name: "AgentFlowing Test" },
-      subject: "登录 AgentFlowing",
+      subject: "登录 AI Мир",
       to: "magic@example.com",
     });
     expect(send.mock.calls[0]?.[0].html).toContain("登录");
@@ -299,7 +302,7 @@ describe("Worker API", () => {
     expect(resetResponse.status).toBe(200);
     expect(send).toHaveBeenCalledTimes(2);
     expect(send.mock.calls[1]?.[0]).toMatchObject({
-      subject: "Reset your AgentFlowing password",
+      subject: "Reset your AI Мир password",
       to: `reset-${suffix}@example.com`,
     });
     expect(send.mock.calls[1]?.[0].html).toContain("Reset password");
@@ -501,7 +504,7 @@ describe("workspace bootstrap", () => {
 
     expect(account?.balance).toBe(100);
     expect(ledgerCount?.count).toBe(1);
-    expect(agentCount?.count).toBe(1);
+    expect(agentCount?.count).toBe(6);
   });
 
   it("provisions accounts for Better Auth organizations and prefers owned workspaces", async () => {
@@ -1124,7 +1127,7 @@ describe("Stripe fulfillment", () => {
     const duplicate = await processStripeEvent(env, checkoutEvent, "checkout-payload-hash");
     expect(first.duplicate).toBe(false);
     expect(duplicate.duplicate).toBe(true);
-    expect((await getAccount(workspace.organizationId))?.balance).toBe(5_000);
+    expect((await getAccount(workspace.organizationId))?.balance).toBe(PRO_CREDITS);
 
     const renewalEvent = {
       id: `evt_renewal_${workspace.suffix}`,
