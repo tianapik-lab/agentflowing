@@ -467,11 +467,20 @@ useEffect(() => {
     if (!connected || autoSentRef.current) return;
     const initialText = initialQueryRef.current.trim();
     if (initialText) {
+      // Remove the one-time starter prompt from the URL before sending it,
+      // so refreshing the chat cannot submit the same prompt again.
       autoSentRef.current = true;
+      const params = new URLSearchParams(location.search);
+      params.delete("q");
+      const remainingQuery = params.toString();
+      navigate(
+        { pathname: location.pathname, search: remainingQuery ? `?${remainingQuery}` : "" },
+        { replace: true },
+      );
       handleVoiceOrTextCommand(initialText);
       void sendMessage({ role: "user", parts: [{ type: "text", text: initialText }] });
     }
-  }, [connected, handleVoiceOrTextCommand, sendMessage]);
+  }, [connected, handleVoiceOrTextCommand, location.pathname, location.search, navigate, sendMessage]);
 
     const [photoDescription, setPhotoDescription] = useState("");
     const submit = async (event: FormEvent) => {
