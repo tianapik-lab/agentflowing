@@ -19,7 +19,7 @@ export const ALLOWED_FILE_TYPES = new Set([
 export class FileValidationError extends Error {
   constructor(
     message: string,
-    readonly code: "empty_file" | "file_too_large" | "unsupported_file_type",
+    readonly code: "empty_file" | "file_too_large" | "unsupported_file_type" | "storage_unavailable",
   ) {
     super(message);
     this.name = "FileValidationError";
@@ -95,7 +95,10 @@ export async function loadAttachmentContext(params: {
 
   const bucket = getFileBucket(params.env);
   if (!bucket) {
-    throw new AttachmentValidationError("File attachments are not enabled on this site yet", "attachment_not_found");
+    throw new AttachmentValidationError(
+      "File attachments are not enabled on this site yet",
+      "attachment_not_found",
+    );
   }
 
   const documents = await Promise.all(
@@ -142,7 +145,7 @@ export async function uploadAsset(params: {
 
   const bucket = getFileBucket(params.env);
   if (!bucket) {
-    throw new FileValidationError("Загрузка файлов пока не подключена на сайте.", "unsupported_file_type");
+    throw new FileValidationError("Загрузка файлов пока не подключена на сайте.", "storage_unavailable");
   }
 
   const id = crypto.randomUUID();
