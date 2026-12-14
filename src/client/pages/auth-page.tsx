@@ -83,6 +83,100 @@ function AuthLayout({ children }: { children: ReactNode }) {
         .auth-label-row a {
           color: #c5aaff !important;
         }
+        .auth-form-card h2,
+        .auth-form-card p,
+        .auth-form-card small,
+        .auth-form-card label,
+        .auth-form-card label > span {
+          color: #f8f7ff !important;
+        }
+        .auth-form-card p { color: #b9bad0 !important; line-height: 1.65; }
+        .auth-form-card .auth-form label > div {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          min-height: 48px;
+          padding: 0 13px;
+          border: 1px solid rgba(205,196,255,.2);
+          border-radius: 12px;
+          background: rgba(7,10,30,.42);
+          color: #bba7ff;
+        }
+        .auth-form-card .auth-form label > div:focus-within {
+          border-color: rgba(174,148,255,.72);
+          box-shadow: 0 0 0 3px rgba(140,105,245,.13);
+        }
+        .auth-form-card .auth-form input {
+          width: 100%;
+          min-width: 0;
+          border: 0 !important;
+          outline: 0 !important;
+          background: transparent !important;
+          color: #fff !important;
+          font: inherit;
+        }
+        .auth-form-card .auth-form input::placeholder { color: #8588a8 !important; }
+        .auth-form-card .auth-form input:-webkit-autofill,
+        .auth-form-card .auth-form input:-webkit-autofill:hover,
+        .auth-form-card .auth-form input:-webkit-autofill:focus {
+          -webkit-text-fill-color: #fff !important;
+          box-shadow: 0 0 0 1000px #171936 inset !important;
+          caret-color: #fff;
+        }
+        .auth-form-card .auth-submit {
+          min-height: 48px;
+          border-radius: 12px;
+          box-shadow: 0 8px 28px rgba(134,102,239,.28);
+        }
+        .auth-form-card .auth-submit:disabled { opacity: .65; cursor: wait; }
+        .auth-form-card .auth-error,
+        .auth-form-card .auth-success,
+        .auth-form-card .auth-notice {
+          border-radius: 12px;
+          padding: 12px 14px;
+          line-height: 1.5;
+        }
+        .auth-form-card .auth-error {
+          color: #ffd0dc !important;
+          border: 1px solid rgba(255,119,155,.28);
+          background: rgba(190,54,94,.12);
+        }
+        .auth-form-card .auth-success {
+          color: #c9f7e3 !important;
+          border: 1px solid rgba(104,220,168,.26);
+          background: rgba(48,158,111,.12);
+        }
+        .auth-lock { box-shadow: 0 0 28px rgba(138,104,255,.28); }
+        @media (min-width: 760px) {
+          .auth-page {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(420px, .9fr);
+            align-items: stretch;
+          }
+          .auth-story {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 24px;
+            min-height: 100dvh !important;
+            padding: clamp(32px, 6vw, 88px) !important;
+            border-right: 1px solid rgba(205,196,255,.16) !important;
+            border-bottom: 0 !important;
+          }
+          .auth-story-copy { max-width: 560px; }
+          .auth-story h1 { font-size: clamp(34px, 4vw, 58px); line-height: 1.08; }
+          .auth-form-panel { min-height: 100dvh; padding: 36px !important; }
+          .auth-form-card { width: min(100%, 460px); padding: 34px !important; border-radius: 24px !important; }
+        }
+        @media (max-width: 759px) {
+          .auth-story { padding: 18px 16px 20px !important; }
+          .auth-story-copy { margin-top: 18px; }
+          .auth-story h1 { font-size: clamp(27px, 7vw, 36px); line-height: 1.12; }
+          .auth-proof { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+          .auth-proof span { font-size: 11px; padding: 7px 9px; }
+          .auth-form-panel { padding: 18px 14px 32px !important; }
+          .auth-form-card { width: 100%; max-width: 460px; padding: 22px 18px !important; border-radius: 20px !important; }
+        }
       `}</style>
 
     <main className="auth-page">
