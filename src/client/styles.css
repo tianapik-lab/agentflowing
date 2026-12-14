@@ -4831,3 +4831,19 @@ button {
   .aim-pricing-header { min-height: 66px; margin-bottom: 34px; }
   .aim-pricing-card { padding: 22px 18px; }
 }
+
+
+/* AI Мир: keep every voice-studio control in the same glass / violet palette */
+.aim-studio textarea[style*="#3b2f2a"] {
+  color: #f8f7ff !important;
+}
+.aim-studio button[style*="#e5c185"] {
+  color: #fff !important;
+  border: 1px solid rgba(205,196,255,.22) !important;
+  background: linear-gradient(105deg, #8c69f5, #6487ff 55%, #cb78db) !important;
+  box-shadow: 0 8px 26px rgba(134,102,239,.24) !important;
+}
+.aim-studio button:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
