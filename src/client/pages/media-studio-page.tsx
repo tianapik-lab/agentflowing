@@ -155,7 +155,7 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
   const handleGenerate = async (event: FormEvent) => {
     event.preventDefault();
     if (!prompt.trim()) {
-      setStatusMessage(isPhoto ? "Сначала опишите идею или нажмите «Описать фото с ИИ»." : "Введите описание изображения.");
+      setStatusMessage(mode === "photo" ? "Сначала опишите идею или нажмите «Описать фото с ИИ»." : "Введите описание изображения.");
       return;
     }
 
