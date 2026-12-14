@@ -1,6 +1,9 @@
 import {
+  AudioLines,
   BarChart3,
-  Bot,
+  BookHeart,
+  Camera,
+  ImagePlus,
   Megaphone,
   ChevronDown,
   Coins,
@@ -135,9 +138,12 @@ export function AppShell() {
     }
   };
   const navigation = [
-    { to: "/app", label: t("Overview"), icon: LayoutDashboard, end: true },
-    { to: "/app/agents", label: t("Agents"), icon: Bot, end: false },
-    { to: "/app/settings", label: t("Settings"), icon: Settings2, end: false },
+    { to: "/", label: "Главная", icon: LayoutDashboard, end: true },
+    { to: "/app/new", label: "Книга семьи", icon: BookHeart, end: false },
+    { to: "/app/photo", label: "AI-фотостудия", icon: Camera, end: false },
+    { to: "/app/image", label: "Создание изображений", icon: ImagePlus, end: false },
+    { to: "/app/voice", label: "Голосовые истории", icon: AudioLines, end: false },
+    { to: "/app/settings", label: "Настройки", icon: Settings2, end: false },
   ];
   const credits = activeSession.credits;
   const creditPercent = credits?.lifetimeGranted
