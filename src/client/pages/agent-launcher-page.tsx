@@ -84,7 +84,7 @@ export function AgentLauncherPage() {
   if (errorMsg) {
     return (
       <div
-        className="route-state"
+        className="aim-launcher route-state"
         style={{
           background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)",
           color: "#1e293b",
@@ -102,7 +102,7 @@ export function AgentLauncherPage() {
 
   return (
     <div
-      className="route-state"
+      className="aim-launcher route-state"
       style={{
         background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)",
         color: "#1e293b",
