@@ -45,13 +45,6 @@ type ChatSummary = {
   updatedAt?: string;
 };
 
-type Attachment = {
-  id: string;
-  name: string;
-  contentType: string;
-  size: number;
-};
-
 const suggestions = [
   "Вспомним тёплую историю из детства",
   "Запишем рассказ о родителях или бабушке",
@@ -567,7 +560,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
         }
       } catch {}
     }
-    setUploadedPhotoName(file.name);
+    setUploadedPhotoName("Не удалось распознать фото. Попробуйте другое изображение.");
   };
   const copyMessage = async (message: UIMessage) => {
     const text = getMessageText(message);
