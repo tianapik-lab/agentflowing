@@ -4541,3 +4541,76 @@ button {
 .auth-label-row a {
   color: #2563eb !important;
 }
+
+
+/* AI Мир — shared visual language for media tools */
+.aim-studio {
+  width: 100%;
+  max-width: none !important;
+  min-height: 100vh;
+  margin: 0 !important;
+  padding: 24px max(16px, calc((100% - 820px) / 2)) 72px !important;
+  color: #f8f7ff;
+  background:
+    radial-gradient(ellipse at 82% 12%, rgba(125, 84, 218, .22), transparent 34%),
+    radial-gradient(ellipse at 12% 78%, rgba(54, 108, 190, .16), transparent 36%),
+    linear-gradient(135deg, #080b20 0%, #11132f 55%, #0a1026 100%);
+  font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.aim-studio .eyebrow { color: #c8b8ff !important; }
+.aim-studio .mir-glass-card {
+  color: #f8f7ff !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.095), rgba(255,255,255,.035)) !important;
+  border: 1px solid rgba(205,196,255,.2) !important;
+  box-shadow: 0 18px 50px rgba(3,6,21,.3), inset 0 1px 0 rgba(255,255,255,.08) !important;
+  backdrop-filter: blur(18px);
+}
+.aim-studio .mir-glass-card:hover {
+  background: linear-gradient(145deg, rgba(153,126,255,.15), rgba(255,255,255,.045)) !important;
+}
+.aim-studio .mir-card-icon-box {
+  background: linear-gradient(145deg, #9778f4, #527edb) !important;
+  color: #fff !important;
+  box-shadow: 0 0 28px rgba(138,104,255,.28) !important;
+}
+.aim-studio h2, .aim-studio strong, .aim-studio p, .aim-studio span { color: inherit; }
+.aim-studio p { color: #b9bad0 !important; }
+.aim-studio textarea {
+  color: #f8f7ff !important;
+  caret-color: #c5aaff;
+}
+.aim-studio textarea::placeholder { color: #9698b3 !important; }
+.aim-studio .button-dark {
+  color: #fff !important;
+  background: linear-gradient(105deg, #8c69f5, #6487ff 55%, #cb78db) !important;
+  border: 0 !important;
+  box-shadow: 0 8px 30px rgba(134,102,239,.28) !important;
+}
+.aim-studio .button-light {
+  color: #f8f7ff !important;
+  background: rgba(255,255,255,.07) !important;
+  border: 1px solid rgba(211,202,255,.2) !important;
+}
+.aim-studio .icon-button {
+  color: #e8e1ff !important;
+  background: rgba(255,255,255,.08) !important;
+  border: 1px solid rgba(211,202,255,.18) !important;
+}
+.aim-studio-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid rgba(194,176,255,.18);
+  border-radius: 16px;
+  color: #c8c6dc;
+  background: rgba(255,255,255,.045);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.aim-studio-note svg { flex: 0 0 auto; color: #bba7ff; margin-top: 2px; }
+@media (max-width: 560px) {
+  .aim-studio { padding: 16px 14px 48px !important; }
+  .aim-studio .eyebrow { font-size: 9px; }
+  .aim-studio .mir-glass-card { padding: 16px !important; border-radius: 18px !important; }
+}
