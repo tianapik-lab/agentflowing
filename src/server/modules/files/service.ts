@@ -19,7 +19,11 @@ export const ALLOWED_FILE_TYPES = new Set([
 export class FileValidationError extends Error {
   constructor(
     message: string,
-    readonly code: "empty_file" | "file_too_large" | "unsupported_file_type" | "storage_unavailable",
+    readonly code:
+      | "empty_file"
+      | "file_too_large"
+      | "unsupported_file_type"
+      | "storage_unavailable",
   ) {
     super(message);
     this.name = "FileValidationError";
@@ -145,7 +149,10 @@ export async function uploadAsset(params: {
 
   const bucket = getFileBucket(params.env);
   if (!bucket) {
-    throw new FileValidationError("Загрузка файлов пока не подключена на сайте.", "storage_unavailable");
+    throw new FileValidationError(
+      "Загрузка файлов пока не подключена на сайте.",
+      "storage_unavailable",
+    );
   }
 
   const id = crypto.randomUUID();
