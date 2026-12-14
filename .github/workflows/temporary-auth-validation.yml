@@ -1,0 +1,30 @@
+name: Temporary auth validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/client/pages/auth-page.tsx"
+      - ".github/workflows/temporary-auth-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm cf-typegen
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm exec wrangler deploy --dry-run --config dist/agentflowing/wrangler.json
