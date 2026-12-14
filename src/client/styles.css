@@ -4614,3 +4614,61 @@ button {
   .aim-studio .eyebrow { font-size: 9px; }
   .aim-studio .mir-glass-card { padding: 16px !important; border-radius: 18px !important; }
 }
+
+
+/* Shared AI Мир shell for book/chat routes */
+.aim-launcher.route-state {
+  background:
+    radial-gradient(ellipse at 80% 20%, rgba(125,84,218,.22), transparent 36%),
+    linear-gradient(135deg, #080b20 0%, #11132f 55%, #0a1026 100%) !important;
+  color: #f8f7ff !important;
+}
+.aim-launcher.route-state p { color: #b9bad0 !important; }
+.aim-launcher.route-state .button-dark {
+  color: #fff !important;
+  background: linear-gradient(105deg, #8c69f5, #6487ff 55%, #cb78db) !important;
+}
+.aim-chat {
+  background:
+    radial-gradient(ellipse at 80% 15%, rgba(125,84,218,.2), transparent 35%),
+    linear-gradient(135deg, #080b20 0%, #11132f 55%, #0a1026 100%) !important;
+  color: #f8f7ff !important;
+}
+.aim-chat header {
+  background: rgba(14,17,45,.9) !important;
+  border-bottom: 1px solid rgba(205,196,255,.16) !important;
+  color: #f8f7ff !important;
+}
+.aim-chat main { color: #f8f7ff !important; }
+.aim-chat footer {
+  background: linear-gradient(180deg, rgba(8,11,32,0) 0%, #0a0e25 38%) !important;
+}
+.aim-chat aside {
+  background: #141735 !important;
+  color: #f8f7ff !important;
+  border-right: 1px solid rgba(205,196,255,.16);
+}
+.aim-chat input, .aim-chat textarea {
+  color: #f8f7ff !important;
+  caret-color: #c5aaff;
+}
+.aim-chat input::placeholder, .aim-chat textarea::placeholder { color: #9698b3 !important; }
+.aim-chat button { -webkit-tap-highlight-color: transparent; }
+.aim-chat [style*="#ffffff"],
+.aim-chat [style*="rgb(255, 255, 255)"],
+.aim-chat [style*="#f8fafc"],
+.aim-chat [style*="#f1f5f9"] {
+  background: rgba(255,255,255,.075) !important;
+  color: #f8f7ff !important;
+  border-color: rgba(205,196,255,.18) !important;
+}
+.aim-chat [style*="#111827"],
+.aim-chat [style*="#1e293b"],
+.aim-chat [style*="#475569"],
+.aim-chat [style*="#64748b"] { color: #c8c6dc !important; }
+.aim-chat [style*="linear-gradient(135deg, #2563eb"] {
+  background: linear-gradient(105deg, #8c69f5, #6487ff 55%, #cb78db) !important;
+}
+@media (max-width: 600px) {
+  .aim-chat header { padding-inline: 10px !important; }
+}
