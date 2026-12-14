@@ -57,7 +57,9 @@ import {
 import { enforceRateLimit, RateLimitExceededError } from "../src/server/middleware/rate-limit";
 import { listWorkspaces, resolveWorkspace } from "../src/server/modules/workspaces/service";
 
-const PRO_CREDITS = DEFAULT_PLANS.find((plan) => plan.id === "pro")!.credits;
+const PRO_PLAN = DEFAULT_PLANS.find((plan) => plan.id === "pro")!;
+const PRO_CREDITS = PRO_PLAN.credits;
+const PRO_PRICE_MINOR = Math.round(PRO_PLAN.monthlyPrice * 100);
 
 const migrationFiles = import.meta.glob("../migrations/*.sql", {
   eager: true,
@@ -1096,7 +1098,7 @@ describe("Stripe fulfillment", () => {
       `INSERT INTO "order"
        (id, organization_id, provider, provider_session_id, kind, plan_id, amount,
         currency, credits, status, createdAt, updatedAt)
-       VALUES (?, ?, 'stripe', ?, 'subscription', 'pro', 2900, 'usd', 5000,
+       VALUES (?, ?, 'stripe', ?, 'subscription', 'pro', ${PRO_PRICE_MINOR}, 'usd', ${PRO_CREDITS},
                'created', unixepoch(), unixepoch())`,
     )
       .bind(orderId, workspace.organizationId, checkoutId)
@@ -1110,7 +1112,7 @@ describe("Stripe fulfillment", () => {
           id: checkoutId,
           object: "checkout.session",
           payment_status: "paid",
-          amount_total: 2900,
+          amount_total: PRO_PRICE_MINOR,
           customer: `cus_${workspace.suffix}`,
           subscription: subscriptionId,
           metadata: {
