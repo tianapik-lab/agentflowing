@@ -169,7 +169,7 @@ app.post("/api/media/generate", async (context) => {
   const mode = body.mode === "video" ? "video" : body.mode === "voice" ? "voice" : "photo";
   const userPrompt = (body.prompt ?? "").trim();
   const sourceImageMatch = body.sourceImage?.match(
-    /^data:(image\\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/,
+    /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/,
   );
 
   if (body.sourceImage && !sourceImageMatch) {
