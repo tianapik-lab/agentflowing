@@ -164,7 +164,9 @@ export async function ensureFamilyBiographer(params: {
   const [existing] = await database
     .select()
     .from(agent)
-    .where(and(eq(agent.organizationId, params.organizationId), eq(agent.slug, "family-biographer")))
+    .where(
+      and(eq(agent.organizationId, params.organizationId), eq(agent.slug, "family-biographer")),
+    )
     .limit(1);
 
   if (!existing) throw new Error("Failed to prepare the family biographer");

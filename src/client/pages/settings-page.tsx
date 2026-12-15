@@ -43,9 +43,7 @@ export function SettingsPage() {
     load()
       .catch((caught) => {
         if (active) {
-          setError(
-            caught instanceof Error ? caught.message : t("Could not load settings"),
-          );
+          setError(caught instanceof Error ? caught.message : t("Could not load settings"));
         }
       })
       .finally(() => {
