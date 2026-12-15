@@ -1,4 +1,12 @@
-import { AudioLines, ArrowRight, BookHeart, Camera, Coins, ImagePlus, Sparkles } from "lucide-react";
+import {
+  AudioLines,
+  ArrowRight,
+  BookHeart,
+  Camera,
+  Coins,
+  ImagePlus,
+  Sparkles,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -55,7 +63,7 @@ export function DashboardPage() {
   const { session } = useWorkspace();
   const [history, setHistory] = useState<CreditEntry[]>([]);
   const balance = session.credits?.balance ?? 0;
-  const firstName = session.user.name.split(/\s+/)[0] || "друг";
+  const firstName = session.user.name.split(/\\s+/)[0] || "друг";
   const date = new Intl.DateTimeFormat(localeFor(i18n.resolvedLanguage), {
     weekday: "long",
     month: "long",
@@ -85,12 +93,18 @@ export function DashboardPage() {
           <p className="page-intro">Выберите, с чем хотите поработать сегодня.</p>
         </div>
         <div className="aim-balance-card">
-          <span className="aim-balance-icon"><Coins size={19} /></span>
+          <span className="aim-balance-icon">
+            <Coins size={19} />
+          </span>
           <span className="aim-balance-copy">
             <small>Ваш баланс</small>
-            <strong>{balance} <span>кредитов</span></strong>
+            <strong>
+              {balance} <span>кредитов</span>
+            </strong>
           </span>
-          <Link to="/pricing" aria-label="Тарифы и пополнение баланса"><ArrowRight size={17} /></Link>
+          <Link to="/pricing" aria-label="Тарифы и пополнение баланса">
+            <ArrowRight size={17} />
+          </Link>
         </div>
       </header>
 
@@ -107,11 +121,16 @@ export function DashboardPage() {
             const Icon = tool.icon;
             return (
               <Link className="aim-workspace-tool" to={tool.href} key={tool.href}>
-                <span className={`aim-workspace-tool-icon ${tool.tone}`}><Icon size={23} strokeWidth={1.7} /></span>
+                <span className={`aim-workspace-tool-icon ${tool.tone}`}>
+                  <Icon size={23} strokeWidth={1.7} />
+                </span>
                 <span className="aim-workspace-tool-content">
                   <strong>{tool.title}</strong>
                   <small>{tool.description}</small>
-                  <span className="aim-workspace-tool-detail">{tool.detail}<ArrowRight size={14} /></span>
+                  <span className="aim-workspace-tool-detail">
+                    {tool.detail}
+                    <ArrowRight size={14} />
+                  </span>
                 </span>
               </Link>
             );
@@ -125,31 +144,44 @@ export function DashboardPage() {
             <span className="eyebrow">ВАША АКТИВНОСТЬ</span>
             <h2>Последние операции</h2>
           </div>
-          <Link to="/pricing">Тарифы и баланс <ArrowRight size={14} /></Link>
+          <Link to="/pricing">
+            Тарифы и баланс <ArrowRight size={14} />
+          </Link>
         </div>
         {history.length ? (
           <div className="aim-history-list">
             {history.map((entry) => (
               <div className="aim-history-row" key={entry.id}>
-                <span className={entry.delta >= 0 ? "aim-history-mark positive" : "aim-history-mark"}>
-                  {entry.delta >= 0 ? "+" : ""}{entry.delta}
+                <span
+                  className={
+                    entry.delta >= 0 ? "aim-history-mark positive" : "aim-history-mark"
+                  }
+                >
+                  {entry.delta >= 0 ? "+" : ""}
+                  {entry.delta}
                 </span>
                 <span className="aim-history-description">
                   <strong>{entry.description}</strong>
-                  <small>{new Intl.DateTimeFormat(localeFor(i18n.resolvedLanguage), {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  }).format(new Date(entry.createdAt))}</small>
+                  <small>
+                    {new Intl.DateTimeFormat(localeFor(i18n.resolvedLanguage), {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }).format(new Date(entry.createdAt))}
+                  </small>
                 </span>
                 <span className="aim-history-type">{entry.type.replaceAll("_", " ")}</span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="aim-history-empty">Здесь появятся ваши операции с балансом и история использования инструментов.</p>
+          <p className="aim-history-empty">
+            Здесь появятся ваши операции с балансом и история использования инструментов.
+          </p>
         )}
       </section>
-      <div className="aim-home-footnote"><Sparkles size={15} /> Создавайте, сохраняйте и возвращайтесь к своим идеям в AI Мир.</div>
+      <div className="aim-home-footnote">
+        <Sparkles size={15} /> Создавайте, сохраняйте и возвращайтесь к своим идеям в AI Мир.
+      </div>
     </div>
   );
 }
