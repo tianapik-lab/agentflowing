@@ -55,7 +55,7 @@ export function DashboardPage() {
   const { session } = useWorkspace();
   const [history, setHistory] = useState<CreditEntry[]>([]);
   const balance = session.credits?.balance ?? 0;
-  const firstName = session.user.name.split(/\\s+/)[0] || "друг";
+  const firstName = session.user.name.split(/\s+/)[0] || "друг";
   const date = new Intl.DateTimeFormat(localeFor(i18n.resolvedLanguage), {
     weekday: "long",
     month: "long",
