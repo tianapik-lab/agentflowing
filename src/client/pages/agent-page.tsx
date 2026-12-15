@@ -192,12 +192,10 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
   };
 
   const searchParams = new URLSearchParams(location.search);
-  const initialQueryRef = useRef(searchParams.get("q") ?? "");
   const initialVoiceRef = useRef(searchParams.get("voice") === "1");
-  const autoSentRef = useRef(false);
 
   const [input, setInput] = useState("");
-  const [connected, setConnected] = useState(false);
+  const [, setConnected] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState("");
   const [savedMessageId, setSavedMessageId] = useState("");
   const [uploadedPhotoName, setUploadedPhotoName] = useState("");
@@ -491,32 +489,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
     }
     previousStatus.current = status;
   }, [addToBook, messages, speakText, status]);
-
-  useEffect(() => {
-    if (!connected || autoSentRef.current) return;
-    const initialText = initialQueryRef.current.trim();
-    if (initialText) {
-      // Remove the one-time starter prompt from the URL before sending it,
-      // so refreshing the chat cannot submit the same prompt again.
-      autoSentRef.current = true;
-      const params = new URLSearchParams(location.search);
-      params.delete("q");
-      const remainingQuery = params.toString();
-      navigate(
-        { pathname: location.pathname, search: remainingQuery ? `?${remainingQuery}` : "" },
-        { replace: true },
-      );
-      handleVoiceOrTextCommand(initialText);
-      void sendMessage({ role: "user", parts: [{ type: "text", text: initialText }] });
-    }
-  }, [
-    connected,
-    handleVoiceOrTextCommand,
-    location.pathname,
-    location.search,
-    navigate,
-    sendMessage,
-  ]);
 
   const [photoDescription, setPhotoDescription] = useState("");
   const submit = async (event: FormEvent) => {
