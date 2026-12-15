@@ -671,7 +671,8 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
       className="aim-chat"
       style={{
         height: "100dvh",
-        background: "radial-gradient(ellipse at 50% 0%, rgba(125, 84, 218, 0.2), transparent 42%), linear-gradient(180deg, #080b20 0%, #11132f 58%, #0a1026 100%)",
+        background:
+          "radial-gradient(ellipse at 50% 0%, rgba(125, 84, 218, 0.2), transparent 42%), linear-gradient(180deg, #080b20 0%, #11132f 58%, #0a1026 100%)",
         color: "#f8f7ff",
         display: "flex",
         flexDirection: "column",
@@ -783,7 +784,10 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                 )}
               </div>
 
-              <nav aria-label="Разделы AI Мир" style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+              <nav
+                aria-label="Разделы AI Мир"
+                style={{ display: "flex", flexDirection: "column", gap: "5px" }}
+              >
                 {[
                   { to: "/", label: "Главная" },
                   { to: "/app/photo", label: "AI-фотостудия" },
