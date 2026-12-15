@@ -896,7 +896,15 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
               </div>
             </div>
 
-            <p style={{ margin: 0, padding: "10px 4px 0", color: "#c8c6dc", fontSize: "12px", lineHeight: 1.5 }}>
+            <p
+              style={{
+                margin: 0,
+                padding: "10px 4px 0",
+                color: "#c8c6dc",
+                fontSize: "12px",
+                lineHeight: 1.5,
+              }}
+            >
               Здесь можно перейти к инструментам, открыть книгу и вернуться к прошлым беседам.
             </p>
           </aside>
