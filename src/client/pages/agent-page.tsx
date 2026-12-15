@@ -671,8 +671,8 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
       className="aim-chat"
       style={{
         height: "100dvh",
-        background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)",
-        color: "#111827",
+        background: "radial-gradient(ellipse at 50% 0%, rgba(125, 84, 218, 0.2), transparent 42%), linear-gradient(180deg, #080b20 0%, #11132f 58%, #0a1026 100%)",
+        color: "#f8f7ff",
         display: "flex",
         flexDirection: "column",
         position: "relative",
@@ -1038,7 +1038,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
           justifyContent: "space-between",
           padding: "12px 16px",
           backdropFilter: "blur(10px)",
-          background: "rgba(232, 244, 255, 0.85)",
+          background: "rgba(8, 11, 32, 0.86)",
           flexShrink: 0,
         }}
       >
@@ -1051,7 +1051,8 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
             height: "40px",
             borderRadius: "50%",
             border: "none",
-            background: "rgba(255, 255, 255, 0.85)",
+            background: "rgba(255, 255, 255, 0.1)",
+            color: "#f8f7ff",
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1059,11 +1060,11 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
             boxShadow: "0 2px 8px rgba(30, 58, 138, 0.06)",
           }}
         >
-          <Menu size={20} color="#1e293b" />
+          <Menu size={20} color="#f8f7ff" />
         </button>
 
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <span style={{ fontWeight: 600, fontSize: "15.5px", color: "#1e293b" }}>
+          <span style={{ fontWeight: 600, fontSize: "15.5px", color: "#f8f7ff" }}>
             {chat.title && chat.title !== "New conversation" ? chat.title : "Книга Семьи"}
           </span>
           {bookMode && (
@@ -1091,7 +1092,8 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
             height: "40px",
             borderRadius: "50%",
             border: "none",
-            background: "rgba(255, 255, 255, 0.85)",
+            background: "rgba(255, 255, 255, 0.1)",
+            color: "#f8f7ff",
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1099,7 +1101,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
             boxShadow: "0 2px 8px rgba(30, 58, 138, 0.06)",
           }}
         >
-          <Plus size={20} color="#1e293b" />
+          <Plus size={20} color="#f8f7ff" />
         </button>
       </header>
 
