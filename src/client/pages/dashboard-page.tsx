@@ -59,7 +59,7 @@ const tools = [
 ];
 
 export function DashboardPage() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const { session } = useWorkspace();
   const [history, setHistory] = useState<CreditEntry[]>([]);
   const balance = session.credits?.balance ?? 0;
@@ -161,7 +161,7 @@ export function DashboardPage() {
                   {entry.delta}
                 </span>
                 <span className="aim-history-description">
-                  <strong>{entry.description}</strong>
+                  <strong>{t(entry.description)}</strong>
                   <small>
                     {new Intl.DateTimeFormat(localeFor(i18n.resolvedLanguage), {
                       dateStyle: "medium",
@@ -169,13 +169,13 @@ export function DashboardPage() {
                     }).format(new Date(entry.createdAt))}
                   </small>
                 </span>
-                <span className="aim-history-type">{entry.type.replaceAll("_", " ")}</span>
+                <span className="aim-history-type">{t(entry.type.replaceAll("_", " "))}</span>
               </div>
             ))}
           </div>
         ) : (
           <p className="aim-history-empty">
-            Здесь появятся ваши операции с балансом и история использования инструментов.
+            Здесь появятся ваши операции с балансом.
           </p>
         )}
       </section>
