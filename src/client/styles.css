@@ -5364,9 +5364,25 @@ button {
     display: flex !important;
     margin: 0;
   }
-  .app-sidebar .sidebar-language,
-  .app-sidebar .workspace-switcher {
+  .app-sidebar .sidebar-language {
     display: none;
+  }
+  .app-sidebar .workspace-switcher {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 6px 10px;
+  }
+  .app-sidebar .workspace-switcher > span:nth-child(2) {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .app-sidebar .workspace-switcher strong,
+  .app-sidebar .workspace-switcher small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .app-sidebar .sidebar-nav {
     display: flex;
@@ -5394,7 +5410,34 @@ button {
     line-height: 1.25;
   }
   .app-sidebar .sidebar-bottom {
+    display: flex;
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    padding-top: 8px;
+  }
+  .app-sidebar .credit-widget {
     display: none;
+  }
+  .app-sidebar .user-chip {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    margin: 0;
+    border: 1px solid rgba(205, 196, 255, 0.18) !important;
+    border-radius: 12px;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.055) !important;
+  }
+  .app-sidebar .user-chip > span:nth-child(2) {
+    min-width: 0;
+  }
+  .app-sidebar .user-chip strong,
+  .app-sidebar .user-chip small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .app-main {
     display: block;
