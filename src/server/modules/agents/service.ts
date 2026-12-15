@@ -147,7 +147,7 @@ export async function ensureFamilyBiographer(params: {
   await database
     .insert(agent)
     .values({
-      id: `agent_family_biographer_${params.organizationId}`,
+      id: `agent_${crypto.randomUUID()}`,
       organizationId: params.organizationId,
       createdBy: params.userId,
       slug: "family-biographer",
@@ -173,7 +173,13 @@ export async function ensureFamilyBiographer(params: {
   if (existing.status !== "live" || existing.visibility !== "workspace") {
     const [updated] = await database
       .update(agent)
-      .set({ status: "live", visibility: "workspace", updatedAt: new Date() })
+      .set({
+        status: "live",
+        visibility: "workspace",
+        model: model.id,
+        creditCost: model.minimumCreditCost,
+        updatedAt: new Date(),
+      })
       .where(and(eq(agent.id, existing.id), eq(agent.organizationId, params.organizationId)))
       .returning();
     return updated ?? existing;
