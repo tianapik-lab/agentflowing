@@ -5338,6 +5338,7 @@ button {
     min-height: 100dvh;
     flex-direction: column;
     overflow-x: clip;
+    background: #080b20 !important;
   }
   .app-sidebar {
     position: relative !important;
@@ -5400,7 +5401,9 @@ button {
     width: 100%;
     max-width: 100%;
     min-width: 0;
+    min-height: 0;
     flex: 1 1 auto;
+    background: #080b20 !important;
   }
   .app-main .dashboard-page,
   .app-main .settings-page {
