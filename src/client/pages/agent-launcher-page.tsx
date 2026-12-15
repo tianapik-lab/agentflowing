@@ -34,7 +34,24 @@ export function AgentLauncherPage() {
           data: Array<{ id: string; slug?: string; status?: string }>;
         }>("/api/agents");
         const list = Array.isArray(agentsRes?.data) ? agentsRes.data : [];
-        let picked = list.find((agent) => agent.slug === "family-biographer");
+        // Reuse the published family biographer when available. Older workspaces may
+        // already contain a draft with this slug; activate it instead of trying to
+        // create a duplicate and then failing when the chat is opened.
+        let picked = list.find(
+          (agent) => agent.slug === "family-biographer" && agent.status === "live",
+        );
+        const existing = list.find((agent) => agent.slug === "family-biographer");
+
+        if (!picked && existing?.id) {
+          const activated = await apiRequest<{ data: { id: string; status?: string } }>(
+            `/api/agents/${encodeURIComponent(existing.id)}`,
+            {
+              method: "PATCH",
+              body: JSON.stringify({ status: "live" }),
+            },
+          );
+          picked = activated.data;
+        }
 
         if (!picked) {
           const created = await apiRequest<{ data: { id: string } }>("/api/agents", {
