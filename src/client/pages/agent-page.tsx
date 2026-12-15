@@ -202,7 +202,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
   const [showPlusMenu, setShowPlusMenu] = useState(false);
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [aboutOpen, setAboutOpen] = useState(false);
   const [chatHistory, setChatHistory] = useState<ChatSummary[]>([]);
 
   const [bookOpen, setBookOpen] = useState(false);
@@ -713,7 +712,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
               <div
                 style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
               >
-                <strong style={{ fontSize: "17px" }}>Меню</strong>
+                <strong style={{ fontSize: "17px" }}>Навигация AI Мир</strong>
                 <button
                   type="button"
                   onClick={() => setMenuOpen(false)}
@@ -783,6 +782,34 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                   </Link>
                 )}
               </div>
+
+              <nav aria-label="Разделы AI Мир" style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+                {[
+                  { to: "/", label: "Главная" },
+                  { to: "/app/photo", label: "AI-фотостудия" },
+                  { to: "/app/image", label: "Создание изображений" },
+                  { to: "/app/voice", label: "Голосовые истории" },
+                  { to: "/app/settings", label: "Настройки" },
+                ].map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMenuOpen(false)}
+                    style={{
+                      display: "block",
+                      border: "1px solid rgba(190, 171, 255, 0.16)",
+                      background: "rgba(255, 255, 255, 0.045)",
+                      color: "#f5f2ff",
+                      borderRadius: "11px",
+                      padding: "10px 12px",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                    }}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
 
               <button
                 type="button"
@@ -865,25 +892,9 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                setAboutOpen(true);
-              }}
-              style={{
-                border: "none",
-                background: "#f1f5f9",
-                color: "#334155",
-                borderRadius: "12px",
-                padding: "10px 14px",
-                fontSize: "13.5px",
-                fontWeight: 500,
-                cursor: "pointer",
-              }}
-            >
-              О сервисе / Что умеет помощник
-            </button>
+            <p style={{ margin: 0, padding: "10px 4px 0", color: "#c8c6dc", fontSize: "12px", lineHeight: 1.5 }}>
+              Здесь можно перейти к инструментам, открыть книгу и вернуться к прошлым беседам.
+            </p>
           </aside>
         </div>
       )}
@@ -1013,57 +1024,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                 </button>
               </div>
             )}
-          </div>
-        </div>
-      )}
-
-      {aboutOpen && (
-        <div
-          className="aim-chat-overlay aim-dialog-overlay"
-          onClick={() => setAboutOpen(false)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(15, 23, 42, 0.45)",
-            zIndex: 55,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "16px",
-          }}
-        >
-          <div
-            className="aim-chat-dialog"
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              background: "#ffffff",
-              borderRadius: "20px",
-              width: "100%",
-              maxWidth: "460px",
-              padding: "22px",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: "10px",
-              }}
-            >
-              <strong style={{ fontSize: "17px" }}>Что умеет помощник</strong>
-              <button
-                type="button"
-                onClick={() => setAboutOpen(false)}
-                style={{ border: "none", background: "transparent", cursor: "pointer" }}
-              >
-                <X size={20} />
-              </button>
-            </div>
-            <p style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.55, color: "#475569" }}>
-              Помощник бережно расспросит о важных событиях жизни, превратит ваши голосовые или
-              текстовые рассказы в связные главы и соберёт их в единую семейную книгу воспоминаний.
-            </p>
           </div>
         </div>
       )}
