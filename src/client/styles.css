@@ -5412,12 +5412,28 @@ button {
   .app-sidebar .sidebar-bottom {
     display: flex;
     width: 100%;
-    flex-direction: row;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
     padding-top: 8px;
   }
   .app-sidebar .credit-widget {
-    display: none;
+    display: block;
+    width: 100%;
+    margin: 0;
+    border-color: rgba(205, 196, 255, 0.18);
+    border-radius: 12px;
+    padding: 9px 11px;
+    background: rgba(255, 255, 255, 0.055);
+  }
+  .app-sidebar .credit-widget strong {
+    font-size: 11px;
+  }
+  .app-sidebar .credit-widget .credit-track {
+    margin-top: 7px;
+  }
+  .app-sidebar .credit-widget > a {
+    margin-top: 7px;
   }
   .app-sidebar .user-chip {
     display: grid;
