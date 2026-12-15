@@ -132,8 +132,8 @@ export function AgentPage() {
       >
         <strong>Беседа недоступна</strong>
         <p>{error}</p>
-        <Link className="button button-dark" to="/">
-          На главную
+        <Link className="button button-dark" to="/app">
+          В кабинет
         </Link>
       </div>
     );
@@ -1133,8 +1133,8 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
 
         <button
           type="button"
-          onClick={() => navigate("/")}
-          title="Новый чат"
+          onClick={() => navigate("/app/new")}
+          title="Новая книга семьи"
           style={{
             width: "40px",
             height: "40px",
