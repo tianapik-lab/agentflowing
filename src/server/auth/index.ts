@@ -64,7 +64,10 @@ function buildAuth(env: Env) {
   return betterAuth({
     appName: env.APP_NAME,
     baseURL: {
-      allowedHosts: ["ai-world-creator.tianapik.workers.dev", "*.ai-world-creator.tianapik.workers.dev"],
+      allowedHosts: [
+        "ai-world-creator.tianapik.workers.dev",
+        "*.ai-world-creator.tianapik.workers.dev",
+      ],
       fallback: env.APP_URL,
       protocol: "https",
     },
