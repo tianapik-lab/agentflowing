@@ -73,7 +73,9 @@ export function SettingsPage() {
       window.location.assign(data.portalUrl);
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : t("Billing portal is unavailable"),
+        caught instanceof Error
+          ? caught.message
+          : t("Billing portal is unavailable"),
       );
       setBusy(false);
     }
