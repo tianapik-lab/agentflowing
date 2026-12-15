@@ -1,21 +1,10 @@
-import {
-  Check,
-  Clipboard,
-  Cloud,
-  Coins,
-  CreditCard,
-  FileText,
-  KeyRound,
-  LoaderCircle,
-  Plus,
-  Trash2,
-} from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Coins, CreditCard, LoaderCircle } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { LanguageSwitcher } from "../components/language-switcher";
-import { apiRequest, ApiError } from "../lib/api";
+import { apiRequest } from "../lib/api";
 import { localeFor } from "../i18n";
 import { useWorkspace } from "../workspace";
 
@@ -27,88 +16,15 @@ type Subscription = {
   cancelAtPeriodEnd: boolean;
 };
 
-type ApiKeyItem = {
-  id: string;
-  name: string;
-  keyPrefix: string;
-  scopes: string;
-  lastUsedAt?: string | null;
-  createdAt: string;
-};
-
-type FileAsset = {
-  id: string;
-  name: string;
-  contentType: string;
-  size: number;
-  createdAt: string;
-};
-
-function formatBytes(value: number) {
-  if (value < 1024) return `${value} B`;
-  if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`;
-  return `${(value / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 export function SettingsPage() {
   const { i18n, t } = useTranslation();
-  const { session, refreshWorkspace } = useWorkspace();
+  const { session } = useWorkspace();
   const canManage = session.role === "owner" || session.role === "admin";
   const [subscription, setSubscription] = useState<Subscription | null>(null);
-  const [keys, setKeys] = useState<ApiKeyItem[]>([]);
-  const [files, setFiles] = useState<FileAsset[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState("");
-  const [newKeyName, setNewKeyName] = useState("");
-  const [revealedSecret, setRevealedSecret] = useState("");
-  const [copied, setCopied] = useState(false);
-  const [redemptionCode, setRedemptionCode] = useState("");
-  const [redemptionMessage, setRedemptionMessage] = useState("");
-  const [redemptionPreview, setRedemptionPreview] = useState<{
-    credits: number;
-    expiresAt: string;
-  } | null>(null);
-  const redeemCode = async (redeem: boolean) => {
-    if (busy || !redemptionCode.trim()) return;
-    setBusy("redemption");
-    setRedemptionMessage("");
-    try {
-      const body = JSON.stringify({ code: redemptionCode.trim() });
-      if (redeem) {
-        const { data } = await apiRequest<{ data: { credits: number; balance: number } }>(
-          "/api/billing/redemption-codes/redeem",
-          { method: "POST", body },
-        );
-        setRedemptionMessage(
-          `${t("Redemption succeeded")} · ${t("Balance updated: {{balance}} credits", { balance: data.balance })}`,
-        );
-        setRedemptionPreview(null);
-        setRedemptionCode("");
-        await refreshWorkspace();
-      } else {
-        const result = await apiRequest<
-          | { valid: true; credits: number; expiresAt: string }
-          | { valid: false; messages: Record<string, string> }
-        >("/api/billing/redemption-codes/validate", { method: "POST", body });
-        setRedemptionPreview(result.valid ? result : null);
-        if (!result.valid)
-          setRedemptionMessage(
-            result.messages[i18n.resolvedLanguage ?? "en"] ??
-              result.messages.en ??
-              t("Enter a valid redemption code."),
-          );
-      }
-    } catch (caught) {
-      setRedemptionMessage(
-        caught instanceof ApiError
-          ? (caught.messages?.[i18n.resolvedLanguage ?? "en"] ?? caught.message)
-          : t("Network error. Try again."),
-      );
-    } finally {
-      setBusy("");
-    }
-  };
+  const [busy, setBusy] = useState(false);
+
   const formatDate = (value?: string | null) => {
     if (!value) return t("Never");
     return new Intl.DateTimeFormat(localeFor(i18n.resolvedLanguage), {
@@ -117,26 +33,16 @@ export function SettingsPage() {
   };
 
   const load = useCallback(async () => {
-    const requests: [Promise<{ data: Subscription | null }>, Promise<{ data: FileAsset[] }>] = [
-      apiRequest("/api/billing/subscription"),
-      apiRequest("/api/files"),
-    ];
-    const [subscriptionResponse, filesResponse] = await Promise.all(requests);
-    setSubscription(subscriptionResponse.data);
-    setFiles(filesResponse.data);
-    if (canManage) {
-      const keysResponse = await apiRequest<{ data: ApiKeyItem[] }>("/api/api-keys");
-      setKeys(keysResponse.data);
-    }
-  }, [canManage]);
+    const response = await apiRequest<{ data: Subscription | null }>("/api/billing/subscription");
+    setSubscription(response.data);
+  }, []);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     load()
       .catch((caught) => {
-        if (active)
-          setError(caught instanceof Error ? caught.message : t("Could not load settings"));
+        if (active) setError(caught instanceof Error ? caught.message : t("Could not load settings"));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -147,7 +53,7 @@ export function SettingsPage() {
   }, [load, t]);
 
   const openPortal = async () => {
-    setBusy("portal");
+    setBusy(true);
     setError("");
     try {
       const { data } = await apiRequest<{ data: { portalUrl: string } }>("/api/billing/portal", {
@@ -156,59 +62,7 @@ export function SettingsPage() {
       window.location.assign(data.portalUrl);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : t("Billing portal is unavailable"));
-      setBusy("");
-    }
-  };
-
-  const createKey = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!newKeyName.trim()) return;
-    setBusy("key");
-    setError("");
-    try {
-      const { data } = await apiRequest<{ data: ApiKeyItem & { secret: string } }>(
-        "/api/api-keys",
-        {
-          method: "POST",
-          body: JSON.stringify({
-            name: newKeyName.trim(),
-            scopes: ["agents:read", "agents:run", "files:read"],
-          }),
-        },
-      );
-      setRevealedSecret(data.secret);
-      setNewKeyName("");
-      await load();
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t("Could not create API key"));
-    } finally {
-      setBusy("");
-    }
-  };
-
-  const revokeKey = async (keyId: string) => {
-    if (!window.confirm(t("Revoke this API key? Existing integrations will stop working."))) return;
-    setBusy(keyId);
-    try {
-      await apiRequest(`/api/api-keys/${encodeURIComponent(keyId)}`, { method: "DELETE" });
-      await load();
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t("Could not revoke API key"));
-    } finally {
-      setBusy("");
-    }
-  };
-
-  const deleteFile = async (fileId: string) => {
-    if (!window.confirm(t("Delete this file from the workspace?"))) return;
-    setBusy(fileId);
-    try {
-      await apiRequest(`/api/files/${encodeURIComponent(fileId)}`, { method: "DELETE" });
-      await load();
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t("Could not delete file"));
-    } finally {
-      setBusy("");
+      setBusy(false);
     }
   };
 
@@ -225,11 +79,9 @@ export function SettingsPage() {
     <div className="dashboard-page settings-page">
       <header className="dashboard-header">
         <div>
-          <span className="eyebrow">{t("WORKSPACE CONTROL PLANE")}</span>
+          <span className="eyebrow">AI МИР</span>
           <h1>{t("Settings")}</h1>
-          <p className="page-intro">
-            {t("Manage revenue, integrations, and reusable agent context.")}
-          </p>
+          <p className="page-intro">Настройки аккаунта и вашего пространства AI Мир.</p>
         </div>
         <LanguageSwitcher />
       </header>
@@ -244,7 +96,7 @@ export function SettingsPage() {
             </span>
             <div>
               <h2>{t("Billing")}</h2>
-              <p>{t("Subscription and recurring credit grants")}</p>
+              <p>Ваш тариф и управление подпиской</p>
             </div>
           </div>
           {subscription ? (
@@ -267,7 +119,7 @@ export function SettingsPage() {
               <Coins size={19} />
               <div>
                 <strong>{t("Builder plan")}</strong>
-                <p>{t("Upgrade to grant monthly credits automatically.")}</p>
+                <p>Сейчас вы можете пользоваться доступными инструментами AI Мир.</p>
               </div>
             </div>
           )}
@@ -275,11 +127,11 @@ export function SettingsPage() {
             {subscription ? (
               <button
                 className="button button-light"
-                disabled={!canManage || busy === "portal"}
+                disabled={!canManage || busy}
                 onClick={() => void openPortal()}
                 type="button"
               >
-                {busy === "portal" && <LoaderCircle className="spin" size={14} />}
+                {busy && <LoaderCircle className="spin" size={14} />}
                 {t("Manage in Stripe")}
               </button>
             ) : (
@@ -289,191 +141,7 @@ export function SettingsPage() {
             )}
           </div>
         </article>
-
-        <article className="panel settings-card">
-          <h2>{t("Redemption codes")}</h2>
-          <form
-            className="form-section"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void redeemCode(false);
-            }}
-          >
-            <label>
-              <span>{t("Redemption code")}</span>
-              <input
-                aria-label={t("Redemption code")}
-                value={redemptionCode}
-                disabled={Boolean(busy)}
-                onChange={(event) => {
-                  setRedemptionCode(event.target.value);
-                  setRedemptionPreview(null);
-                  setRedemptionMessage("");
-                }}
-              />
-            </label>
-            <div className="settings-actions">
-              <button
-                className="button button-light"
-                type="submit"
-                disabled={Boolean(busy) || !redemptionCode.trim()}
-              >
-                {t("Redemption preview")}
-              </button>
-              <button
-                className="button button-dark"
-                type="button"
-                disabled={Boolean(busy) || !redemptionPreview}
-                onClick={() => void redeemCode(true)}
-              >
-                {t("Redeem code")}
-              </button>
-            </div>
-          </form>
-          {redemptionPreview && (
-            <p role="status">
-              {redemptionPreview.credits} {t("Credits")} · {t("Expires")}:{" "}
-              {formatDate(redemptionPreview.expiresAt)}
-            </p>
-          )}
-          {redemptionMessage && <p role="status">{redemptionMessage}</p>}
-        </article>
-
-        <article className="panel settings-card api-card">
-          <div className="settings-card-heading">
-            <span className="section-icon lime">
-              <KeyRound size={17} />
-            </span>
-            <div>
-              <h2>{t("API keys")}</h2>
-              <p>{t("Server-to-server access to published agents")}</p>
-            </div>
-          </div>
-          {canManage ? (
-            <>
-              <form className="inline-create" onSubmit={createKey}>
-                <input
-                  aria-label={t("API key name")}
-                  maxLength={80}
-                  onChange={(event) => setNewKeyName(event.target.value)}
-                  placeholder={t("Production integration")}
-                  value={newKeyName}
-                />
-                <button className="button button-dark" disabled={busy === "key"} type="submit">
-                  <Plus size={14} /> {t("Create")}
-                </button>
-              </form>
-              <div className="resource-list">
-                {keys.map((item) => (
-                  <div key={item.id}>
-                    <span className="resource-icon">
-                      <KeyRound size={15} />
-                    </span>
-                    <p>
-                      <strong>{item.name}</strong>
-                      <small>
-                        {item.keyPrefix} ·{" "}
-                        {t("last used {{date}}", { date: formatDate(item.lastUsedAt) })}
-                      </small>
-                    </p>
-                    <button
-                      aria-label={t("Revoke {{name}}", { name: item.name })}
-                      disabled={busy === item.id}
-                      onClick={() => void revokeKey(item.id)}
-                      type="button"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                ))}
-                {keys.length === 0 && <p className="resource-empty">{t("No active API keys.")}</p>}
-              </div>
-            </>
-          ) : (
-            <p className="permission-note">
-              {t("Only owners and admins can view or create API keys.")}
-            </p>
-          )}
-        </article>
-
-        <article className="panel settings-card files-card">
-          <div className="settings-card-heading">
-            <span className="section-icon sky">
-              <Cloud size={17} />
-            </span>
-            <div>
-              <h2>{t("Knowledge files")}</h2>
-              <p>{t("R2-backed assets, isolated by workspace")}</p>
-            </div>
-          </div>
-          <p className="resource-empty">
-            Файловое хранилище пока не подключено. Основные инструменты AI Мир работают без него.
-          </p>
-          <div className="resource-list file-list">
-            {files.map((item) => (
-              <div key={item.id}>
-                <span className="resource-icon">
-                  <FileText size={15} />
-                </span>
-                <p>
-                  <a href={`/api/files/${item.id}`} rel="noreferrer" target="_blank">
-                    {item.name}
-                  </a>
-                  <small>
-                    {formatBytes(item.size)} · {formatDate(item.createdAt)}
-                  </small>
-                </p>
-                <button
-                  aria-label={t("Delete {{name}}", { name: item.name })}
-                  disabled={busy === item.id}
-                  onClick={() => void deleteFile(item.id)}
-                  type="button"
-                >
-                  <Trash2 size={14} />
-                </button>
-              </div>
-            ))}
-            {files.length === 0 && <p className="resource-empty">{t("No files uploaded yet.")}</p>}
-          </div>
-        </article>
       </section>
-
-      {revealedSecret && (
-        <div className="secret-backdrop" role="presentation">
-          <section aria-modal="true" className="secret-dialog" role="dialog">
-            <span className="section-icon lime">
-              <KeyRound size={18} />
-            </span>
-            <h2>{t("Copy your API key now")}</h2>
-            <p>
-              {t(
-                "For security, AgentFlowing stores only its SHA-256 hash. This secret is shown once.",
-              )}
-            </p>
-            <code>{revealedSecret}</code>
-            <button
-              className="button button-dark"
-              onClick={() => {
-                void navigator.clipboard.writeText(revealedSecret).then(() => setCopied(true));
-              }}
-              type="button"
-            >
-              {copied ? <Check size={15} /> : <Clipboard size={15} />}
-              {copied ? t("Copied") : t("Copy key")}
-            </button>
-            <button
-              className="dialog-dismiss"
-              onClick={() => {
-                setRevealedSecret("");
-                setCopied(false);
-              }}
-              type="button"
-            >
-              {t("I saved it securely")}
-            </button>
-          </section>
-        </div>
-      )}
     </div>
   );
 }
