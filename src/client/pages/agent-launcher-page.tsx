@@ -65,8 +65,8 @@ export function AgentLauncherPage() {
       >
         <strong>Не удалось открыть беседу</strong>
         <p>{errorMsg}</p>
-        <Link className="button button-dark" to="/">
-          На главную
+        <Link className="button button-dark" to="/app">
+          В кабинет
         </Link>
       </div>
     );
