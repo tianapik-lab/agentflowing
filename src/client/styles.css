@@ -5340,10 +5340,12 @@ button {
     overflow-x: clip;
     background: #080b20 !important;
   }
-  .app-sidebar {
-    position: relative !important;
+  .app-frame > .app-sidebar {
+    /* Override the legacy floating bottom bar on every mobile browser. */
+    position: static !important;
     inset: auto !important;
     z-index: 1;
+    transform: none !important;
     display: block;
     width: 100% !important;
     height: auto !important;
