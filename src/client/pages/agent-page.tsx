@@ -981,7 +981,8 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
               ) : (
                 bookChapters.map((chapter, idx) => {
                   const expanded = expandedBookChapter === idx;
-                  const preview = chapter.length > 180 ? `${chapter.slice(0, 180).trimEnd()}…` : chapter;
+                  const preview =
+                    chapter.length > 180 ? `${chapter.slice(0, 180).trimEnd()}…` : chapter;
                   return (
                     <button
                       key={idx}
@@ -999,11 +1000,30 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                         cursor: "pointer",
                       }}
                     >
-                      <span style={{ display: "flex", justifyContent: "space-between", gap: "12px", alignItems: "center", marginBottom: "7px" }}>
-                        <strong style={{ color: "#5b4b91", fontSize: "13px" }}>Фрагмент книги {idx + 1}</strong>
-                        <span style={{ color: "#7868ad", fontSize: "12px", flexShrink: 0 }}>{expanded ? "Свернуть" : "Открыть"}</span>
+                      <span
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          gap: "12px",
+                          alignItems: "center",
+                          marginBottom: "7px",
+                        }}
+                      >
+                        <strong style={{ color: "#5b4b91", fontSize: "13px" }}>
+                          Фрагмент книги {idx + 1}
+                        </strong>
+                        <span style={{ color: "#7868ad", fontSize: "12px", flexShrink: 0 }}>
+                          {expanded ? "Свернуть" : "Открыть"}
+                        </span>
                       </span>
-                      <span style={{ display: "block", fontSize: "14px", lineHeight: 1.55, whiteSpace: "pre-wrap" }}>
+                      <span
+                        style={{
+                          display: "block",
+                          fontSize: "14px",
+                          lineHeight: 1.55,
+                          whiteSpace: "pre-wrap",
+                        }}
+                      >
                         {expanded ? chapter : preview}
                       </span>
                     </button>
@@ -1217,7 +1237,8 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                   placeItems: "center",
                   borderRadius: "22px",
                   color: "#c7b5ff",
-                  background: "linear-gradient(145deg, rgba(157,124,255,.22), rgba(91,141,255,.12))",
+                  background:
+                    "linear-gradient(145deg, rgba(157,124,255,.22), rgba(91,141,255,.12))",
                   border: "1px solid rgba(199,181,255,.28)",
                   boxShadow: "0 10px 30px rgba(100,80,180,.18)",
                 }}
