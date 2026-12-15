@@ -125,7 +125,6 @@ async function ensureSlugAvailable(params: {
   if (existing && existing.id !== params.excludeAgentId) throw new AgentSlugConflictError();
 }
 
-
 const FAMILY_BIOGRAPHER_PROMPT = [
   "Ты — чуткий, тактичный и душевный семейный биограф.",
   "Помоги человеку сохранить личные или семейные воспоминания в виде красивой книги.",
@@ -170,7 +169,12 @@ export async function ensureFamilyBiographer(params: {
 
   if (!existing) throw new Error("Failed to prepare the family biographer");
 
-  if (existing.status !== "live" || existing.visibility !== "workspace") {
+  if (
+    existing.status !== "live" ||
+    existing.visibility !== "workspace" ||
+    existing.model !== model.id ||
+    existing.creditCost !== model.minimumCreditCost
+  ) {
     const [updated] = await database
       .update(agent)
       .set({
