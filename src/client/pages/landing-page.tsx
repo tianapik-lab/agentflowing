@@ -136,7 +136,7 @@ export function LandingPage() {
           <div className="aim-actions">
             {user ? (
               <>
-                <Link className="aim-btn secondary" to="/app/new">
+                <Link className="aim-btn secondary" to="/app">
                   <UserRound size={15} /> Мой кабинет
                 </Link>
                 <Link className="aim-btn secondary" to="/app/settings">
@@ -148,7 +148,7 @@ export function LandingPage() {
                 Войти
               </Link>
             )}
-            <Link className="aim-btn primary" to={user ? "/app/new" : "/sign-up"}>
+            <Link className="aim-btn primary" to={user ? "/app" : "/sign-up"}>
               {user ? "Начать" : "Регистрация"} <ArrowRight size={15} />
             </Link>
             <button
@@ -179,7 +179,7 @@ export function LandingPage() {
               <Link to="/pricing" onClick={() => setMenuOpen(false)}>
                 Тарифы
               </Link>
-              <Link to={user ? "/app/new" : "/sign-in"} onClick={() => setMenuOpen(false)}>
+              <Link to={user ? "/app" : "/sign-in"} onClick={() => setMenuOpen(false)}>
                 {user ? "Мой кабинет" : "Войти"}
               </Link>
               {user && (

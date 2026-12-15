@@ -1,21 +1,18 @@
 import {
+  AudioLines,
   ArrowRight,
-  Bot,
-  Check,
+  BookHeart,
+  Camera,
   Coins,
-  Gauge,
-  Radio,
-  ShieldCheck,
+  ImagePlus,
   Sparkles,
-  TrendingUp,
-  Zap,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-import { apiRequest } from "../lib/api";
 import { localeFor } from "../i18n";
+import { apiRequest } from "../lib/api";
 import { useWorkspace } from "../workspace";
 
 type CreditEntry = {
@@ -26,15 +23,47 @@ type CreditEntry = {
   createdAt: string;
 };
 
-const tones = ["violet", "lime", "coral", "sky"];
+const tools = [
+  {
+    title: "Книга семьи",
+    description: "Собирайте семейные истории, воспоминания и важные моменты в одну книгу.",
+    detail: "Истории и память",
+    href: "/app/new",
+    icon: BookHeart,
+    tone: "lavender",
+  },
+  {
+    title: "AI-фотостудия",
+    description: "Загрузите фотографию, получите её описание и подготовьте новую иллюстрацию.",
+    detail: "Фото и образы",
+    href: "/app/photo",
+    icon: Camera,
+    tone: "rose",
+  },
+  {
+    title: "Создание изображений",
+    description: "Опишите задумку и создайте изображение по своему текстовому запросу.",
+    detail: "Идеи и визуалы",
+    href: "/app/image",
+    icon: ImagePlus,
+    tone: "blue",
+  },
+  {
+    title: "Голосовые истории",
+    description: "Озвучивайте тексты, слушайте их и готовьте аудиоверсии историй.",
+    detail: "Звук и голос",
+    href: "/app/voice",
+    icon: AudioLines,
+    tone: "cyan",
+  },
+];
 
 export function DashboardPage() {
   const { i18n, t } = useTranslation();
-  const { session, agents } = useWorkspace();
+  const { session } = useWorkspace();
   const [history, setHistory] = useState<CreditEntry[]>([]);
-  const credits = session.credits;
-  const liveAgents = agents.filter((item) => item.status === "live");
-  const firstName = session.user.name.split(/\s+/)[0] || t("builder");
+  const balance = session.credits?.balance ?? 0;
+  const firstName = session.user.name.trim().split(/\s+/)[0] || "друг";
   const date = new Intl.DateTimeFormat(localeFor(i18n.resolvedLanguage), {
     weekday: "long",
     month: "long",
@@ -42,199 +71,117 @@ export function DashboardPage() {
   }).format(new Date());
 
   useEffect(() => {
+    let active = true;
     void apiRequest<{ data: { history: CreditEntry[] } }>("/api/credits")
-      .then(({ data }) => setHistory(data.history))
-      .catch(() => setHistory([]));
-  }, [credits?.balance]);
+      .then(({ data }) => {
+        if (active) setHistory(data.history.slice(0, 4));
+      })
+      .catch(() => {
+        if (active) setHistory([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [balance]);
 
   return (
-    <div className="dashboard-page">
-      <header className="dashboard-header">
+    <div className="dashboard-page aim-workspace-home">
+      <header className="dashboard-header aim-workspace-header">
         <div>
           <span className="eyebrow">{date}</span>
-          <h1>{t("Good to see you, {{name}}.", { name: firstName })}</h1>
+          <h1>Добро пожаловать, {firstName}!</h1>
+          <p className="page-intro">Выберите, с чем хотите поработать сегодня.</p>
         </div>
-        <div className="header-actions">
-          <a
-            className="button button-light"
-            href="https://github.com"
-            rel="noreferrer"
-            target="_blank"
-          >
-            {t("Read the docs")}
-          </a>
-          {liveAgents[0] && (
-            <Link className="button button-dark" to={`/app/agents/${liveAgents[0].id}/run`}>
-              <Sparkles size={16} /> {t("Start a run")}
-            </Link>
-          )}
+        <div className="aim-balance-card">
+          <span className="aim-balance-icon">
+            <Coins size={19} />
+          </span>
+          <span className="aim-balance-copy">
+            <small>Ваш баланс</small>
+            <strong>
+              {balance} <span>кредитов</span>
+            </strong>
+          </span>
+          <Link to="/pricing" aria-label="Тарифы и пополнение баланса">
+            <ArrowRight size={17} />
+          </Link>
         </div>
       </header>
 
-      <section className="metric-grid">
-        <article className="metric-card">
-          <span className="metric-icon lime">
-            <Coins size={19} />
-          </span>
+      <section className="aim-tools-section" aria-labelledby="aim-tools-title">
+        <div className="aim-tools-heading">
           <div>
-            <small>{t("Available credits")}</small>
-            <strong>{credits?.balance ?? 0}</strong>
-            <span>{t("ready to spend")}</span>
+            <span className="eyebrow">ВАШЕ ПРОСТРАНСТВО</span>
+            <h2 id="aim-tools-title">Инструменты AI Мир</h2>
           </div>
-        </article>
-        <article className="metric-card">
-          <span className="metric-icon violet">
-            <Gauge size={19} />
-          </span>
-          <div>
-            <small>{t("Lifetime usage")}</small>
-            <strong>{credits?.lifetimeSpent ?? 0}</strong>
-            <span>{t("credits settled")}</span>
-          </div>
-        </article>
-        <article className="metric-card">
-          <span className="metric-icon coral">
-            <Bot size={19} />
-          </span>
-          <div>
-            <small>{t("Published agents")}</small>
-            <strong>{liveAgents.length}</strong>
-            <span>{t("{{count}} total configured", { count: agents.length })}</span>
-          </div>
-        </article>
-        <article className="metric-card">
-          <span className="metric-icon sky">
-            <ShieldCheck size={19} />
-          </span>
-          <div>
-            <small>{t("Workspace access")}</small>
-            <strong className="metric-word">{t(session.role)}</strong>
-            <span>{t("organization scoped")}</span>
-          </div>
-        </article>
+          <span>Выберите инструмент, чтобы начать</span>
+        </div>
+        <div className="aim-workspace-tools">
+          {tools.map((tool) => {
+            const Icon = tool.icon;
+            return (
+              <Link className="aim-workspace-tool" to={tool.href} key={tool.href}>
+                <span className={`aim-workspace-tool-icon ${tool.tone}`}>
+                  <Icon size={23} strokeWidth={1.7} />
+                </span>
+                <span className="aim-workspace-tool-content">
+                  <strong>{tool.title}</strong>
+                  <small>{tool.description}</small>
+                  <span className="aim-workspace-tool-detail">
+                    {tool.detail}
+                    <ArrowRight size={14} />
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
       </section>
 
-      <section className="dashboard-grid">
-        <article className="panel revenue-panel launch-panel">
-          <div className="panel-heading">
-            <div>
-              <span className="eyebrow">{t("LAUNCH PATH")}</span>
-              <h2>{t("Your monetized agent foundation")}</h2>
-            </div>
-            <span className="status live">
-              <i /> {t("Ready")}
-            </span>
+      <section className="aim-recent-panel">
+        <div className="aim-tools-heading">
+          <div>
+            <span className="eyebrow">ВАША АКТИВНОСТЬ</span>
+            <h2>Последние операции</h2>
           </div>
-          <div className="launch-checklist">
-            <div>
-              <span>
-                <Check size={14} />
-              </span>
-              <p>
-                <strong>{t("Workspace and identity")}</strong>
-                <small>{t("Better Auth organization boundary")}</small>
-              </p>
-            </div>
-            <div>
-              <span>
-                <Check size={14} />
-              </span>
-              <p>
-                <strong>{t("Durable conversations")}</strong>
-                <small>{t("One stateful Agent per D1 chat")}</small>
-              </p>
-            </div>
-            <div>
-              <span>
-                <Check size={14} />
-              </span>
-              <p>
-                <strong>{t("Usage enforcement")}</strong>
-                <small>{t("Immutable ledger and overdraft triggers")}</small>
-              </p>
-            </div>
-            <div className="next">
-              <span>
-                <TrendingUp size={14} />
-              </span>
-              <p>
-                <strong>{t("Connect your Stripe catalog")}</strong>
-                <small>{t("Turn plans into recurring revenue")}</small>
-              </p>
-            </div>
-          </div>
-        </article>
-
-        <article className="panel activity-panel">
-          <div className="panel-heading">
-            <div>
-              <span className="eyebrow">{t("CREDIT LEDGER")}</span>
-              <h2>{t("Recent activity")}</h2>
-            </div>
-            <Radio size={17} />
-          </div>
-          <div className="activity-list">
-            {history.slice(0, 4).map((entry) => (
-              <div key={entry.id}>
-                <span className={`activity-icon ${entry.delta >= 0 ? "lime" : "violet"}`}>
-                  {entry.delta >= 0 ? <Coins size={15} /> : <Zap size={15} />}
-                </span>
-                <p>
-                  <strong>{t(entry.description)}</strong>
-                  <small>{t(entry.type.replaceAll("_", " "))}</small>
-                </p>
-                <time>
-                  {entry.delta > 0 ? "+" : ""}
+          <Link to="/pricing">
+            Тарифы и баланс <ArrowRight size={14} />
+          </Link>
+        </div>
+        {history.length ? (
+          <div className="aim-history-list">
+            {history.map((entry) => (
+              <div className="aim-history-row" key={entry.id}>
+                <span
+                  className={
+                    entry.delta >= 0 ? "aim-history-mark positive" : "aim-history-mark"
+                  }
+                >
+                  {entry.delta >= 0 ? "+" : ""}
                   {entry.delta}
-                </time>
+                </span>
+                <span className="aim-history-description">
+                  <strong>{t(entry.description)}</strong>
+                  <small>
+                    {new Intl.DateTimeFormat(localeFor(i18n.resolvedLanguage), {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }).format(new Date(entry.createdAt))}
+                  </small>
+                </span>
+                <span className="aim-history-type">{t(entry.type.replaceAll("_", " "))}</span>
               </div>
             ))}
-            {history.length === 0 && (
-              <div className="empty-activity">{t("Your first agent run will appear here.")}</div>
-            )}
           </div>
-          <Link className="panel-link" to="/pricing">
-            {t("View plans")} <ArrowRight size={14} />
-          </Link>
-        </article>
+        ) : (
+          <p className="aim-history-empty">
+            Здесь появятся ваши операции с балансом.
+          </p>
+        )}
       </section>
-
-      <section className="agents-section" id="agents">
-        <div className="panel-heading">
-          <div>
-            <span className="eyebrow">{t("YOUR PRODUCTS")}</span>
-            <h2>{t("Agents")}</h2>
-          </div>
-          <span>{t("{{count}} configured", { count: agents.length })}</span>
-        </div>
-        <div className="agent-card-grid">
-          {agents.map((item, index) => (
-            <Link className="agent-card" to={`/app/agents/${item.id}`} key={item.id}>
-              <div className={`agent-card-icon ${tones[index % tones.length]}`}>
-                <Bot size={22} />
-              </div>
-              <div className="agent-card-title">
-                <div>
-                  <h3>{item.name}</h3>
-                  <p>{item.description}</p>
-                </div>
-                <span className={item.status === "live" ? "status live" : "status"}>
-                  <i /> {t(item.status === "live" ? "Live" : item.status)}
-                </span>
-              </div>
-              <div className="agent-card-footer">
-                <span>
-                  <strong>{item.creditCost}</strong>{" "}
-                  {t(item.creditCost === 1 ? "credit / model run" : "credits / model run")}
-                </span>
-                <span>
-                  {t("Configure")} <ArrowRight size={14} />
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <div className="aim-home-footnote">
+        <Sparkles size={15} /> Создавайте, сохраняйте и возвращайтесь к своим идеям в AI Мир.
+      </div>
     </div>
   );
 }

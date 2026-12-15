@@ -138,7 +138,7 @@ export function AppShell() {
     }
   };
   const navigation = [
-    { to: "/", label: "Главная", icon: LayoutDashboard, end: true },
+    { to: "/app", label: "Главная", icon: LayoutDashboard, end: true },
     { to: "/app/new", label: "Книга семьи", icon: BookHeart, end: false },
     { to: "/app/photo", label: "AI-фотостудия", icon: Camera, end: false },
     { to: "/app/image", label: "Создание изображений", icon: ImagePlus, end: false },

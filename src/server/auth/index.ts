@@ -63,7 +63,14 @@ function buildAuth(env: Env) {
 
   return betterAuth({
     appName: env.APP_NAME,
-    baseURL: env.APP_URL,
+    baseURL: {
+      allowedHosts: [
+        "ai-world-creator.tianapik.workers.dev",
+        "*.ai-world-creator.tianapik.workers.dev",
+      ],
+      fallback: env.APP_URL,
+      protocol: "https",
+    },
     database: drizzleAdapter(createDatabase(env), {
       provider: "sqlite",
       schema,

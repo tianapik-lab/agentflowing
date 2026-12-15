@@ -132,8 +132,8 @@ export function AgentPage() {
       >
         <strong>Беседа недоступна</strong>
         <p>{error}</p>
-        <Link className="button button-dark" to="/">
-          На главную
+        <Link className="button button-dark" to="/app">
+          В кабинет
         </Link>
       </div>
     );
@@ -205,6 +205,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
   const [chatHistory, setChatHistory] = useState<ChatSummary[]>([]);
 
   const [bookOpen, setBookOpen] = useState(false);
+  const [expandedBookChapter, setExpandedBookChapter] = useState<number | null>(null);
   const [bookMode, setBookMode] = useState(false);
   const [bookChapters, setBookChapters] = useState<string[]>(() => {
     try {
@@ -978,21 +979,56 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                   помощника или скажите голосом: «Сохрани это в книгу».
                 </p>
               ) : (
-                bookChapters.map((chapter, idx) => (
-                  <div
-                    key={idx}
-                    style={{
-                      background: "#f8fafc",
-                      borderRadius: "12px",
-                      padding: "12px 14px",
-                      fontSize: "14.5px",
-                      lineHeight: 1.55,
-                      whiteSpace: "pre-wrap",
-                    }}
-                  >
-                    {chapter}
-                  </div>
-                ))
+                bookChapters.map((chapter, idx) => {
+                  const expanded = expandedBookChapter === idx;
+                  const preview =
+                    chapter.length > 180 ? `${chapter.slice(0, 180).trimEnd()}…` : chapter;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      aria-expanded={expanded}
+                      onClick={() => setExpandedBookChapter(expanded ? null : idx)}
+                      style={{
+                        width: "100%",
+                        border: "1px solid #e2dcf5",
+                        borderRadius: "12px",
+                        padding: "13px 14px",
+                        color: "#292443",
+                        background: expanded ? "#f0ebff" : "#faf9ff",
+                        textAlign: "left",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          gap: "12px",
+                          alignItems: "center",
+                          marginBottom: "7px",
+                        }}
+                      >
+                        <strong style={{ color: "#5b4b91", fontSize: "13px" }}>
+                          Фрагмент книги {idx + 1}
+                        </strong>
+                        <span style={{ color: "#7868ad", fontSize: "12px", flexShrink: 0 }}>
+                          {expanded ? "Свернуть" : "Открыть"}
+                        </span>
+                      </span>
+                      <span
+                        style={{
+                          display: "block",
+                          fontSize: "14px",
+                          lineHeight: 1.55,
+                          whiteSpace: "pre-wrap",
+                        }}
+                      >
+                        {expanded ? chapter : preview}
+                      </span>
+                    </button>
+                  );
+                })
               )}
             </div>
 
@@ -1097,8 +1133,8 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
 
         <button
           type="button"
-          onClick={() => navigate("/")}
-          title="Новый чат"
+          onClick={() => navigate("/app/new")}
+          title="Новая книга семьи"
           style={{
             width: "40px",
             height: "40px",
@@ -1192,47 +1228,22 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                     97% { transform: scaleY(0.1); }
                   }
                 `}</style>
-              <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-                {[0, 1].map((eye) => (
-                  <div
-                    key={eye}
-                    style={{
-                      width: "34px",
-                      height: "34px",
-                      borderRadius: "50%",
-                      background: "#ffffff",
-                      border: "3px solid #2563eb",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      boxShadow: "0 4px 12px rgba(37, 99, 235, 0.16)",
-                      animation: "chatBotBlink 4.5s infinite",
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: "14px",
-                        height: "14px",
-                        borderRadius: "50%",
-                        background: "#1d4ed8",
-                        position: "relative",
-                        animation: "chatBotLook 6s infinite ease-in-out",
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: "5px",
-                          height: "5px",
-                          borderRadius: "50%",
-                          background: "#ffffff",
-                          position: "absolute",
-                          top: "2px",
-                          left: "3px",
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
+              <div
+                aria-hidden="true"
+                style={{
+                  width: "64px",
+                  height: "64px",
+                  display: "grid",
+                  placeItems: "center",
+                  borderRadius: "22px",
+                  color: "#c7b5ff",
+                  background:
+                    "linear-gradient(145deg, rgba(157,124,255,.22), rgba(91,141,255,.12))",
+                  border: "1px solid rgba(199,181,255,.28)",
+                  boxShadow: "0 10px 30px rgba(100,80,180,.18)",
+                }}
+              >
+                <Sparkles size={30} strokeWidth={1.5} />
               </div>
               <div
                 style={{

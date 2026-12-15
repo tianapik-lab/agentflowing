@@ -5,6 +5,12 @@ const LANGUAGE_STORAGE_KEY = "agentflowing-language";
 
 const adminCodesEn = {
   "Manage promotional codes": "Manage promotional codes",
+  "Account settings and your AI Мир workspace.":
+    "Account settings and your AI Мир workspace.",
+  "Your plan and subscription management":
+    "Your plan and subscription management",
+  "You can use the available AI Мир tools right now.":
+    "You can use the available AI Мир tools right now.",
   "Coupon code": "Coupon code",
   "Change or remove coupon": "Change or remove coupon",
   "Close this dialog to change or remove the coupon, then start payment again.":
@@ -698,6 +704,12 @@ const zhCN = {
 
 const ruTranslation: Record<string, string> = {
   ...adminCodesEn,
+  "Account settings and your AI Мир workspace.":
+    "Настройки аккаунта и вашего пространства AI Мир.",
+  "Your plan and subscription management":
+    "Ваш тариф и управление подпиской",
+  "You can use the available AI Мир tools right now.":
+    "Сейчас вы можете пользоваться доступными инструментами AI Мир.",
   "Good to see you, {{name}}.": "Рады видеть вас, {{name}}.",
   "Start a run": "Начать чат",
   "Read the docs": "Инструкция",
@@ -772,6 +784,24 @@ const ruTranslation: Record<string, string> = {
   "Knowledge files": "База знаний (файлы)",
   Upload: "Загрузить",
   "Sign out": "Выйти",
+  "Loading workspace settings": "Загружаем настройки аккаунта",
+  "Could not load settings": "Не удалось загрузить настройки",
+  "Subscription and recurring credit grants": "Управление тарифом и начислением кредитов",
+  Ends: "Действует до",
+  Renews: "Следующее продление",
+  Never: "Нет",
+  "Builder plan": "Базовый доступ",
+  "Manage in Stripe": "Управление оплатой",
+  "Billing portal is unavailable": "Управление оплатой временно недоступно",
+  "Redemption codes": "Бонусные коды",
+  "Redemption code": "Введите бонусный код",
+  "Redemption preview": "Проверить код",
+  "Redeem code": "Активировать код",
+  "Enter a valid redemption code.": "Введите действительный бонусный код.",
+  "Redemption succeeded": "Код успешно активирован",
+  "Balance updated: {{balance}} credits": "Баланс обновлён: {{balance}} кредитов",
+  Expires: "Срок действия",
+  "Network error. Try again.": "Ошибка сети. Попробуйте ещё раз.",
 };
 
 function normalizeLanguage(language?: string) {

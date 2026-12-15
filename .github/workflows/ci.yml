@@ -26,5 +26,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm cf-typegen
+      - name: Temporary formatting inspection
+        run: |
+          pnpm exec oxfmt src/client/i18n.ts src/client/pages/dashboard-page.tsx src/client/styles.css
+          git diff -- src/client/i18n.ts src/client/pages/dashboard-page.tsx src/client/styles.css
       - run: pnpm check
       - run: pnpm exec wrangler deploy --dry-run --config dist/ai_world_creator/wrangler.json
