@@ -33,7 +33,9 @@ export function SettingsPage() {
   };
 
   const load = useCallback(async () => {
-    const response = await apiRequest<{ data: Subscription | null }>("/api/billing/subscription");
+    const response = await apiRequest<{ data: Subscription | null }>(
+      "/api/billing/subscription",
+    );
     setSubscription(response.data);
   }, []);
 
@@ -60,9 +62,12 @@ export function SettingsPage() {
     setBusy(true);
     setError("");
     try {
-      const { data } = await apiRequest<{ data: { portalUrl: string } }>("/api/billing/portal", {
-        method: "POST",
-      });
+      const { data } = await apiRequest<{ data: { portalUrl: string } }>(
+        "/api/billing/portal",
+        {
+          method: "POST",
+        },
+      );
       window.location.assign(data.portalUrl);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : t("Billing portal is unavailable"));
