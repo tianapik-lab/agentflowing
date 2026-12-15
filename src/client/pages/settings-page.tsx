@@ -46,7 +46,9 @@ export function SettingsPage() {
       .catch((caught) => {
         if (active) {
           setError(
-            caught instanceof Error ? caught.message : t("Could not load settings"),
+            caught instanceof Error
+              ? caught.message
+              : t("Could not load settings"),
           );
         }
       })
@@ -70,7 +72,9 @@ export function SettingsPage() {
       );
       window.location.assign(data.portalUrl);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t("Billing portal is unavailable"));
+      setError(
+        caught instanceof Error ? caught.message : t("Billing portal is unavailable"),
+      );
       setBusy(false);
     }
   };
@@ -90,7 +94,9 @@ export function SettingsPage() {
         <div>
           <span className="eyebrow">AI МИР</span>
           <h1>{t("Settings")}</h1>
-          <p className="page-intro">Настройки аккаунта и вашего пространства AI Мир.</p>
+          <p className="page-intro">
+            Настройки аккаунта и вашего пространства AI Мир.
+          </p>
         </div>
         <LanguageSwitcher />
       </header>
@@ -119,7 +125,9 @@ export function SettingsPage() {
                 <strong className="capitalize">{t(subscription.status)}</strong>
               </div>
               <div>
-                <span>{subscription.cancelAtPeriodEnd ? t("Ends") : t("Renews")}</span>
+                <span>
+                  {subscription.cancelAtPeriodEnd ? t("Ends") : t("Renews")}
+                </span>
                 <strong>{formatDate(subscription.currentPeriodEnd)}</strong>
               </div>
             </div>
@@ -128,7 +136,9 @@ export function SettingsPage() {
               <Coins size={19} />
               <div>
                 <strong>{t("Builder plan")}</strong>
-                <p>Сейчас вы можете пользоваться доступными инструментами AI Мир.</p>
+                <p>
+                  Сейчас вы можете пользоваться доступными инструментами AI Мир.
+                </p>
               </div>
             </div>
           )}
