@@ -131,7 +131,7 @@ export function SettingsPage() {
         <div>
           <span className="eyebrow">AI МИР</span>
           <h1>{t("Settings")}</h1>
-          <p className="page-intro">Настройки аккаунта и вашего пространства AI Мир.</p>
+          <p className="page-intro">{t("Account settings and your AI Мир workspace.")}</p>
         </div>
         <LanguageSwitcher />
       </header>
@@ -146,7 +146,7 @@ export function SettingsPage() {
             </span>
             <div>
               <h2>{t("Billing")}</h2>
-              <p>Ваш тариф и управление подпиской</p>
+              <p>{t("Your plan and subscription management")}</p>
             </div>
           </div>
           {subscription ? (
@@ -169,7 +169,7 @@ export function SettingsPage() {
               <Coins size={19} />
               <div>
                 <strong>{t("Builder plan")}</strong>
-                <p>Сейчас вы можете пользоваться доступными инструментами AI Мир.</p>
+                <p>{t("You can use the available AI Мир tools right now.")}</p>
               </div>
             </div>
           )}
