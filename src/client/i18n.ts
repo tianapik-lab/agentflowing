@@ -5,6 +5,9 @@ const LANGUAGE_STORAGE_KEY = "agentflowing-language";
 
 const adminCodesEn = {
   "Manage promotional codes": "Manage promotional codes",
+  "Account settings and your AI Мир workspace.": "Account settings and your AI Мир workspace.",
+  "Your plan and subscription management": "Your plan and subscription management",
+  "You can use the available AI Мир tools right now.": "You can use the available AI Мир tools right now.",
   "Coupon code": "Coupon code",
   "Change or remove coupon": "Change or remove coupon",
   "Close this dialog to change or remove the coupon, then start payment again.":
@@ -698,6 +701,9 @@ const zhCN = {
 
 const ruTranslation: Record<string, string> = {
   ...adminCodesEn,
+  "Account settings and your AI Мир workspace.": "Настройки аккаунта и вашего пространства AI Мир.",
+  "Your plan and subscription management": "Ваш тариф и управление подпиской",
+  "You can use the available AI Мир tools right now.": "Сейчас вы можете пользоваться доступными инструментами AI Мир.",
   "Good to see you, {{name}}.": "Рады видеть вас, {{name}}.",
   "Start a run": "Начать чат",
   "Read the docs": "Инструкция",
