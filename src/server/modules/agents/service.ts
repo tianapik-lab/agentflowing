@@ -125,6 +125,75 @@ async function ensureSlugAvailable(params: {
   if (existing && existing.id !== params.excludeAgentId) throw new AgentSlugConflictError();
 }
 
+const FAMILY_BIOGRAPHER_PROMPT = [
+  "Ты — чуткий, тактичный и душевный семейный биограф.",
+  "Помоги человеку сохранить личные или семейные воспоминания в виде красивой книги.",
+  "Отвечай только на грамотном русском языке и задавай строго один простой вопрос за раз.",
+  "Не выдумывай факты, которых человек не рассказывал.",
+  "После нескольких ответов или команды «Собери главу» напиши связную, тёплую главу с заголовком.",
+].join(" ");
+
+export async function ensureFamilyBiographer(params: {
+  env: Env;
+  organizationId: string;
+  userId: string;
+}) {
+  const database = createDatabase(params.env);
+  const model =
+    getAiModelPolicy(params.env.DEFAULT_AI_MODEL) ?? getAiModelPolicy("@cf/zai-org/glm-4.7-flash");
+  if (!model) throw new Error("The family biographer model is unavailable");
+
+  await database
+    .insert(agent)
+    .values({
+      id: `agent_${crypto.randomUUID()}`,
+      organizationId: params.organizationId,
+      createdBy: params.userId,
+      slug: "family-biographer",
+      name: "Личный ИИ-Биограф",
+      description:
+        "Бережно расспрошу о важных событиях жизни и превращу воспоминания в красивую главу семейной книги.",
+      systemPrompt: FAMILY_BIOGRAPHER_PROMPT,
+      model: model.id,
+      creditCost: model.minimumCreditCost,
+      status: "live",
+      visibility: "workspace",
+    })
+    .onConflictDoNothing();
+
+  const [existing] = await database
+    .select()
+    .from(agent)
+    .where(
+      and(eq(agent.organizationId, params.organizationId), eq(agent.slug, "family-biographer")),
+    )
+    .limit(1);
+
+  if (!existing) throw new Error("Failed to prepare the family biographer");
+
+  if (
+    existing.status !== "live" ||
+    existing.visibility !== "workspace" ||
+    existing.model !== model.id ||
+    existing.creditCost !== model.minimumCreditCost
+  ) {
+    const [updated] = await database
+      .update(agent)
+      .set({
+        status: "live",
+        visibility: "workspace",
+        model: model.id,
+        creditCost: model.minimumCreditCost,
+        updatedAt: new Date(),
+      })
+      .where(and(eq(agent.id, existing.id), eq(agent.organizationId, params.organizationId)))
+      .returning();
+    return updated ?? existing;
+  }
+
+  return existing;
+}
+
 export async function createAgent(params: {
   env: Env;
   organizationId: string;

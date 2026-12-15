@@ -1,19 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest } from "../lib/api";
-import { DEFAULT_AI_MODEL_ID } from "../../shared/ai-models";
-
-const BIOGRAPHER_PROMPT = [
-  "Ты — чуткий, тактичный и душевный семейный биограф.",
-  "Твоя задача — помочь человеку сохранить личные или семейные воспоминания в виде тёплой, красивой книги.",
-  "СТРОГИЕ ПРАВИЛА:",
-  "1) Отвечай ТОЛЬКО на чистом, грамотном русском языке. Никогда не используй китайские иероглифы, английские слова или сленг.",
-  "2) Задавай строго по ОДНОМУ простому, тёплому вопросу за один раз.",
-  "3) Никогда не упоминай SaaS, подписки, расчёты доходов и не придумывай факты, которых человек не рассказывал.",
-  "4) Когда человек ответит, мягко поддержи разговор и задай следующий уточняющий вопрос о деталях, чувствах или близких людях.",
-  "5) Когда накопится 4–5 ответов или пользователь напишет «Собери главу», напиши красивую, связную главу книги с трогательным заголовком.",
-].join(" ");
-
 export function AgentLauncherPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -30,47 +17,11 @@ export function AgentLauncherPage() {
 
     void (async () => {
       try {
-        const agentsRes = await apiRequest<{
-          data: Array<{ id: string; slug?: string; status?: string }>;
-        }>("/api/agents");
-        const list = Array.isArray(agentsRes?.data) ? agentsRes.data : [];
-        // Reuse the published family biographer when available. Older workspaces may
-        // already contain a draft with this slug; activate it instead of trying to
-        // create a duplicate and then failing when the chat is opened.
-        let picked = list.find(
-          (agent) => agent.slug === "family-biographer" && agent.status === "live",
+        const prepared = await apiRequest<{ data: { id: string } }>(
+          "/api/agents/system/family-biographer",
+          { method: "POST" },
         );
-        const existing = list.find((agent) => agent.slug === "family-biographer");
-
-        if (!picked && existing?.id) {
-          const activated = await apiRequest<{ data: { id: string; status?: string } }>(
-            `/api/agents/${encodeURIComponent(existing.id)}`,
-            {
-              method: "PATCH",
-              body: JSON.stringify({ status: "live" }),
-            },
-          );
-          picked = activated.data;
-        }
-
-        if (!picked) {
-          const created = await apiRequest<{ data: { id: string } }>("/api/agents", {
-            method: "POST",
-            body: JSON.stringify({
-              slug: "family-biographer",
-              name: "Личный ИИ-Биограф",
-              description:
-                "Бережно расспрошу о важных событиях жизни и превращу воспоминания в красивую главу семейной книги.",
-              systemPrompt: BIOGRAPHER_PROMPT,
-              model: DEFAULT_AI_MODEL_ID,
-              creditCost: 1,
-              status: "live",
-              visibility: "workspace",
-            }),
-          });
-          picked = created.data;
-        }
-
+        const picked = prepared.data;
         if (!picked?.id) {
           throw new Error("Не удалось подготовить помощника для книги семьи.");
         }

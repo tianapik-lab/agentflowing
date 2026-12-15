@@ -12,6 +12,7 @@ import {
   AgentSlugConflictError,
   archiveAgent,
   createAgent,
+  ensureFamilyBiographer,
   getAccessibleAgent,
   listAgents,
   updateAgent,
@@ -77,6 +78,15 @@ agentRoutes.use("*", async (context, next) => {
 agentRoutes.get("/", async (context) => {
   const items = await listAgents(context.env, context.var.organization.id, context.var.user.id);
   return context.json({ data: items });
+});
+
+agentRoutes.post("/system/family-biographer", async (context) => {
+  const item = await ensureFamilyBiographer({
+    env: context.env,
+    organizationId: context.var.organization.id,
+    userId: context.var.user.id,
+  });
+  return context.json({ data: item });
 });
 
 agentRoutes.get("/:agentId", async (context) => {
