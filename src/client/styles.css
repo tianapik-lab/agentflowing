@@ -2,7 +2,7 @@
 
 :root {
   color: #16132b;
-  background: #f5f2ff;
+  background: #080b20;
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-synthesis: none;
@@ -28,6 +28,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background: #080b20;
 }
 button,
 input,
@@ -5448,4 +5449,52 @@ button {
 .app-main .panel .analytics-table td {
   border-color: rgba(205, 196, 255, 0.12) !important;
   color: #e7e4f6 !important;
+}
+
+/* Mobile viewport: keep the app canvas behind browser safe areas and remove the pale strip. */
+html,
+body,
+#root {
+  min-height: 100%;
+  background: #080b20;
+}
+#root {
+  min-height: 100dvh;
+}
+.aim-chat {
+  width: 100%;
+  min-width: 0;
+  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.aim-chat header {
+  width: 100%;
+  min-width: 0;
+}
+.aim-chat header > div {
+  min-width: 0;
+  max-width: calc(100% - 104px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aim-chat .aim-chat-conversation {
+  min-height: 0;
+  flex: 1 1 auto;
+  overscroll-behavior: contain;
+}
+.aim-chat .aim-chat-composer-footer {
+  flex: 0 0 auto;
+  padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+}
+@media (max-width: 600px) {
+  .aim-chat {
+    height: 100dvh;
+    min-height: 100svh;
+  }
+  .aim-chat .aim-chat-composer-footer {
+    padding: 9px 10px max(9px, env(safe-area-inset-bottom)) !important;
+  }
 }

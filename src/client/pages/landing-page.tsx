@@ -21,7 +21,7 @@ const tools = [
     title: "Книга семьи",
     text: "Собирайте дорогие сердцу истории в красивую книгу воспоминаний.",
     icon: BookHeart,
-    href: "/app/new?q=" + encodeURIComponent("Помоги создать книгу семьи"),
+    href: "/app/new",
     tag: "Истории и память",
     tone: "lavender",
   },

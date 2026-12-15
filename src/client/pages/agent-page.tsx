@@ -192,19 +192,16 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
   };
 
   const searchParams = new URLSearchParams(location.search);
-  const initialQueryRef = useRef(searchParams.get("q") ?? "");
   const initialVoiceRef = useRef(searchParams.get("voice") === "1");
-  const autoSentRef = useRef(false);
 
   const [input, setInput] = useState("");
-  const [connected, setConnected] = useState(false);
+  const [, setConnected] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState("");
   const [savedMessageId, setSavedMessageId] = useState("");
   const [uploadedPhotoName, setUploadedPhotoName] = useState("");
   const [showPlusMenu, setShowPlusMenu] = useState(false);
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [aboutOpen, setAboutOpen] = useState(false);
   const [chatHistory, setChatHistory] = useState<ChatSummary[]>([]);
 
   const [bookOpen, setBookOpen] = useState(false);
@@ -492,32 +489,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
     previousStatus.current = status;
   }, [addToBook, messages, speakText, status]);
 
-  useEffect(() => {
-    if (!connected || autoSentRef.current) return;
-    const initialText = initialQueryRef.current.trim();
-    if (initialText) {
-      // Remove the one-time starter prompt from the URL before sending it,
-      // so refreshing the chat cannot submit the same prompt again.
-      autoSentRef.current = true;
-      const params = new URLSearchParams(location.search);
-      params.delete("q");
-      const remainingQuery = params.toString();
-      navigate(
-        { pathname: location.pathname, search: remainingQuery ? `?${remainingQuery}` : "" },
-        { replace: true },
-      );
-      handleVoiceOrTextCommand(initialText);
-      void sendMessage({ role: "user", parts: [{ type: "text", text: initialText }] });
-    }
-  }, [
-    connected,
-    handleVoiceOrTextCommand,
-    location.pathname,
-    location.search,
-    navigate,
-    sendMessage,
-  ]);
-
   const [photoDescription, setPhotoDescription] = useState("");
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -700,8 +671,9 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
       className="aim-chat"
       style={{
         height: "100dvh",
-        background: "linear-gradient(180deg, #e8f4ff 0%, #f3efff 100%)",
-        color: "#111827",
+        background:
+          "radial-gradient(ellipse at 50% 0%, rgba(125, 84, 218, 0.2), transparent 42%), linear-gradient(180deg, #080b20 0%, #11132f 58%, #0a1026 100%)",
+        color: "#f8f7ff",
         display: "flex",
         flexDirection: "column",
         position: "relative",
@@ -741,7 +713,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
               <div
                 style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
               >
-                <strong style={{ fontSize: "17px" }}>Меню</strong>
+                <strong style={{ fontSize: "17px" }}>Навигация AI Мир</strong>
                 <button
                   type="button"
                   onClick={() => setMenuOpen(false)}
@@ -811,6 +783,37 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
                   </Link>
                 )}
               </div>
+
+              <nav
+                aria-label="Разделы AI Мир"
+                style={{ display: "flex", flexDirection: "column", gap: "5px" }}
+              >
+                {[
+                  { to: "/", label: "Главная" },
+                  { to: "/app/photo", label: "AI-фотостудия" },
+                  { to: "/app/image", label: "Создание изображений" },
+                  { to: "/app/voice", label: "Голосовые истории" },
+                  { to: "/app/settings", label: "Настройки" },
+                ].map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMenuOpen(false)}
+                    style={{
+                      display: "block",
+                      border: "1px solid rgba(190, 171, 255, 0.16)",
+                      background: "rgba(255, 255, 255, 0.045)",
+                      color: "#f5f2ff",
+                      borderRadius: "11px",
+                      padding: "10px 12px",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                    }}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
 
               <button
                 type="button"
@@ -893,25 +896,17 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                setAboutOpen(true);
-              }}
+            <p
               style={{
-                border: "none",
-                background: "#f1f5f9",
-                color: "#334155",
-                borderRadius: "12px",
-                padding: "10px 14px",
-                fontSize: "13.5px",
-                fontWeight: 500,
-                cursor: "pointer",
+                margin: 0,
+                padding: "10px 4px 0",
+                color: "#c8c6dc",
+                fontSize: "12px",
+                lineHeight: 1.5,
               }}
             >
-              О сервисе / Что умеет помощник
-            </button>
+              Здесь можно перейти к инструментам, открыть книгу и вернуться к прошлым беседам.
+            </p>
           </aside>
         </div>
       )}
@@ -1045,57 +1040,6 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
         </div>
       )}
 
-      {aboutOpen && (
-        <div
-          className="aim-chat-overlay aim-dialog-overlay"
-          onClick={() => setAboutOpen(false)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(15, 23, 42, 0.45)",
-            zIndex: 55,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "16px",
-          }}
-        >
-          <div
-            className="aim-chat-dialog"
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              background: "#ffffff",
-              borderRadius: "20px",
-              width: "100%",
-              maxWidth: "460px",
-              padding: "22px",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: "10px",
-              }}
-            >
-              <strong style={{ fontSize: "17px" }}>Что умеет помощник</strong>
-              <button
-                type="button"
-                onClick={() => setAboutOpen(false)}
-                style={{ border: "none", background: "transparent", cursor: "pointer" }}
-              >
-                <X size={20} />
-              </button>
-            </div>
-            <p style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.55, color: "#475569" }}>
-              Помощник бережно расспросит о важных событиях жизни, превратит ваши голосовые или
-              текстовые рассказы в связные главы и соберёт их в единую семейную книгу воспоминаний.
-            </p>
-          </div>
-        </div>
-      )}
-
       <header
         style={{
           position: "sticky",
@@ -1106,7 +1050,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
           justifyContent: "space-between",
           padding: "12px 16px",
           backdropFilter: "blur(10px)",
-          background: "rgba(232, 244, 255, 0.85)",
+          background: "rgba(8, 11, 32, 0.86)",
           flexShrink: 0,
         }}
       >
@@ -1119,7 +1063,8 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
             height: "40px",
             borderRadius: "50%",
             border: "none",
-            background: "rgba(255, 255, 255, 0.85)",
+            background: "rgba(255, 255, 255, 0.1)",
+            color: "#f8f7ff",
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1127,11 +1072,11 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
             boxShadow: "0 2px 8px rgba(30, 58, 138, 0.06)",
           }}
         >
-          <Menu size={20} color="#1e293b" />
+          <Menu size={20} color="#f8f7ff" />
         </button>
 
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <span style={{ fontWeight: 600, fontSize: "15.5px", color: "#1e293b" }}>
+          <span style={{ fontWeight: 600, fontSize: "15.5px", color: "#f8f7ff" }}>
             {chat.title && chat.title !== "New conversation" ? chat.title : "Книга Семьи"}
           </span>
           {bookMode && (
@@ -1159,7 +1104,8 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
             height: "40px",
             borderRadius: "50%",
             border: "none",
-            background: "rgba(255, 255, 255, 0.85)",
+            background: "rgba(255, 255, 255, 0.1)",
+            color: "#f8f7ff",
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1167,7 +1113,7 @@ function AgentConversation({ chat }: { chat: ChatDetail }) {
             boxShadow: "0 2px 8px rgba(30, 58, 138, 0.06)",
           }}
         >
-          <Plus size={20} color="#1e293b" />
+          <Plus size={20} color="#f8f7ff" />
         </button>
       </header>
 

@@ -113,7 +113,7 @@ function buildAuth(env: Env) {
     ],
     secret: readRuntimeString(env, "BETTER_AUTH_SECRET", { required: true }),
     socialProviders: Object.keys(socialProviders).length > 0 ? socialProviders : undefined,
-    trustedOrigins: [env.APP_URL],
+    trustedOrigins: [env.APP_URL, "https://*.ai-world-creator.tianapik.workers.dev"],
   });
 }
 
