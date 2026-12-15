@@ -248,11 +248,11 @@ export function MediaStudioPage({ mode }: MediaStudioPageProps) {
         }}
       >
         <Link
-          to="/"
+          to="/app"
           className="button button-light"
           style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
         >
-          <ArrowLeft size={16} /> На главную
+          <ArrowLeft size={16} /> В кабинет
         </Link>
         <span
           className="eyebrow"
