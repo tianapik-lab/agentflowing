@@ -5667,50 +5667,276 @@ body,
 
 
 /* AI Мир workspace home: consistent cards and balance on desktop and mobile. */
-.aim-workspace-home { width: 100%; max-width: 1180px; margin-inline: auto; }
-.aim-workspace-header { align-items: center; gap: 20px; }
-.aim-workspace-header .page-intro { margin-top: 10px; }
-.aim-balance-card { display:flex; align-items:center; gap:12px; min-width:210px; max-width:280px; padding:13px 15px; border:1px solid rgba(205,196,255,.2); border-radius:16px; background:linear-gradient(135deg,rgba(143,112,235,.18),rgba(85,131,220,.1)); }
-.aim-balance-icon { display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px; border-radius:12px; color:#d5c5ff; background:rgba(157,124,255,.2); }
-.aim-balance-copy { display:grid; gap:3px; min-width:0; flex:1; }
-.aim-balance-copy small { color:#b9bad0; font-size:11px; }
-.aim-balance-copy strong { color:#fff; font-size:19px; line-height:1.2; }
-.aim-balance-copy strong span { color:#c2bfd9; font-size:11px; font-weight:500; }
-.aim-balance-card > a { display:grid; place-items:center; width:32px; height:32px; flex:0 0 32px; border-radius:10px; color:#e1d7ff; background:rgba(255,255,255,.08); }
-.aim-tools-section { margin-top:28px; }
-.aim-tools-heading { display:flex; align-items:end; justify-content:space-between; gap:16px; margin-bottom:16px; }
-.aim-tools-heading h2 { margin:6px 0 0; color:#fff; font-size:clamp(19px,2.4vw,25px); letter-spacing:-.5px; }
-.aim-tools-heading > span, .aim-tools-heading > a { color:#aeb0c9; font-size:11px; }
-.aim-tools-heading > a { display:inline-flex; align-items:center; gap:6px; text-decoration:none; white-space:nowrap; }
-.aim-workspace-tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-.aim-workspace-tool { display:flex; align-items:flex-start; gap:15px; min-width:0; min-height:154px; padding:20px; border:1px solid rgba(205,196,255,.17); border-radius:18px; color:#f8f7ff; text-decoration:none; background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025)); transition:border-color .18s ease,transform .18s ease,background .18s ease; }
-.aim-workspace-tool:hover, .aim-workspace-tool:focus-visible { border-color:rgba(184,160,255,.65); background:linear-gradient(145deg,rgba(143,112,235,.17),rgba(255,255,255,.035)); transform:translateY(-2px); outline:none; }
-.aim-workspace-tool-icon { display:grid; place-items:center; width:48px; height:48px; flex:0 0 48px; border-radius:15px; color:#fff; background:linear-gradient(145deg,#9274ee,#5d77d9); }
-.aim-workspace-tool-icon.rose { background:linear-gradient(145deg,#d77fb8,#8965db); }
-.aim-workspace-tool-icon.blue { background:linear-gradient(145deg,#6d9fff,#6964d9); }
-.aim-workspace-tool-icon.cyan { background:linear-gradient(145deg,#59c5d6,#687be8); }
-.aim-workspace-tool-content { display:flex; flex-direction:column; min-width:0; flex:1; }
-.aim-workspace-tool-content > strong { color:#fff; font-size:15px; line-height:1.35; }
-.aim-workspace-tool-content > small { margin-top:7px; color:#b9bad0; font-size:11px; line-height:1.65; }
-.aim-workspace-tool-detail { display:inline-flex; align-items:center; gap:7px; margin-top:12px; color:#c9baff; font-size:10px; font-weight:700; }
-.aim-recent-panel { margin-top:28px; padding:20px; border:1px solid rgba(205,196,255,.15); border-radius:18px; background:rgba(255,255,255,.035); }
-.aim-history-list { display:grid; gap:0; }
-.aim-history-row { display:flex; align-items:center; gap:12px; min-width:0; padding:12px 0; border-top:1px solid rgba(205,196,255,.1); }
-.aim-history-mark { display:grid; place-items:center; min-width:42px; height:32px; padding:0 7px; border-radius:9px; color:#e7d5ff; background:rgba(157,124,255,.16); font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }
-.aim-history-mark.positive { color:#b9f2d0; background:rgba(74,190,129,.12); }
-.aim-history-description { display:grid; gap:4px; min-width:0; flex:1; }
-.aim-history-description strong { overflow:hidden; color:#f5f3ff; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
-.aim-history-description small, .aim-history-type { color:#9fa1bc; font-size:10px; }
-.aim-history-type { max-width:25%; overflow-wrap:anywhere; text-align:right; }
-.aim-history-empty { margin:0; padding:12px 0 2px; color:#aeb0c9; font-size:12px; line-height:1.6; }
-.aim-home-footnote { display:flex; align-items:center; gap:8px; margin-top:18px; color:#a9a6c6; font-size:10px; }
-@media (max-width:760px) {
-  .aim-workspace-header { align-items:stretch; flex-direction:column; }
-  .aim-balance-card { width:100%; max-width:none; }
-  .aim-tools-heading { align-items:flex-start; flex-direction:column; gap:7px; }
-  .aim-workspace-tools { grid-template-columns:minmax(0,1fr); gap:10px; }
-  .aim-workspace-tool { min-height:0; padding:16px; }
-  .aim-recent-panel { padding:16px; }
-  .aim-history-type { display:none; }
+.aim-workspace-home {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
 }
-@media (prefers-reduced-motion:reduce) { .aim-workspace-tool { transition:none; } }
+.aim-workspace-header {
+  align-items: center;
+  gap: 20px;
+}
+.aim-workspace-header .page-intro {
+  margin-top: 10px;
+}
+.aim-balance-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 210px;
+  max-width: 280px;
+  padding: 13px 15px;
+  border: 1px solid rgba(205, 196, 255, 0.2);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(143, 112, 235, 0.18), rgba(85, 131, 220, 0.1));
+}
+.aim-balance-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 12px;
+  color: #d5c5ff;
+  background: rgba(157, 124, 255, 0.2);
+}
+.aim-balance-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.aim-balance-copy small {
+  color: #b9bad0;
+  font-size: 11px;
+}
+.aim-balance-copy strong {
+  color: #fff;
+  font-size: 19px;
+  line-height: 1.2;
+}
+.aim-balance-copy strong span {
+  color: #c2bfd9;
+  font-size: 11px;
+  font-weight: 500;
+}
+.aim-balance-card > a {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 10px;
+  color: #e1d7ff;
+  background: rgba(255, 255, 255, 0.08);
+}
+.aim-tools-section {
+  margin-top: 28px;
+}
+.aim-tools-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.aim-tools-heading h2 {
+  margin: 6px 0 0;
+  color: #fff;
+  font-size: clamp(19px, 2.4vw, 25px);
+  letter-spacing: -0.5px;
+}
+.aim-tools-heading > span,
+.aim-tools-heading > a {
+  color: #aeb0c9;
+  font-size: 11px;
+}
+.aim-tools-heading > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.aim-workspace-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.aim-workspace-tool {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  min-width: 0;
+  min-height: 154px;
+  padding: 20px;
+  border: 1px solid rgba(205, 196, 255, 0.17);
+  border-radius: 18px;
+  color: #f8f7ff;
+  text-decoration: none;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+  transition:
+    border-color 0.18s ease,
+    transform 0.18s ease,
+    background 0.18s ease;
+}
+.aim-workspace-tool:hover,
+.aim-workspace-tool:focus-visible {
+  border-color: rgba(184, 160, 255, 0.65);
+  background: linear-gradient(145deg, rgba(143, 112, 235, 0.17), rgba(255, 255, 255, 0.035));
+  transform: translateY(-2px);
+  outline: none;
+}
+.aim-workspace-tool-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 15px;
+  color: #fff;
+  background: linear-gradient(145deg, #9274ee, #5d77d9);
+}
+.aim-workspace-tool-icon.rose {
+  background: linear-gradient(145deg, #d77fb8, #8965db);
+}
+.aim-workspace-tool-icon.blue {
+  background: linear-gradient(145deg, #6d9fff, #6964d9);
+}
+.aim-workspace-tool-icon.cyan {
+  background: linear-gradient(145deg, #59c5d6, #687be8);
+}
+.aim-workspace-tool-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.aim-workspace-tool-content > strong {
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.aim-workspace-tool-content > small {
+  margin-top: 7px;
+  color: #b9bad0;
+  font-size: 11px;
+  line-height: 1.65;
+}
+.aim-workspace-tool-detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  color: #c9baff;
+  font-size: 10px;
+  font-weight: 700;
+}
+.aim-recent-panel {
+  margin-top: 28px;
+  padding: 20px;
+  border: 1px solid rgba(205, 196, 255, 0.15);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+}
+.aim-history-list {
+  display: grid;
+  gap: 0;
+}
+.aim-history-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 0;
+  border-top: 1px solid rgba(205, 196, 255, 0.1);
+}
+.aim-history-mark {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 32px;
+  padding: 0 7px;
+  border-radius: 9px;
+  color: #e7d5ff;
+  background: rgba(157, 124, 255, 0.16);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.aim-history-mark.positive {
+  color: #b9f2d0;
+  background: rgba(74, 190, 129, 0.12);
+}
+.aim-history-description {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.aim-history-description strong {
+  overflow: hidden;
+  color: #f5f3ff;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aim-history-description small,
+.aim-history-type {
+  color: #9fa1bc;
+  font-size: 10px;
+}
+.aim-history-type {
+  max-width: 25%;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.aim-history-empty {
+  margin: 0;
+  padding: 12px 0 2px;
+  color: #aeb0c9;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.aim-home-footnote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  color: #a9a6c6;
+  font-size: 10px;
+}
+@media (max-width: 760px) {
+  .aim-workspace-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .aim-balance-card {
+    width: 100%;
+    max-width: none;
+  }
+  .aim-tools-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .aim-workspace-tools {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .aim-workspace-tool {
+    min-height: 0;
+    padding: 16px;
+  }
+  .aim-recent-panel {
+    padding: 16px;
+  }
+  .aim-history-type {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aim-workspace-tool {
+    transition: none;
+  }
+}
