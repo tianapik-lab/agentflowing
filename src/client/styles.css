@@ -5625,3 +5625,42 @@ body,
     padding: 9px 10px max(9px, env(safe-area-inset-bottom)) !important;
   }
 }
+
+
+/* Settings cards stay readable on narrow phones and compact desktop windows. */
+.settings-card,
+.subscription-summary > div {
+  min-width: 0;
+}
+.subscription-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.subscription-summary strong {
+  overflow-wrap: anywhere;
+}
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.settings-actions .button {
+  max-width: 100%;
+}
+@media (max-width: 480px) {
+  .settings-card {
+    padding: 16px;
+  }
+  .subscription-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-actions .button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  .settings-card .form-section,
+  .settings-card .form-section label,
+  .settings-card .form-section input {
+    width: 100%;
+    min-width: 0;
+  }
+}
